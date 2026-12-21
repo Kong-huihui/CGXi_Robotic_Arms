@@ -1,0 +1,32 @@
+--- a/harness/src/rua_harness/kernel/host.py
++++ b/harness/src/rua_harness/kernel/host.py
+@@ -98,12 +98,12 @@
+             "MKL_NUM_THREADS": "2",
+             "TMPDIR": str(self.workspace),
+         }
+-        self.proc = subprocess.Popen(
+-            [self.python, "-I", "-B", "-c", BOOT, str(theirs.fileno()), str(self.workspace), str(ROOT / 'src'),
+-             str(self.cpu_s), self.proxy],
+-            pass_fds=(theirs.fileno(),), env=env, cwd=str(self.workspace), stdin=subprocess.DEVNULL,
+-            stdout=subprocess.DEVNULL, stderr=open(self.workspace.parent / "worker.err", "ab"),
+-            start_new_session=True)
++        with (self.workspace.parent / "worker.err").open("ab") as worker_errors:
++            self.proc = subprocess.Popen(
++                [self.python, "-I", "-B", "-c", BOOT, str(theirs.fileno()), str(self.workspace), str(ROOT / 'src'),
++                 str(self.cpu_s), self.proxy],
++                pass_fds=(theirs.fileno(),), env=env, cwd=str(self.workspace), stdin=subprocess.DEVNULL,
++                stdout=subprocess.DEVNULL, stderr=worker_errors, start_new_session=True)
+         theirs.close()
+         self.conn = Connection(ours.detach())
+         self.starts += 1
+--- a/harness/src/rua_harness/robot/results.py
++++ b/harness/src/rua_harness/robot/results.py
+@@ -259,7 +259,7 @@
+         on = self.on if self.on_z is None or self.on == "table" or self.on.startswith(("something", "z ")) \
+             else f"{self.on} (z {self.on_z:.3f})"
+         shape = " round" if self.round else ""
+-        yaw = "any" if self.grip_yaw is None else f"{self.grip_yaw:.0f}°"
++        yaw = ("any" if self.round else "unknown") if self.grip_yaw is None else f"{self.grip_yaw:.0f}°"
+         err = f" ±{self.err_mm:.0f}mm" if self.err_mm is not None else ""
+         lines = [f"{head}  center {_xyz(self.center_xyz)}  top {self.top:.3f}  size {size}{shape}  "
+                  f"grip_yaw {yaw}  on {on}  {len(self.views)} view{'s' if len(self.views) != 1 else ''}"

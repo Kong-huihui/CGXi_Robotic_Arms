@@ -1,0 +1,12 @@
+[Unit]
+Description=ORANLab Open5GS UE NAT and ogstun rules
+Wants=network-online.target
+After=network-online.target docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/home/yuzhuo/oranLab/01-core-network/scripts/configure-nat.sh
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

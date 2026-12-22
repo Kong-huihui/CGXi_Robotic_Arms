@@ -1,0 +1,41 @@
+--- a/scripts/radio_session.py
++++ b/scripts/radio_session.py
+@@ -136,6 +136,7 @@
+ p.add_argument('--ue-software-fo',action='store_true',help='Controlled own-main software FO1; requires cont-fo-comp1 and fixed RX1')
+ p.add_argument('--ue-wide-cpus',action='store_true')
+ p.add_argument('--gnb-ru-cpus',action='store_true')
++p.add_argument('--ul-capacity-profile')
+ p.add_argument('--gnb-tpool-split',action='store_true',help='Owned gNB only: keep two workers, move second from CPU15 to CPU3')
+ p.add_argument('--force-dl-64qam',action='store_true')
+ p.add_argument('--tx-generation-diag',action='store_true')
+@@ -514,8 +515,17 @@
+   raw=raw.replace(b'uess_agg_levels = [0, 0, 4, 0, 0];',b'uess_agg_levels = [0, 0, 0, 2, 0];')
+   assert hashlib.sha256(raw).hexdigest()=='7482ebc486959f0b9857c65d0a0ed3b2eaf1406fbd4008102a8e953c1d4238bb'
+   config.write_bytes(raw)
++ capacity_proof=None
++ if a.ul_capacity_profile is not None:
++  assert a.so101_two_al8 and not a.gnb_reference and re.fullmatch(r'ulcap_[A-Za-z0-9_]+(?:-g1)?',a.name)
++  from ul_capacity_config import configure as configure_capacity
++  derived,capacity_proof=configure_capacity(config.read_bytes(),a.ul_capacity_profile)
++  config.write_bytes(derived)
++  a.tdd_profile=capacity_proof['tdd']
+  args=['-O',str(config),
+        '--thread-pool',('2,6,14' if a.pcore_workers else ('14,3' if a.gnb_tpool_split else '14,15'))]
++ if capacity_proof and capacity_proof.get('gnb_chest_time') == 1:
++  args.extend(['--chest-time','1'])
+  cpus='8-15'
+ else:
+  exe=build/'nr-uesoftmodem'
+@@ -573,6 +583,12 @@
+ if a.so101_ul_mcs_range:
+  assert a.role=='gnb'
+  manifest['experiment_options']['so101_ul_mcs_range']=[6,18]
++if a.ul_capacity_profile is not None:
++ assert a.role=='gnb' and manifest['files'][str(config)]==capacity_proof['config_sha256']
++ manifest['ul_capacity_profile']=capacity_proof
++ manifest['experiment_options']['so101_ul_mcs_range']=capacity_proof['ul_mcs']
++ manifest['experiment_options']['so101_uess_candidates']=capacity_proof.get('uess_candidates',[0,0,0,capacity_proof['al8_candidates'],0])
++ if capacity_proof['max_low_prbs']!=135:a.ul_lower_band_only=False
+ bind_ul_lower_band_only(manifest,config,a.ul_lower_band_only,a.rf_plan)
+ if a.ue_tx_observer:
+  from ue_tx_observer import bind as bind_tx_observer

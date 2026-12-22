@@ -1,0 +1,997 @@
+diff --git a/executables/nr-ue.c b/executables/nr-ue.c
+index 1e0cec1..040cd44 100644
+--- a/executables/nr-ue.c
++++ b/executables/nr-ue.c
+@@ -466,39 +466,52 @@ static int handle_sync_req_from_mac(PHY_VARS_NR_UE *UE)
+       UE->UE_scan_carrier = false;
+     UE->target_Nid_cell = UE->synch_request.synch_req.target_Nid_cell;
+ 
+-    const fapi_nr_config_request_t *config = &UE->nrUE_config;
+-    const fapi_nr_ue_carrier_config_t *cfg = &config->carrier_config;
+-    uint64_t dl_CarrierFreq = get_carrier_frequency(fp->N_RB_DL, fp->numerology_index, cfg->dl_frequency);
+-    uint64_t ul_CarrierFreq = get_carrier_frequency(fp->N_RB_UL, fp->numerology_index, cfg->uplink_frequency);
+-    if (dl_CarrierFreq != fp->dl_CarrierFreq || ul_CarrierFreq != fp->ul_CarrierFreq) {
++    const bool cell_selection = UE->target_Nid_cell == -1;
++    if (cell_selection) {
++      /* GO_TO_IDLE requests a fresh cell search, not a target-cell retune.
++       * Before SIB1, PointA/SSB fields in nrUE_config are uninitialized, while
++       * frame_parms already contains the actual CLI/current search context.
++       * Keep the DL/UL center frequencies and SSB search position together. */
+       LOG_I(NR_PHY,
+-            "[UE %d] SYNC REQ: RF frequency change: dl %lu->%lu Hz, ul %lu->%lu Hz (from dl_frequency=%u kHz, target_Nid_cell=%d)\n",
+-            UE->Mod_id,
+-            fp->dl_CarrierFreq,
+-            dl_CarrierFreq,
+-            fp->ul_CarrierFreq,
+-            ul_CarrierFreq,
+-            cfg->dl_frequency,
+-            UE->target_Nid_cell);
+-      nrue_ru_set_freq(UE, ul_CarrierFreq, dl_CarrierFreq, 0);
+-      fp->dl_CarrierFreq = dl_CarrierFreq;
+-      fp->ul_CarrierFreq = ul_CarrierFreq;
+-      init_symbol_rotation(fp);
+-    }
++            "[UE %d] SYNC REQ: cell selection keeps dl %lu Hz, ul %lu Hz, SSB start %d\n",
++            UE->Mod_id, fp->dl_CarrierFreq, fp->ul_CarrierFreq, fp->ssb_start_subcarrier);
++    } else {
++      const fapi_nr_config_request_t *config = &UE->nrUE_config;
++      const fapi_nr_ue_carrier_config_t *cfg = &config->carrier_config;
++      AssertFatal(cfg->dl_frequency != 0 && cfg->uplink_frequency != 0,
++                  "Targeted synchronization requires configured DL/UL PointA\n");
++      uint64_t dl_CarrierFreq = get_carrier_frequency(fp->N_RB_DL, fp->numerology_index, cfg->dl_frequency);
++      uint64_t ul_CarrierFreq = get_carrier_frequency(fp->N_RB_UL, fp->numerology_index, cfg->uplink_frequency);
++      if (dl_CarrierFreq != fp->dl_CarrierFreq || ul_CarrierFreq != fp->ul_CarrierFreq) {
++        LOG_I(NR_PHY,
++              "[UE %d] SYNC REQ: RF frequency change: dl %lu->%lu Hz, ul %lu->%lu Hz (from dl_frequency=%u kHz, target_Nid_cell=%d)\n",
++              UE->Mod_id,
++              fp->dl_CarrierFreq,
++              dl_CarrierFreq,
++              fp->ul_CarrierFreq,
++              ul_CarrierFreq,
++              cfg->dl_frequency,
++              UE->target_Nid_cell);
++        nrue_ru_set_freq(UE, ul_CarrierFreq, dl_CarrierFreq, 0);
++        fp->dl_CarrierFreq = dl_CarrierFreq;
++        fp->ul_CarrierFreq = ul_CarrierFreq;
++        init_symbol_rotation(fp);
++      }
+ 
+-    int ssb_start_subcarrier = nr_get_ssb_start_sc(fp->numerology_index,
+-                                                   config->ssb_table.ssb_offset_point_a,
+-                                                   config->ssb_table.ssb_subcarrier_offset,
+-                                                   fp->freq_range);
+-    // SSB location can change during for ex: handover on the target cell
+-    if (ssb_start_subcarrier != fp->ssb_start_subcarrier) {
+-      fp->ssb_start_subcarrier = ssb_start_subcarrier;
+-      LOG_I(NR_PHY, "SYNC REQ: SSB location changed:%d\n", fp->ssb_start_subcarrier);
+-    }
++      int ssb_start_subcarrier = nr_get_ssb_start_sc(fp->numerology_index,
++                                                     config->ssb_table.ssb_offset_point_a,
++                                                     config->ssb_table.ssb_subcarrier_offset,
++                                                     fp->freq_range);
++      // SSB location can change during for ex: handover on the target cell
++      if (ssb_start_subcarrier != fp->ssb_start_subcarrier) {
++        fp->ssb_start_subcarrier = ssb_start_subcarrier;
++        LOG_I(NR_PHY, "SYNC REQ: SSB location changed:%d\n", fp->ssb_start_subcarrier);
++      }
+ 
+-    // Apply Doppler based on NTN-Config for target cell
+-    if (UE->nrUE_config.ntn_config.is_targetcell)
+-      apply_ntn_timing_advance_and_doppler(UE, fp, -1);
++      // Apply Doppler based on NTN-Config for target cell
++      if (UE->nrUE_config.ntn_config.is_targetcell)
++        apply_ntn_timing_advance_and_doppler(UE, fp, -1);
++    }
+     // Apply NTN DL Doppler as initial FO
+     UE->initial_fo = UE->dl_Doppler_shift;
+ 
+@@ -511,6 +524,15 @@ static int handle_sync_req_from_mac(PHY_VARS_NR_UE *UE)
+       flush_actor(UE->ul_actors + i);
+     }
+ 
++    if (cell_selection) {
++      /* MAC already reset its configuration for GO_TO_IDLE. Clear the PHY's
++       * borrowed configuration view only after both actor flushes, so old
++       * TDD/SSB/neighbor settings cannot govern fresh MIB/SIB1 acquisition.
++       * Pointer fields are shallow copies owned by MAC: do not free them here.
++       * This terrestrial recovery does not reset derived NTN timing/FO state. */
++      UE->received_config_request = false;
++      memset(&UE->nrUE_config, 0, sizeof(UE->nrUE_config));
++    }
+     clean_UE_harq(UE);
+     UE->is_synchronized = 0;
+     UE->synch_request.received_synch_request = 0;
+diff --git a/openair1/PHY/CODING/nrLDPC_coding/nrLDPC_coding_segment/nrLDPC_coding_segment_decoder.c b/openair1/PHY/CODING/nrLDPC_coding/nrLDPC_coding_segment/nrLDPC_coding_segment_decoder.c
+index 1669b9b..f4bb89f 100644
+--- a/openair1/PHY/CODING/nrLDPC_coding/nrLDPC_coding_segment/nrLDPC_coding_segment_decoder.c
++++ b/openair1/PHY/CODING/nrLDPC_coding/nrLDPC_coding_segment/nrLDPC_coding_segment_decoder.c
+@@ -17,6 +17,8 @@
+ 
+ #include <stdalign.h>
+ #include <stdint.h>
++#include <stdlib.h>
++#include <string.h>
+ #include <syscall.h>
+ #include <time.h>
+ // #define gNB_DEBUG_TRACE
+@@ -63,11 +65,17 @@
+  * \var p_ts_rate_unmatch pointer to rate unmatching time stats
+  * \var p_ts_ldpc_decode pointer to decoding time stats
+  */
++/* Set only by library init before decoding work; copied into private CB tasks.
++ * This changes numeric confidence, not the HARQ soft-combine cache or protocol.
++ */
++static uint8_t oai_ldpc_input_shift;
++
+ typedef struct nrLDPC_decoding_parameters_s {
+   t_nrLDPC_dec_params decoderParms;
+ 
+   int r;
+   uint8_t Qm;
++  uint8_t input_shift; /* Private task configuration, not a public interface field. */
+ 
+   uint8_t Kc;
+   uint8_t rv_index;
+@@ -188,8 +196,20 @@ static void nr_process_decode_segment(void *arg)
+   simde__m128i *pv = (simde__m128i *)&z;
+   int8_t l[68 * 384 + 16] __attribute__((aligned(16)));
+   simde__m128i *pl = (simde__m128i *)&l;
+-  for (int i = 0, j = 0; j < ((Kc * rdata->Z) >> 4) + 1; i += 2, j++) {
+-    pl[j] = simde_mm_packs_epi16(pv[i], pv[i + 1]);
++  if (rdata->input_shift == 1) {
++    /* Arithmetic right shift rounds negative odd values toward minus infinity.
++     * Only the task-private z copy is read. The successful rate-unmatch path
++     * above is required to reach this point; d and HARQ history are unchanged.
++     * Puncture zero remains0; filler memset(127) is int16 0x7f7f, and both
++     * shifted and unshifted filler saturate to the same int8 +127.
++     */
++    for (int i = 0, j = 0; j < ((Kc * rdata->Z) >> 4) + 1; i += 2, j++) {
++      pl[j] = simde_mm_packs_epi16(simde_mm_srai_epi16(pv[i], 1), simde_mm_srai_epi16(pv[i + 1], 1));
++    }
++  } else {
++    for (int i = 0, j = 0; j < ((Kc * rdata->Z) >> 4) + 1; i += 2, j++) {
++      pl[j] = simde_mm_packs_epi16(pv[i], pv[i + 1]);
++    }
+   }
+   stop_meas(&rdata->ts_seg_prep);
+   //////////////////////////////////////////////////////////////////////////////////////////
+@@ -251,6 +271,7 @@ int nrLDPC_prepare_TB_decoding(nrLDPC_slot_decoding_parameters_t *nrLDPC_slot_de
+     rdata->C = nrLDPC_TB_decoding_parameters->C;
+     rdata->A = nrLDPC_TB_decoding_parameters->A;
+     rdata->Qm = nrLDPC_TB_decoding_parameters->Qm;
++    rdata->input_shift = oai_ldpc_input_shift;
+     rdata->K = nrLDPC_TB_decoding_parameters->K;
+     rdata->Z = nrLDPC_TB_decoding_parameters->Z;
+     rdata->F = nrLDPC_TB_decoding_parameters->F;
+@@ -287,6 +308,16 @@ int nrLDPC_prepare_TB_decoding(nrLDPC_slot_decoding_parameters_t *nrLDPC_slot_de
+ 
+ int32_t nrLDPC_coding_init(void)
+ {
++  const char *shift = getenv("DPDKRF_LDPC_INPUT_SHIFT");
++  oai_ldpc_input_shift = 0;
++  if (shift && strcmp(shift, "0") && strcmp(shift, "1")) {
++    LOG_E(PHY, "LDPC_INPUT_QUANT invalid_shift: expected exact0or1\n");
++    return -1;
++  }
++  if (shift && !strcmp(shift, "1"))
++    oai_ldpc_input_shift = 1;
++  LOG_I(PHY, "LDPC_INPUT_QUANT shift=%u rm_scope=successful task_private=1 negative_rounding=floor filler127=preserved puncture0=preserved\n",
++        (unsigned)oai_ldpc_input_shift);
+   return 0;
+ }
+ 
+diff --git a/openair1/PHY/NR_UE_TRANSPORT/dci_nr.c b/openair1/PHY/NR_UE_TRANSPORT/dci_nr.c
+index 2382989..453d132 100644
+--- a/openair1/PHY/NR_UE_TRANSPORT/dci_nr.c
++++ b/openair1/PHY/NR_UE_TRANSPORT/dci_nr.c
+@@ -486,16 +486,38 @@ static void nr_pdcch_unscrambling(c16_t *e_rx,
+   }
+ }
+ 
++/* A decoded PDCCH occupies physical resources, not every candidate with the
++ * same RNTI and payload length. In particular TDD may schedule distinct future
++ * UL slots from distinct candidates in the same DL slot. Keep all configured
++ * candidates and the original polar CRC test; suppress overlapping resources
++ * only within the same CORESET mapping and actual monitoring occasion. */
++static bool nr_dci_candidate_overlaps(const fapi_nr_dl_config_dci_dl_pdu_rel15_t *a,
++                                      uint8_t a_symbol, int a_cce, int a_l,
++                                      const fapi_nr_dl_config_dci_dl_pdu_rel15_t *b,
++                                      uint8_t b_symbol, int b_cce, int b_l)
++{
++  if (a_symbol != b_symbol || a_cce >= b_cce + b_l || b_cce >= a_cce + a_l)
++    return false;
++  const fapi_nr_coreset_t *x = &a->coreset, *y = &b->coreset;
++  return a->BWPStart + x->rb_offset == b->BWPStart + y->rb_offset
++      && memcmp(x->frequency_domain_resource, y->frequency_domain_resource,
++                sizeof(x->frequency_domain_resource)) == 0
++      && x->duration == y->duration && x->CceRegMappingType == y->CceRegMappingType
++      && x->RegBundleSize == y->RegBundleSize && x->InterleaverSize == y->InterleaverSize
++      && x->ShiftIndex == y->ShiftIndex
++      && x->pdcch_dmrs_scrambling_id == y->pdcch_dmrs_scrambling_id
++      && x->scrambling_rnti == y->scrambling_rnti;
++}
++
+ static void nr_dci_decoding_procedure(const UE_nr_rxtx_proc_t *proc,
+                                       c16_t *pdcch_e_rx,
+                                       fapi_nr_dl_config_dci_dl_pdu_rel15_t *rel15,
+-                                      fapi_nr_dci_indication_t *dci_ind)
++                                      fapi_nr_dci_indication_t *dci_ind,
++                                      const fapi_nr_dl_config_dci_dl_pdu_rel15_t **decoded_config,
++                                      uint8_t *decoded_symbol,
++                                      uint8_t start_symbol)
+ {
+   int e_rx_cand_idx = 0;
+-  // if DCI for SIB we don't break after finding 1st DCI with that RNTI
+-  // there might be SIB1 and otherSIB in the same slot with the same length
+-  bool is_SI = rel15->rnti == SI_RNTI;
+-
+   for (int j = 0; j < rel15->number_of_candidates; j++) {
+     int CCEind = rel15->CCE[j];
+     int L = rel15->L[j];
+@@ -503,16 +525,18 @@ static void nr_dci_decoding_procedure(const UE_nr_rxtx_proc_t *proc,
+     // Loop over possible DCI lengths
+     
+     for (int k = 0; k < rel15->num_dci_options; k++) {
+-      // skip this candidate if we've already found one with the
+-      // same rnti and size at a different aggregation level
+       int dci_length = rel15->dci_length_options[k];
+-      int ind;
+-      for (ind = 0; ind < dci_ind->number_of_dcis; ind++) {
+-        if (!is_SI && rel15->rnti == dci_ind->dci_list[ind].rnti && dci_length == dci_ind->dci_list[ind].payloadSize) {
++      bool occupied = false;
++      for (int ind = 0; ind < dci_ind->number_of_dcis; ind++) {
++        const fapi_nr_dci_indication_pdu_t *previous = &dci_ind->dci_list[ind];
++        if (nr_dci_candidate_overlaps(rel15, start_symbol, CCEind, L,
++                                      decoded_config[ind], decoded_symbol[ind],
++                                      previous->n_CCE, previous->N_CCE)) {
++          occupied = true;
+           break;
+         }
+       }
+-      if (ind < dci_ind->number_of_dcis)
++      if (occupied)
+         continue;
+ 
+       uint64_t dci_estimation[2] = {0};
+@@ -563,6 +587,8 @@ static void nr_dci_decoding_procedure(const UE_nr_rxtx_proc_t *proc,
+         dci->cset_start = rel15->BWPStart + cset_start + rel15->coreset.rb_offset;
+         dci->payloadSize = dci_length;
+         memcpy(dci->payloadBits, dci_estimation, (dci_length + 7) / 8);
++        decoded_config[dci_ind->number_of_dcis] = rel15;
++        decoded_symbol[dci_ind->number_of_dcis] = start_symbol;
+         dci_ind->number_of_dcis++;
+         break;    // If DCI is found, no need to check for remaining DCI lengths
+       } else {
+@@ -591,11 +617,13 @@ void nr_pdcch_dci_indication(const UE_nr_rxtx_proc_t *proc,
+ 
+   nr_downlink_indication_t dl_indication;
+   fapi_nr_dci_indication_t dci_ind = {.SFN = proc->frame_rx, .slot = proc->nr_slot_rx};
++  const fapi_nr_dl_config_dci_dl_pdu_rel15_t *decoded_config[sizeofArray(dci_ind.dci_list)] = {0};
++  uint8_t decoded_symbol[sizeofArray(dci_ind.dci_list)] = {0};
+ 
+   for (int ss_idx = 0; ss_idx < phy_pdcch_config->nb_search_space; ss_idx++) {
+     fapi_nr_dl_config_dci_dl_pdu_rel15_t *rel15 = &phy_pdcch_config->pdcch_config[ss_idx];
+-    uint8_t unused_start_symb[NR_SYMBOLS_PER_SLOT] = {0};
+-    const int num_monitoring_occ = get_pdcch_mon_occasions_slot(rel15, ue->frame_parms.symbols_per_slot, unused_start_symb);
++    uint8_t start_symb[NR_SYMBOLS_PER_SLOT] = {0};
++    const int num_monitoring_occ = get_pdcch_mon_occasions_slot(rel15, ue->frame_parms.symbols_per_slot, start_symb);
+     const int llr_stride = llr_size / rel15->coreset.duration;
+     int n_rb, cset_start;
+     get_coreset_rballoc(rel15->coreset.frequency_domain_resource, &n_rb, &cset_start);
+@@ -616,7 +644,7 @@ void nr_pdcch_dci_indication(const UE_nr_rxtx_proc_t *proc,
+                                         rel15->L,
+                                         llr_stride);
+ 
+-      nr_dci_decoding_procedure(proc, pdcch_e_rx, rel15, &dci_ind);
++      nr_dci_decoding_procedure(proc, pdcch_e_rx, rel15, &dci_ind, decoded_config, decoded_symbol, start_symb[m]);
+     }
+   }
+ 
+diff --git a/openair1/PHY/NR_UE_TRANSPORT/nr_dlsch_decoding.c b/openair1/PHY/NR_UE_TRANSPORT/nr_dlsch_decoding.c
+index 504bbcf..b1bdfe9 100644
+--- a/openair1/PHY/NR_UE_TRANSPORT/nr_dlsch_decoding.c
++++ b/openair1/PHY/NR_UE_TRANSPORT/nr_dlsch_decoding.c
+@@ -5,6 +5,10 @@
+ /*! \file PHY/NR_UE_TRANSPORT/nr_dlsch_decoding_slot.c
+  */
+ 
++#include "common/utils/nr/nr_private_llr_capture.h"
++#define OAI_HARQ_DIAG_SITE "UE_CRC"
++#define OAI_HARQ_DIAG_CPU 12
++#include "common/utils/nr/nr_harq_link_diag.h"
+ #include "PHY/defs_nr_UE.h"
+ #include "SCHED_NR_UE/harq_nr.h"
+ #include "PHY/CODING/coding_extern.h"
+@@ -19,6 +23,25 @@
+ #include "openair1/PHY/TOOLS/phy_scope_interface.h"
+ #include "nfapi/open-nFAPI/nfapi/public_inc/nfapi_nr_interface.h"
+ 
++
++#include <time.h>
++static void dpdkrf_llr_diagnostic(const char *kind, const int16_t *llr, int count,
++                                int frame, int slot, int mcs, int qm, int rv, double us)
++{
++  int nz=0, peak=0, rail=0;
++  int64_t absolute_sum=0;
++  for (int i=0; i<count; ++i) {
++    int v=llr[i];
++    int a=v<0 ? -v : v;
++    nz += v!=0;
++    peak = a>peak ? a : peak;
++    rail += a>=32760;
++    absolute_sum += a;
++  }
++  LOG_I(PHY, "DPDKRF_LLR_DIAG kind=%s frame=%d slot=%d mcs=%d qm=%d rv=%d count=%d nz=%d peak=%d rail=%d mean_abs=%.3f decode_us=%.3f\n",
++        kind,frame,slot,mcs,qm,rv,count,nz,peak,rail,count?(double)absolute_sum/count:0,us);
++}
++
+ static extended_kpi_ue kpiStructure = {0};
+ 
+ extended_kpi_ue* getKPIUE(void) {
+@@ -119,6 +142,22 @@ void nr_dlsch_decoding(PHY_VARS_NR_UE *phy_vars_ue,
+ 
+     if (harq_process->C > MAX_NUM_NR_DLSCH_SEGMENTS_PER_LAYER * TB_parameters.nb_layers) {
+       LOG_E(PHY, "nr_segmentation.c: too many segments %d, A %d\n", harq_process->C, TB_parameters.A);
++
++  if (dlsch_config->k1_feedback && __atomic_load_n(&nr_hq_state.enabled, __ATOMIC_RELAXED)) {
++    const int hq_slots = phy_vars_ue->frame_parms.slots_per_frame;
++    const int hq_ack_abs = proc->nr_slot_rx + dlsch_config->k1_feedback + proc->frame_rx * hq_slots;
++    const int hq_frame = (hq_ack_abs / hq_slots) % 1024;
++    if (nr_harq_link_selected(hq_frame)) {
++      nr_harq_link_event_t hq = nr_harq_link_event(HQ_UE_DECODE_EARLY_RETURN, hq_frame, hq_ack_abs % hq_slots, dlsch->rnti);
++      hq.pid = dlsch_config->harq_process_nbr; hq.cw = cw_idx;
++      hq.dl_frame = proc->frame_rx; hq.dl_slot = proc->nr_slot_rx;
++      hq.rv = dlsch->cw_info.rv; hq.mcs = dlsch->cw_info.mcs;
++      hq.crc = -1; hq.k1 = dlsch_config->k1_feedback;
++      hq.tbs_bits = dlsch->cw_info.TBS; hq.iter_limit = dlsch->max_ldpc_iterations;
++
++      nr_harq_link_emit(&hq);
++    }
++  }
+       return;
+     }
+ 
+@@ -189,10 +228,42 @@ void nr_dlsch_decoding(PHY_VARS_NR_UE *phy_vars_ue,
+     }
+   }
+ 
++
++  const bool diag_enabled = getenv("DPDKRF_IQ_DIAGNOSTICS") != NULL;
++  static _Thread_local unsigned long diag_calls;
++  static _Thread_local unsigned diag_zero_reports;
++  const bool diag_sample = diag_enabled && (++diag_calls <= 8 || diag_calls % 2003 == 0);
++  struct timespec diag_start = {0}, diag_end = {0};
++  if (diag_enabled) clock_gettime(CLOCK_MONOTONIC, &diag_start);
+   int ret_decoder = phy_vars_ue->nrLDPC_coding_interface.nrLDPC_coding_decoder(&slot_parameters);
++  double diag_us=0;
++  if (diag_enabled) {
++    clock_gettime(CLOCK_MONOTONIC, &diag_end);
++    diag_us=(diag_end.tv_sec-diag_start.tv_sec)*1e6+(diag_end.tv_nsec-diag_start.tv_nsec)/1e3;
++  }
++  if (diag_sample)
++    dpdkrf_llr_diagnostic("sample",dlsch_llr,G,proc->frame_rx,proc->nr_slot_rx,
++                         cw_info->mcs,cw_info->qamModOrder,cw_info->rv,diag_us);
++
+ 
+   if (ret_decoder != 0) {
+     LOG_E(PHY, "nrLDPC_coding_decoder returned an error: %d\n", ret_decoder);
++
++  if (dlsch_config->k1_feedback && __atomic_load_n(&nr_hq_state.enabled, __ATOMIC_RELAXED)) {
++    const int hq_slots = phy_vars_ue->frame_parms.slots_per_frame;
++    const int hq_ack_abs = proc->nr_slot_rx + dlsch_config->k1_feedback + proc->frame_rx * hq_slots;
++    const int hq_frame = (hq_ack_abs / hq_slots) % 1024;
++    if (nr_harq_link_selected(hq_frame)) {
++      nr_harq_link_event_t hq = nr_harq_link_event(HQ_UE_DECODE_EARLY_RETURN, hq_frame, hq_ack_abs % hq_slots, dlsch->rnti);
++      hq.pid = dlsch_config->harq_process_nbr; hq.cw = cw_idx;
++      hq.dl_frame = proc->frame_rx; hq.dl_slot = proc->nr_slot_rx;
++      hq.rv = dlsch->cw_info.rv; hq.mcs = dlsch->cw_info.mcs;
++      hq.crc = -1; hq.k1 = dlsch_config->k1_feedback;
++      hq.tbs_bits = dlsch->cw_info.TBS; hq.iter_limit = dlsch->max_ldpc_iterations;
++
++      nr_harq_link_emit(&hq);
++    }
++  }
+     return;
+   }
+ 
+@@ -241,6 +312,9 @@ void nr_dlsch_decoding(PHY_VARS_NR_UE *phy_vars_ue,
+     }
+   }
+ 
++  bool private_llr_tb_crc_ok = false;
++  if (atomic_load_explicit(&plc_state.enabled, memory_order_relaxed))
++    private_llr_tb_crc_ok = harq_process->decodeResult;
+   if (harq_process->decodeResult) {
+     // We search only a reccuring OAI error that propagates all 0 packets with a 0 CRC, so we
+     const int sz = cw_info->TBS / 8;
+@@ -250,6 +324,10 @@ void nr_dlsch_decoding(PHY_VARS_NR_UE *phy_vars_ue,
+       while (b[i] == 0 && i < sz)
+         i++;
+       if (i == sz) {
++        if (diag_enabled && diag_zero_reports++ < 12)
++          dpdkrf_llr_diagnostic("zero_pdu",dlsch_llr,G,proc->frame_rx,proc->nr_slot_rx,
++                               cw_info->mcs,cw_info->qamModOrder,cw_info->rv,diag_us);
++
+         LOG_E(PHY,
+               "received all 0 pdu (TBS %d, mcs %d, C %d, nb_rb %d, decodedSegments %d) consider it false reception, even if the "
+               "TS 38.212 7.2.1 says only we should attach the "
+@@ -264,6 +342,53 @@ void nr_dlsch_decoding(PHY_VARS_NR_UE *phy_vars_ue,
+     }
+   }
+ 
++
++  if (dlsch_config->k1_feedback && __atomic_load_n(&nr_hq_state.enabled, __ATOMIC_RELAXED)) {
++    const int hq_slots = phy_vars_ue->frame_parms.slots_per_frame;
++    const int hq_ack_abs = proc->nr_slot_rx + dlsch_config->k1_feedback + proc->frame_rx * hq_slots;
++    const int hq_frame = (hq_ack_abs / hq_slots) % 1024;
++    if (nr_harq_link_selected(hq_frame)) {
++      nr_harq_link_event_t hq = nr_harq_link_event(HQ_UE_CRC, hq_frame, hq_ack_abs % hq_slots, dlsch->rnti);
++      hq.pid = dlsch_config->harq_process_nbr; hq.cw = cw_idx;
++      hq.dl_frame = proc->frame_rx; hq.dl_slot = proc->nr_slot_rx;
++      hq.rv = dlsch->cw_info.rv; hq.mcs = dlsch->cw_info.mcs;
++      hq.crc = harq_process->decodeResult; hq.k1 = dlsch_config->k1_feedback;
++      hq.tbs_bits = dlsch->cw_info.TBS; hq.iter_limit = dlsch->max_ldpc_iterations;
++      hq.segments = harq_process->C; hq.done_segments = harq_process->processedSegments;
++      nr_harq_link_emit(&hq);
++    }
++  }
++  if (atomic_load_explicit(&plc_state.enabled, memory_order_relaxed)
++      && TB_parameters.d_to_be_cleared && TB_parameters.rv_index == 0
++      && TB_parameters.C <= PLC_CB_MAX && dlsch_config->mcs_table == 0
++      && cw_info->mcs >= 19 && cw_info->mcs <= 21) {
++    plc_metadata_t m = {
++      .G=G, .A=TB_parameters.A, .BG=TB_parameters.BG, .C=TB_parameters.C,
++      .K=TB_parameters.K, .Z=TB_parameters.Z, .F=TB_parameters.F,
++      .Qm=TB_parameters.Qm, .layers=TB_parameters.nb_layers,
++      .mcs=TB_parameters.mcs, .mcs_table=dlsch_config->mcs_table,
++      .target_code_rate_x10=cw_info->targetCodeRate, .nb_rb=number_rbs,
++      .rb_start=dlsch_config->start_rb, .symbol_start=dlsch_config->start_symbol,
++      .symbol_count=dlsch_config->number_symbols, .dmrs_mask=dlsch_config->dlDmrsSymbPos,
++      .dmrs_cdm_groups=dlsch_config->n_dmrs_cdm_groups, .tbslbrm=TB_parameters.tbslbrm,
++      .max_iterations=TB_parameters.max_ldpc_iterations, .first_rE2=TB_parameters.first_rE2,
++      .frame=proc->frame_rx, .slot=proc->nr_slot_rx, .rnti=dlsch->rnti,
++      .harq_pid=harq_pid, .cw=cw_idx, .feedback_k1=dlsch_config->k1_feedback,
++      .DLround=harq_process->DLround, .first_rx=harq_process->first_rx, .rv=cw_info->rv,
++      .input_shift=0, .online_processed_segments=harq_process->processedSegments,
++      .clear_soft_history=TB_parameters.d_to_be_cleared,
++      .online_tb_crc_ok=private_llr_tb_crc_ok,
++      .online_zero_pdu_rejected=private_llr_tb_crc_ok && !harq_process->decodeResult,
++      .accepted=harq_process->decodeResult
++    };
++    for (unsigned r=0; r<m.C; r++) {
++      m.E[r]=r<TB_parameters.first_rE2?TB_parameters.E:TB_parameters.E2;
++      m.R[r]=r<TB_parameters.first_rE2?TB_parameters.R:TB_parameters.R2;
++      m.completed[r]=TB_parameters.decodeSuccess[r];
++    }
++    plc_offer(&m, dlsch_llr);
++  }
++
+   if (harq_process->decodeResult) {
+     LOG_D(PHY, "%d.%d DLSCH received ok \n", proc->frame_rx, proc->nr_slot_rx);
+     harq_process->status = NR_SCH_IDLE;
+diff --git a/openair1/PHY/NR_UE_TRANSPORT/nr_initial_sync.c b/openair1/PHY/NR_UE_TRANSPORT/nr_initial_sync.c
+index 6117f93..027097a 100644
+--- a/openair1/PHY/NR_UE_TRANSPORT/nr_initial_sync.c
++++ b/openair1/PHY/NR_UE_TRANSPORT/nr_initial_sync.c
+@@ -20,6 +20,7 @@
+ #include "PHY/NR_REFSIG/nr_refsig.h"
+ #include "PHY/TOOLS/tools_defs.h"
+ #include "nr-uesoftmodem.h"
++#include "oai_sync_private_iq.h"
+ 
+ //#define DEBUG_INITIAL_SYNCH
+ #define DUMP_PBCH_CH_ESTIMATES 0
+@@ -251,6 +252,12 @@ bool nr_search_ssb_common(nr_ssb_search_params_t *params)
+       (c16_t(*)[params->nb_antennas_rx][params->ofdm_symbol_size])params->rxdataF;
+   params->sss_res = rx_sss_nr(&p_sss, &params->pss_res, -1, rxdataF);
+ 
++  if (getenv("DPDKRF_IQ_DIAGNOSTICS")) {
++    static unsigned diag_count;
++    if (diag_count++ < 20)
++      LOG_I(PHY, "MIGRATION_SSS success=%d pci=%d metric=%d\n",
++            params->sss_res.success, params->sss_res.nid_cell, params->sss_res.metric);
++  }
+   if (!params->sss_res.success || params->sss_res.nid_cell < 0) {
+     return false;
+   }
+@@ -378,6 +385,35 @@ nr_initial_sync_t nr_initial_sync(UE_nr_rxtx_proc_t *proc,
+ {
+   NR_DL_FRAME_PARMS *fp = &ue->frame_parms;
+ 
++  if (getenv("DPDKRF_IQ_DIAGNOSTICS")) {
++    static unsigned diag_call;
++    if (++diag_call == 3 && n_frames <= 4) {
++      FILE *dump = fopen("rx_sync_iq.c16", "wb");
++      if (dump) {
++        size_t count = (size_t)fp->samples_per_frame * n_frames;
++        size_t written = fwrite(ue->common_vars.rxdata[0], sizeof(c16_t), count, dump);
++        fclose(dump);
++        LOG_I(PHY, "MIGRATION_IQ_DUMP samples=%zu written=%zu rate=%.0f fft=%d first_carrier=%d\n",
++              count, written, fp->samples_per_frame*100.0, fp->ofdm_symbol_size, fp->first_carrier_offset);
++      }
++    }
++  }
++  /* Explicit fixed-point scale experiment on the private sync copy only.
++   * Both desired signal and noise are scaled; this is not an SNR gain.
++   * Every reacquisition repeats the copy, with no persistent gain state. */
++  const char *sync_iq_option = getenv("DPDKRF_UE_SYNC_IQ_GAIN");
++  const bool sync_private_iq_x2 = sync_iq_option != NULL;
++  if (sync_private_iq_x2) {
++    AssertFatal(strcmp(sync_iq_option, "2") == 0, "DPDKRF_UE_SYNC_IQ_GAIN must be absent or exactly 2\n");
++    const char *rx_shift = getenv("DPDKRF_RX_SHIFT");
++    const char *reliable = getenv("DPDKRF_UE_CTRL_RELIABLE");
++    AssertFatal(rx_shift && strcmp(rx_shift, "1") == 0 && reliable && strcmp(reliable, "1") == 0
++                    && !getenv("DPDKRF_RX_HEADROOM") && !getenv("DPDKRF_RX_AFTER_TUNE_SHIFT")
++                    && get_nrUE_params()->cont_fo_comp == 1 && ue->UE_fo_compensation
++                    && ue->sl_mode == 0 && fp->nb_antennas_rx == 1 && n_frames == 2 && numGscn == 1,
++                "Sync-private IQ x2 requires registered software FO, fixed RX1, reliable SISO and two-frame single-GSCN search\n");
++  }
++
+   // Perform SSB scanning in parallel. One GSCN per thread.
+   LOG_I(NR_PHY,
+         "Starting cell search with center freq: %ld, bandwidth: %d. Scanning for %d number of GSCN.\n",
+@@ -402,6 +438,15 @@ nr_initial_sync_t nr_initial_sync(UE_nr_rxtx_proc_t *proc,
+     for (int ant = 0; ant < fp->nb_antennas_rx; ant++) {
+       ssbInfo->rxdata[ant] = malloc16(sizeof(c16_t) * (fp->samples_per_frame * n_frames + fp->ofdm_symbol_size));
+       memcpy(ssbInfo->rxdata[ant], ue->common_vars.rxdata[ant], sizeof(c16_t) * fp->samples_per_frame * n_frames);
++      if (sync_private_iq_x2) {
++        const size_t search_samples = (size_t)fp->samples_per_frame * n_frames;
++        const oai_sync_private_iq_stats stats = oai_sync_private_iq_x2(ssbInfo->rxdata[ant], search_samples);
++        LOG_I(PHY,
++              "DPDKRF_UE_SYNC_IQ_GAIN gain=2 samples=%zu clipped_components=%zu "
++              "components=%zu input_rx_shift=1 effective_shift=2 peak_input=%d peak_output=%d antenna=%d gscn=%d\n",
++              stats.complex_samples, stats.clipped_components, stats.component_samples,
++              stats.peak_input, stats.peak_output, ant, s);
++      }
+       memset(ssbInfo->rxdata[ant] + fp->samples_per_frame * n_frames, 0, fp->ofdm_symbol_size * sizeof(c16_t));
+       ssbInfo->rxdata_sz = fp->samples_per_frame * n_frames + fp->ofdm_symbol_size;
+     }
+diff --git a/openair1/PHY/NR_UE_TRANSPORT/nr_prach.c b/openair1/PHY/NR_UE_TRANSPORT/nr_prach.c
+index 8cd5c73..38034b9 100644
+--- a/openair1/PHY/NR_UE_TRANSPORT/nr_prach.c
++++ b/openair1/PHY/NR_UE_TRANSPORT/nr_prach.c
+@@ -14,6 +14,7 @@
+ #include "common/utils/LOG/log.h"
+ 
+ #include "T.h"
++#include "common/utils/oai_prach_linear_amp.h"
+ 
+ //#define NR_PRACH_DEBUG 1
+ #include "openair1/PHY/NR_TRANSPORT/nr_prach.h"
+@@ -32,7 +33,9 @@ int32_t generate_nr_prach(PHY_VARS_NR_UE *ue, uint8_t gNB_id, int frame, uint8_t
+   fapi_nr_ul_config_prach_pdu *prach_pdu = &ue->prach_vars[gNB_id]->prach_pdu;
+ 
+   const int fd_occasion = prach_pdu->num_ra;
+-  const int16_t amp = prach_pdu->prach_tx_power;
++  /* Keep requested dBm distinct from the controlled digital coefficient. */
++  const int16_t amp = oai_prach_select_linear_amp(prach_pdu->prach_tx_power,
++                                                frame, slot, prach_pdu->ra_PreambleIndex);
+   const int prach_sequence_length = nrUE_config->prach_config.prach_sequence_length;
+   const int N_ZC = (prach_sequence_length == 0) ? 839 : 139;
+   const int mu = nrUE_config->prach_config.prach_sub_c_spacing;
+diff --git a/openair1/PHY/NR_UE_TRANSPORT/pss_nr.c b/openair1/PHY/NR_UE_TRANSPORT/pss_nr.c
+index 8c8955e..2f9b61e 100644
+--- a/openair1/PHY/NR_UE_TRANSPORT/pss_nr.c
++++ b/openair1/PHY/NR_UE_TRANSPORT/pss_nr.c
+@@ -251,6 +251,13 @@ pss_detection_result_t pss_search_time_nr(const pss_search_t *p)
+         dB_fixed64(avg[pss_source]),
+         ffo_est);
+ 
++  if (getenv("DPDKRF_IQ_DIAGNOSTICS")) {
++    static unsigned diag_count;
++    if (diag_count++ < 20)
++      LOG_I(PHY, "MIGRATION_PSS nid2=%d pos=%u peak=%ld avg=%ld ratio=%.3f ffo=%f\n",
++            pss_source, peak_position, peak_value, avg[pss_source],
++            avg[pss_source] ? (double)peak_value/avg[pss_source] : 0.0, ffo_est);
++  }
+   if (peak_value == 0 || peak_value < 5 * avg[pss_source])
+     return (pss_detection_result_t){.success = false};
+ 
+diff --git a/openair1/PHY/impl_defs_top.h b/openair1/PHY/impl_defs_top.h
+index 1af29b4..2d73014 100644
+--- a/openair1/PHY/impl_defs_top.h
++++ b/openair1/PHY/impl_defs_top.h
+@@ -196,7 +196,8 @@
+ #ifdef BIT8_TX
+ #define AMP_SHIFT 7
+ #else
+-#define AMP_SHIFT 9
++// Supplier optical UE runtime: init_context_synchro_nr passes 0x800 to SSS.
++#define AMP_SHIFT 11
+ #endif
+ 
+ #define AMP ((1)<<AMP_SHIFT)
+diff --git a/openair1/PHY/nr_phy_common/src/nr_phy_common.c b/openair1/PHY/nr_phy_common/src/nr_phy_common.c
+index bc253bf..19c9d4e 100644
+--- a/openair1/PHY/nr_phy_common/src/nr_phy_common.c
++++ b/openair1/PHY/nr_phy_common/src/nr_phy_common.c
+@@ -430,6 +430,8 @@ void nr_scale_channel(int size, int ch_estimates_ext[][size], int symb, uint32_t
+   }
+ }
+ 
++#include "common/utils/oai_fo_phase_continuous.h"
++
+ void nr_fo_compensation(double fo_Hz, int samples_per_ms, int sample_offset, const c16_t *rxdata_in, c16_t *rxdata_out, int size)
+ {
+   const double phase_inc = -fo_Hz / (samples_per_ms * 1000);
+@@ -447,6 +449,29 @@ void nr_fo_compensation(double fo_Hz, int samples_per_ms, int sample_offset, con
+     rot[i] = get_sin_cos(phase);
+     phase += phase_inc;
+   }
++  if (oai_fo_phase_continuous_enabled()) {
++    /* Keep the original first-chunk phase reference and Q14 lookup table.
++     * Reconstruct each later chunk from an immutable base and cumulative
++     * unquantized phase. Quantizing the increment once per chunk (legacy)
++     * instead creates 1875 Hz frequency steps at 122.88 Msps.
++     * This bounds LUT error instead of accumulating its frequency error. */
++    const double block_phase_inc = CHUNK * phase_inc;
++    double block_phase = 0.0;
++    c16_t base_rot[CHUNK] __attribute__((aligned(32)));
++    memcpy(base_rot, rot, sizeof(base_rot));
++    while (size > CHUNK) {
++      mult_complex_vectors(rxdata_in, rot, rxdata_out, CHUNK, 14);
++      rxdata_in += CHUNK;
++      rxdata_out += CHUNK;
++      size -= CHUNK;
++      block_phase += block_phase_inc;
++      block_phase -= (int)block_phase;
++      const c16_t block_rot = get_sin_cos(block_phase);
++      rotate_cpx_vector(base_rot, block_rot, rot, CHUNK, 14);
++    }
++    mult_complex_vectors(rxdata_in, rot, rxdata_out, size, 14);
++    return;
++  }
+   const c16_t rot_vec = get_sin_cos(CHUNK * phase_inc);
+   while (size > CHUNK) {
+     mult_complex_vectors(rxdata_in, rot, rxdata_out, CHUNK, 14);
+diff --git a/openair1/SCHED_NR_UE/pucch_uci_ue_nr.c b/openair1/SCHED_NR_UE/pucch_uci_ue_nr.c
+index f161235..910f76d 100644
+--- a/openair1/SCHED_NR_UE/pucch_uci_ue_nr.c
++++ b/openair1/SCHED_NR_UE/pucch_uci_ue_nr.c
+@@ -17,6 +17,9 @@
+ *
+ **************************************************************************/
+ 
++#define OAI_HARQ_DIAG_SITE "UE_GEN"
++#define OAI_HARQ_DIAG_CPU 12
++#include "common/utils/nr/nr_harq_link_diag.h"
+ #include "executables/softmodem-common.h"
+ #include "PHY/NR_REFSIG/ss_pbch_nr.h"
+ #include "PHY/defs_nr_UE.h"
+@@ -161,6 +164,13 @@ void pucch_procedures_ue_nr(PHY_VARS_NR_UE *ue,
+       switch(pucch_pdu->format_type) {
+         case 0:
+           nr_generate_pucch0(txdataF, &ue->frame_parms, tx_amp, nr_slot_tx, pucch_pdu);
++          if (nr_harq_link_selected(proc->frame_tx)) {
++            nr_harq_link_event_t hq = nr_harq_link_event(HQ_UE_GEN, proc->frame_tx, nr_slot_tx, pucch_pdu->rnti);
++            hq.format = 0; hq.mcs = pucch_pdu->mcs; hq.prb = pucch_pdu->prb_start;
++            hq.symbol = pucch_pdu->start_symbol_index; hq.amp = tx_amp;
++            hq.initial_cs = pucch_pdu->initial_cyclic_shift;
++            nr_harq_link_emit(&hq);
++          }
+           break;
+         case 1:
+           nr_generate_pucch1(txdataF, &ue->frame_parms, tx_amp, nr_slot_tx, pucch_pdu);
+diff --git a/openair2/LAYER2/NR_MAC_UE/nr_ue_procedures.c b/openair2/LAYER2/NR_MAC_UE/nr_ue_procedures.c
+index d6d8439..4c0aa94 100644
+--- a/openair2/LAYER2/NR_MAC_UE/nr_ue_procedures.c
++++ b/openair2/LAYER2/NR_MAC_UE/nr_ue_procedures.c
+@@ -7,6 +7,9 @@
+  */
+ 
+ 
++#define OAI_HARQ_DIAG_SITE "UE_MAC"
++#define OAI_HARQ_DIAG_CPU 12
++#include "common/utils/nr/nr_harq_link_diag.h"
+ #include <stdio.h>
+ #include <math.h>
+ 
+@@ -489,6 +492,13 @@ static void set_harq_status(NR_UE_MAC_INST_t *mac,
+     int mod4_count = (highest_dai + 1) / 4; // to take into account how many times dai wrapped up (modulo 4)
+     current_harq->dai_cumul += (mod4_count * 4);
+   }
++  if (nr_harq_link_selected(current_harq->ul_frame)) {
++    nr_harq_link_event_t hq = nr_harq_link_event(HQ_UE_DCI, current_harq->ul_frame, current_harq->ul_slot, mac->crnti);
++    hq.pid = harq_id; hq.cw = cw_id; hq.dai = current_harq->dai_cumul;
++    hq.bit = current_harq->dai_cumul - 1; hq.dl_frame = frame; hq.dl_slot = slot;
++    hq.ndi = current_harq->last_ndi; hq.k1 = data_toul_fb;
++    nr_harq_link_emit(&hq);
++  }
+   LOG_D(NR_MAC,
+         "Setting harq_status for harq_id %d, dl %d.%d, sched ul %d.%d fb time %d total dai %d\n",
+         harq_id,
+@@ -1906,6 +1916,14 @@ int nr_ue_configure_pucch(NR_UE_MAC_INST_t *mac,
+       LOG_E(NR_MAC, "Group hopping flag undefined (0,1,2) \n");
+       return -1;
+   }
++  if (pucch->n_harq > 0 && pucch_pdu->format_type == 0 && nr_harq_link_selected(frame)) {
++    nr_harq_link_event_t hq = nr_harq_link_event(HQ_UE_CONFIG, frame, slot, rnti);
++    hq.n_harq = pucch->n_harq; hq.payload = (int)pucch->ack_payload;
++    hq.sr = pucch->n_sr ? pucch->sr_payload : 0; hq.format = pucch_pdu->format_type;
++    hq.mcs = pucch_pdu->mcs; hq.prb = pucch_pdu->prb_start;
++    hq.symbol = pucch_pdu->start_symbol_index; hq.initial_cs = pucch_pdu->initial_cyclic_shift;
++    nr_harq_link_emit(&hq);
++  }
+   return 0;
+ }
+ 
+@@ -2431,6 +2449,14 @@ bool get_downlink_ack(NR_UE_MAC_INST_t *mac, frame_t frame, int slot, PUCCH_sche
+ 
+             number_harq_feedback++;
+             int dai_index = current_harq->dai_cumul - 1;
++            if (nr_harq_link_selected(frame)) {
++              nr_harq_link_event_t hq = nr_harq_link_event(HQ_UE_ACK, frame, slot, mac->crnti);
++              hq.pid = dl_harq_pid; hq.cw = code_word; hq.dai = current_harq->dai_cumul;
++              hq.bit = dai_index; hq.ready = current_harq->ack_received;
++              hq.ack = current_harq->ack_received ? current_harq->ack : 0;
++              hq.ndi = current_harq->last_ndi;
++              nr_harq_link_emit(&hq);
++            }
+             if (current_harq->ack_received) {
+               ack_data[code_word][dai_index] = current_harq->ack;
+               current_harq->active = false;
+diff --git a/openair2/LAYER2/NR_MAC_UE/nr_ue_scheduler.c b/openair2/LAYER2/NR_MAC_UE/nr_ue_scheduler.c
+index 26ce0e5..6430387 100644
+--- a/openair2/LAYER2/NR_MAC_UE/nr_ue_scheduler.c
++++ b/openair2/LAYER2/NR_MAC_UE/nr_ue_scheduler.c
+@@ -247,7 +247,9 @@ void update_mac_ul_timers(NR_UE_MAC_INST_t *mac)
+ 
+ void remove_ul_config_last_item(fapi_nr_ul_config_request_pdu_t *pdu)
+ {
+-  pdu->privateNBpdus--;
++  AssertFatal(pdu && pdu->privateNBpdus && *pdu->privateNBpdus > 0, "Invalid UL config removal\n");
++  // Remove the rejected PDU from the count, without moving the shared-count pointer.
++  (*pdu->privateNBpdus)--;
+ }
+ 
+ void release_ul_config(fapi_nr_ul_config_request_pdu_t *configPerSlot, bool clearIt)
+diff --git a/openair2/RRC/NR/MESSAGES/asn1_msg.c b/openair2/RRC/NR/MESSAGES/asn1_msg.c
+index 4390adc..e5b79a5 100644
+--- a/openair2/RRC/NR/MESSAGES/asn1_msg.c
++++ b/openair2/RRC/NR/MESSAGES/asn1_msg.c
+@@ -1118,7 +1118,7 @@ int do_RRCReestablishmentComplete(uint8_t *buffer, size_t buffer_size, int64_t r
+   rrcReestablishmentComplete->criticalExtensions.choice.rrcReestablishmentComplete->nonCriticalExtension = NULL;
+ 
+   if ( LOG_DEBUGFLAG(DEBUG_ASN1) ) {
+-    xer_fprint(stdout, &asn_DEF_NR_UL_CCCH_Message, (void *)&ul_dcch_msg);
++    xer_fprint(stdout, &asn_DEF_NR_UL_DCCH_Message, (void *)&ul_dcch_msg);
+   }
+ 
+   enc_rval = uper_encode_to_buffer(&asn_DEF_NR_UL_DCCH_Message,
+--- /dev/null
++++ b/common/utils/nr/nr_harq_link_diag.h
+@@ -0,0 +1,234 @@
++/* Optional metadata-only HARQ trace. This header has TU-local state: no ABI change.
++ * Default off. Enabled RT path: sampled clock read + one bounded slot CAS;
++ * never printf, allocation, waiting/retrying, I/O syscalls, or protocol mutation.
++ */
++#ifndef OAI_NR_HARQ_LINK_DIAG_H
++#define OAI_NR_HARQ_LINK_DIAG_H
++#include <errno.h>
++#include <fcntl.h>
++#include <inttypes.h>
++#include <limits.h>
++#include <poll.h>
++#include <pthread.h>
++#include <sched.h>
++#include <stdbool.h>
++#include <stdint.h>
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
++#include <sys/resource.h>
++#include <sys/syscall.h>
++#include <time.h>
++#include <unistd.h>
++
++#ifndef OAI_HARQ_DIAG_SITE
++#error OAI_HARQ_DIAG_SITE must identify the translation unit
++#endif
++#ifndef OAI_HARQ_DIAG_CPU
++#error OAI_HARQ_DIAG_CPU must select a housekeeping CPU
++#endif
++
++enum {
++  HQ_UE_DCI = 1, HQ_UE_CRC, HQ_UE_ACK, HQ_UE_CONFIG, HQ_UE_GEN,
++  HQ_GNB_PHY, HQ_GNB_MAC, HQ_UE_DECODE_EARLY_RETURN, HQ_GNB_MAC_MISSING
++};
++typedef struct {
++  uint64_t seq, mono_ns;
++  int32_t tag, frame, slot, rnti, pid, cw, dai, bit;
++  int32_t dl_frame, dl_slot, rv, ndi, crc, ready, ack, n_harq;
++  int32_t mcs, prb, symbol, amp, confidence, snr10, threshold10, round;
++  int32_t maxpos, corr10, next_corr10, payload, sr, initial_cs, format, k1;
++  int32_t tbs_bits, segments, done_segments, iter_limit;
++} nr_harq_link_event_t;
++_Static_assert(__atomic_always_lock_free(sizeof(uint64_t), 0),
++               "Diagnostic counters must not introduce hidden locks");
++_Static_assert(__atomic_always_lock_free(sizeof(int), 0),
++               "Diagnostic slot claims must not introduce hidden locks");
++
++#define NR_HQ_QUEUE_SLOTS 512
++typedef struct {
++  int state; /* 0 free; 1 producer owns; 2 ready; 3 collector owns */
++  nr_harq_link_event_t event;
++} nr_hq_slot_t;
++
++typedef struct {
++  int enabled;
++  uint64_t attempted, accepted, dropped, read_records;
++  uint64_t output_errors, real_base_ns, mono_base_ns;
++  pthread_t collector;
++  nr_hq_slot_t slots[NR_HQ_QUEUE_SLOTS];
++} nr_harq_link_state_t;
++static nr_harq_link_state_t nr_hq_state;
++/* Set before modem worker threads are created; immutable after constructor. */
++static int nr_hq_sample_stride = 128;
++static inline int nr_hq_parse_stride(const char *text)
++{
++  if (!text || !strcmp(text, "128")) return 128;
++  if (!strcmp(text, "31")) return 31;
++  return 0;
++}
++
++static inline uint64_t nr_hq_now(clockid_t clock_id)
++{
++  struct timespec t;
++  if (clock_gettime(clock_id, &t) != 0)
++    return 0;
++  return (uint64_t)t.tv_sec * 1000000000ULL + t.tv_nsec;
++}
++
++static inline bool nr_harq_link_selected(int feedback_frame)
++{
++  return __builtin_expect(__atomic_load_n(&nr_hq_state.enabled, __ATOMIC_RELAXED), 0)
++      && feedback_frame >= 0 && feedback_frame < 1024
++      && (nr_hq_sample_stride == 128 ? !(feedback_frame & 127)
++                                    : feedback_frame % nr_hq_sample_stride == 0);
++}
++
++static inline nr_harq_link_event_t nr_harq_link_event(int tag, int frame, int slot, int rnti)
++{
++  nr_harq_link_event_t event;
++  memset(&event, 0xff, sizeof(event)); /* Unknown field is -1, never an inferred zero. */
++  event.seq = 0;
++  event.mono_ns = 0;
++  event.tag = tag;
++  event.frame = frame;
++  event.slot = slot;
++  event.rnti = rnti;
++  return event;
++}
++
++static inline void nr_harq_link_emit(nr_harq_link_event_t *event)
++{
++  if (!nr_harq_link_selected(event->frame))
++    return;
++  event->seq = __atomic_add_fetch(&nr_hq_state.attempted, 1, __ATOMIC_RELAXED);
++  nr_hq_slot_t *slot = &nr_hq_state.slots[(event->seq - 1) % NR_HQ_QUEUE_SLOTS];
++  int expected = 0;
++  /* One try only. No producer can overwrite a reserved, ready, or read slot. */
++  if (!__atomic_compare_exchange_n(&slot->state, &expected, 1, false, __ATOMIC_ACQUIRE, __ATOMIC_RELAXED)) {
++    __atomic_fetch_add(&nr_hq_state.dropped, 1, __ATOMIC_RELAXED);
++    return;
++  }
++  event->mono_ns = nr_hq_now(CLOCK_MONOTONIC_RAW);
++  slot->event = *event;
++  __atomic_fetch_add(&nr_hq_state.accepted, 1, __ATOMIC_RELAXED);
++  __atomic_store_n(&slot->state, 2, __ATOMIC_RELEASE);
++}
++
++static inline bool nr_hq_take(int index, nr_harq_link_event_t *event)
++{
++  nr_hq_slot_t *slot = &nr_hq_state.slots[index];
++  int expected = 2;
++  if (!__atomic_compare_exchange_n(&slot->state, &expected, 3, false, __ATOMIC_ACQUIRE, __ATOMIC_RELAXED))
++    return false;
++  *event = slot->event;
++  __atomic_store_n(&slot->state, 0, __ATOMIC_RELEASE);
++  return true;
++}
++
++static void nr_hq_output(const char *row, int length)
++{
++  if (length <= 0 || length >= 2048 || write(STDERR_FILENO, row, length) != length)
++    __atomic_fetch_add(&nr_hq_state.output_errors, 1, __ATOMIC_RELAXED);
++}
++
++static void nr_hq_print_event(const nr_harq_link_event_t *e)
++{
++  char row[2048];
++  const uint64_t wall_ns = nr_hq_state.real_base_ns + (e->mono_ns - nr_hq_state.mono_base_ns);
++  int n = snprintf(row, sizeof(row),
++      "HARQ_LINK site=%s seq=%"PRIu64" mono_ns=%"PRIu64" wall_ns=%"PRIu64
++      " tag=%d f=%d s=%d rnti=%d pid=%d cw=%d dai=%d bit=%d dl_f=%d dl_s=%d"
++      " rv=%d ndi=%d crc=%d ready=%d ack=%d n_harq=%d mcs=%d prb=%d symbol=%d amp=%d"
++      " conf=%d snr10=%d threshold10=%d round=%d maxpos=%d corr10=%d next_corr10=%d"
++      " payload=%d sr=%d initial_cs=%d format=%d k1=%d tbs_bits=%d segments=%d done_segments=%d"
++      " iter_limit=%d\n",
++      OAI_HARQ_DIAG_SITE, e->seq, e->mono_ns, wall_ns,
++      e->tag, e->frame, e->slot, e->rnti, e->pid, e->cw, e->dai, e->bit, e->dl_frame, e->dl_slot,
++      e->rv, e->ndi, e->crc, e->ready, e->ack, e->n_harq, e->mcs, e->prb, e->symbol, e->amp,
++      e->confidence, e->snr10, e->threshold10, e->round, e->maxpos, e->corr10, e->next_corr10,
++      e->payload, e->sr, e->initial_cs, e->format, e->k1,
++      e->tbs_bits, e->segments, e->done_segments, e->iter_limit);
++  nr_hq_output(row, n);
++}
++
++static void nr_hq_print_status(const char *state, int cpu, int affinity_rc, int nice_rc)
++{
++  char row[2048];
++  int n = snprintf(row, sizeof(row),
++      "HARQ_LINK_STATUS site=%s state=%s sample_stride=%d sample_offset=0 cpu=%d policy=%d affinity_rc=%d nice_rc=%d"
++      " nice=%d attempted=%"PRIu64" accepted=%"PRIu64" dropped=%"PRIu64
++      " read=%"PRIu64" output_errors=%"PRIu64" mono_base_ns=%"PRIu64" real_base_ns=%"PRIu64"\n",
++      OAI_HARQ_DIAG_SITE, state, nr_hq_sample_stride, cpu, sched_getscheduler(0), affinity_rc, nice_rc,
++      getpriority(PRIO_PROCESS, 0),
++      __atomic_load_n(&nr_hq_state.attempted, __ATOMIC_RELAXED),
++      __atomic_load_n(&nr_hq_state.accepted, __ATOMIC_RELAXED),
++      __atomic_load_n(&nr_hq_state.dropped, __ATOMIC_RELAXED),
++      __atomic_load_n(&nr_hq_state.read_records, __ATOMIC_RELAXED),
++      __atomic_load_n(&nr_hq_state.output_errors, __ATOMIC_RELAXED),
++      nr_hq_state.mono_base_ns, nr_hq_state.real_base_ns);
++  nr_hq_output(row, n);
++}
++
++#ifndef OAI_HARQ_DIAG_UNIT_TEST
++static void *nr_hq_collector(void *unused)
++{
++  (void)unused;
++  unsigned long mask[16] = {0};
++  const int cpu = OAI_HARQ_DIAG_CPU;
++  mask[cpu / (8 * sizeof(unsigned long))] |= 1UL << (cpu % (8 * sizeof(unsigned long)));
++  int affinity_rc = syscall(SYS_sched_setaffinity, 0, sizeof(mask), mask);
++  int nice_rc = setpriority(PRIO_PROCESS, 0, 19);
++  if (affinity_rc != 0 || nice_rc != 0 || sched_getscheduler(0) != SCHED_OTHER) {
++    nr_hq_print_status("disabled_collector_setup_failure", cpu, affinity_rc, nice_rc);
++    return NULL;
++  }
++  __atomic_store_n(&nr_hq_state.enabled, 1, __ATOMIC_RELEASE);
++  nr_hq_print_status("ready", cpu, affinity_rc, nice_rc);
++  uint64_t last_status_ns = nr_hq_now(CLOCK_MONOTONIC_RAW);
++  for (;;) {
++    for (int i = 0; i < NR_HQ_QUEUE_SLOTS; i++) {
++      nr_harq_link_event_t event;
++      if (nr_hq_take(i, &event)) {
++        nr_hq_print_event(&event);
++        __atomic_fetch_add(&nr_hq_state.read_records, 1, __ATOMIC_RELAXED);
++      }
++    }
++    uint64_t now = nr_hq_now(CLOCK_MONOTONIC_RAW);
++    if (now - last_status_ns >= 1000000000ULL) {
++      nr_hq_print_status("running", cpu, affinity_rc, nice_rc);
++      last_status_ns = now;
++    }
++    const struct timespec pause = {.tv_sec = 0, .tv_nsec = 250000000};
++    nanosleep(&pause, NULL); /* Collector only; never executed by RT producer. */
++  }
++}
++
++__attribute__((constructor)) static void nr_hq_initialize(void)
++{
++  const char *enabled = getenv("OAI_HARQ_LINK_DIAG");
++  if (!enabled || strcmp(enabled, "1"))
++    return; /* No thread, fd, clock, or allocation when disabled. */
++  nr_hq_sample_stride = nr_hq_parse_stride(getenv("OAI_HARQ_LINK_STRIDE"));
++  if (!nr_hq_sample_stride) {
++    nr_hq_print_status("disabled_invalid_stride", OAI_HARQ_DIAG_CPU, -1, -1);
++    return;
++  }
++  nr_hq_state.mono_base_ns = nr_hq_now(CLOCK_MONOTONIC_RAW);
++  nr_hq_state.real_base_ns = nr_hq_now(CLOCK_REALTIME);
++  pthread_attr_t attr;
++  struct sched_param scheduling = {.sched_priority = 0};
++  int rc = pthread_attr_init(&attr);
++  if (rc != 0)
++    return;
++  rc = pthread_attr_setinheritsched(&attr, PTHREAD_EXPLICIT_SCHED);
++  if (!rc) rc = pthread_attr_setschedpolicy(&attr, SCHED_OTHER);
++  if (!rc) rc = pthread_attr_setschedparam(&attr, &scheduling);
++  if (!rc) rc = pthread_attr_setdetachstate(&attr, PTHREAD_CREATE_DETACHED);
++  if (!rc) rc = pthread_create(&nr_hq_state.collector, &attr, nr_hq_collector, NULL);
++  pthread_attr_destroy(&attr);
++  if (rc)
++    nr_hq_print_status("disabled_thread_create_failure", OAI_HARQ_DIAG_CPU, -1, -1);
++}
++#endif
++#endif

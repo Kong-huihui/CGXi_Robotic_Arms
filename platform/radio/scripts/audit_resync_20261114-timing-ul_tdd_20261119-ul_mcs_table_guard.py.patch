@@ -1,0 +1,25 @@
+--- a/ul_mcs_table_guard.py
++++ b/ul_mcs_table_guard.py
+@@ -132,7 +132,11 @@
+  text=raw.decode('utf8',errors='strict').replace('\r\n','\n').replace('\r','\n')
+  proof=registered(root,work,m,text);assert proof['state_verified'] is True
+  pid=proof['identity']['pid'];proc=Path('/proc')/str(pid);start=proof['identity']['start_ticks']
+- observed=ue_rrc(raw);assert ticks(proc)==start and ident(log.stat())==ident(st)
++ observed=ue_rrc(raw)
++ if 'tdd_profile' in m:
++  from nr_tdd_profile import verify_received
++  observed['tdd_received']=verify_received(raw,m['tdd_profile'])
++ assert ticks(proc)==start and ident(log.stat())==ident(st)
+  return {'state_verified':True,'case':work.name,'role':'ue','binding':m['ul_mcs_table'],'identity':proof['identity'],'log_identity':ident(st),
+          'prefix_bytes':len(raw),'prefix_sha256':hashlib.sha256(raw).hexdigest(),'observed':observed,'final_required':True}
+ def ue_final(root,work,m,live):
+@@ -145,6 +149,9 @@
+   st=os.fstat(f.fileno());assert ident(st)==live['log_identity'] and st.st_size<=MAX_LOG;raw=f.read(st.st_size)
+  assert len(raw)>=live['prefix_bytes'] and hashlib.sha256(raw[:live['prefix_bytes']]).hexdigest()==live['prefix_sha256']
+  observed=ue_rrc(raw)
++ if 'tdd_profile' in m:
++  from nr_tdd_profile import verify_received
++  observed['tdd_received']=verify_received(raw,m['tdd_profile'])
+  return {'verified':True,'phase':'after_stop','case':work.name,'role':'ue','same_generation_stopped':True,'log_prefix_verified':True,'binding':live['binding'],'observed':observed,'log_sha256':hashlib.sha256(raw).hexdigest()}
+ def main():
+  p=argparse.ArgumentParser();p.add_argument('case');p.add_argument('--final-only',action='store_true');a=p.parse_args()

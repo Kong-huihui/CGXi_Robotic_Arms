@@ -1,0 +1,29 @@
+--- a/radio_session.py
++++ b/radio_session.py
+@@ -30,6 +30,7 @@
+ p.add_argument('--dpdk-haswell',action='store_true')
+ p.add_argument('--oai-timing',action='store_true')
+ p.add_argument('--pcore-workers',action='store_true',help='UE:4 decoder workers on0,6,8,10; gNB:3 coding workers on2,6,14')
++p.add_argument('--mac-lock-diag',action='store_true')
+ a=p.parse_args()
+ assert os.geteuid()==0 and re.fullmatch('[A-Za-z0-9_-]+',a.name)
+ assert 1<=a.seconds<=7200 and 0<=a.rxgain<=30 and 0<=a.txgain<=30
+@@ -56,6 +57,9 @@
+  assert a.role=='gnb'
+  build=root/'reference-gnb/build-reference'
+ env=os.environ.copy()
++if a.mac_lock_diag:
++ assert a.role=='gnb'
++ env['OAI_MAC_LOCK_DIAG']='1'
+ driverdir=root/'deps/lib'
+ if a.driver=='rebuilt':
+  driverdir=root/('driver-source/OAI_IF' if a.role=='gnb' else 'driver-source/dpdkrf_v4/linux_drv/OAI_IF')
+@@ -122,7 +126,7 @@
+ if a.role=='ue' and a.cont_fo_comp: args+=['--cont-fo-comp',str(a.cont_fo_comp)]
+ args+=['--loader.oai_device.shlibpath',str(build)]
+ command=['taskset','-c',cpus,str(exe),*args]
+-manifest={'role':a.role,'command':command,'env':{k:v for k,v in env.items() if k.startswith('DPDKRF') or k=='LD_LIBRARY_PATH'},
++manifest={'role':a.role,'command':command,'env':{k:v for k,v in env.items() if k.startswith('DPDKRF') or k.startswith('OAI_MAC_') or k=='LD_LIBRARY_PATH'},
+  'started_unix':time.time(),'maximum_seconds':a.seconds,'source_head':subprocess.check_output(['git','-C',str(root/'ran'),'rev-parse','HEAD'],text=True).strip(),
+  'source_status':subprocess.check_output(['git','-C',str(root/'ran'),'status','--porcelain'],text=True),
+  'files':{str(x):hashlib.sha256(x.read_bytes()).hexdigest() for x in [exe,build/'liboai_dpdkrfdevif.so',driverdir/'libdpdkrf.so',config]}}

@@ -1,0 +1,14 @@
+--- a/owned_thread_snapshot.py
++++ b/owned_thread_snapshot.py
+@@ -35,6 +35,11 @@
+ 
+ def executable_identity(root,role,manifest):
+     name='nr-softmodem' if role=='gnb' else 'nr-uesoftmodem'
++    if role=='gnb' and manifest.get('experiment_options',{}).get('reference_current_io'):
++        from reference_gnb_live import verify_live
++        command=manifest['command'];work=Path(command[command.index('-O')+1]).parent
++        proof=verify_live(root,work,manifest)
++        return Path(proof['executable']),proof['executable_sha256'],command[3:]
+     if manifest.get('reference_reliable_v2'):
+         assert role=='ue','Reference v2 only applies to UE'
+         from reference_reliable_v2 import verify_live

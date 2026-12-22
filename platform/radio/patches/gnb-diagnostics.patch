@@ -1,0 +1,890 @@
+diff --git a/executables/nr-ru.c b/executables/nr-ru.c
+index b577a6051f..e429fd2dff 100644
+--- a/executables/nr-ru.c
++++ b/executables/nr-ru.c
+@@ -560,6 +560,20 @@ void ru_tx_func(void *param)
+   if (ru->fh_north_asynch_in == NULL && ru->feptx_ofdm)
+     ru->feptx_ofdm(ru, frame_tx, slot_tx);
+ 
++
++  if (getenv("DPDKRF_IQ_DIAGNOSTICS")) {
++    static int diag_count;
++    if ((++diag_count > 1990 && diag_count < 2100)) {
++      const NR_DL_FRAME_PARMS *fp=ru->nr_frame_parms;
++      const int16_t *f=(const int16_t *)ru->gNB_list[0]->common_vars.txdataF[0];
++      const int16_t *bf=(const int16_t *)ru->common.txdataF_BF[0];
++      const int16_t *t=(const int16_t *)&ru->common.txdata[0][get_samples_slot_timestamp(fp,slot_tx)];
++      int nf=0,nb=0,nt=0;
++      for(int i=0;i<2*fp->samples_per_slot_wCP;i++) { nf+=f[i]!=0;nb+=bf[i]!=0; }
++      for(int i=0;i<2*get_samples_per_slot(slot_tx,fp);i++) nt+=t[i]!=0;
++      LOG_I(PHY,"DIAG_FEP frame=%d slot=%d freq_nz=%d bf_nz=%d time_nz=%d fep=%p async=%p\n",frame_tx,slot_tx,nf,nb,nt,ru->feptx_ofdm,ru->fh_north_asynch_in);
++    }
++  }
+   if (ru->fh_north_asynch_in == NULL && ru->fh_south_out)
+     ru->fh_south_out(ru, frame_tx, slot_tx, info->timestamp_tx);
+   if (ru->fh_north_out)
+diff --git a/openair1/PHY/NR_TRANSPORT/pucch_rx.c b/openair1/PHY/NR_TRANSPORT/pucch_rx.c
+index aa5d97d624..4cc26cf51a 100644
+--- a/openair1/PHY/NR_TRANSPORT/pucch_rx.c
++++ b/openair1/PHY/NR_TRANSPORT/pucch_rx.c
+@@ -5,6 +5,9 @@
+ /*!
+  * \brief Top-level routines for decoding the PUCCH physical channel
+  */
++#define OAI_HARQ_DIAG_SITE "GNB_PHY"
++#define OAI_HARQ_DIAG_CPU 6
++#include "common/utils/nr/nr_harq_link_diag.h"
+ #include <stdio.h>
+ #include <string.h>
+ #include <math.h>
+@@ -452,6 +455,19 @@ void nr_decode_pucch0(PHY_VARS_gNB *gNB,
+       }
+     }
+   }
++  if (pucch_pdu->bit_len_harq > 0 && nr_harq_link_selected(frame)) {
++    for (int hq_bit = 0; hq_bit < uci_pdu->harq.num_harq; hq_bit++) {
++      nr_harq_link_event_t hq = nr_harq_link_event(HQ_GNB_PHY, frame, slot, pucch_pdu->rnti);
++      hq.bit = hq_bit; hq.n_harq = uci_pdu->harq.num_harq;
++      hq.ack = uci_pdu->harq.harq_list[hq_bit].harq_value == 0;
++      hq.confidence = no_conf; hq.snr10 = SNRtimes10; hq.threshold10 = gNB->pucch0_thres;
++      hq.maxpos = maxpos; hq.corr10 = xrtmag_dBtimes10; hq.next_corr10 = xrtmag_next_dBtimes10;
++      hq.prb = pucch_pdu->prb_start; hq.symbol = pucch_pdu->start_symbol_index;
++      hq.initial_cs = pucch_pdu->initial_cyclic_shift; hq.format = 0;
++      nr_harq_link_emit(&hq);
++    }
++  }
++
+ }
+ //*****************************************************************//
+ void nr_decode_pucch1(PHY_VARS_gNB *gNB,
+diff --git a/openair1/SCHED_NR/phy_procedures_nr_gNB.c b/openair1/SCHED_NR/phy_procedures_nr_gNB.c
+index 39c54900a7..89b55e7ab3 100644
+--- a/openair1/SCHED_NR/phy_procedures_nr_gNB.c
++++ b/openair1/SCHED_NR/phy_procedures_nr_gNB.c
+@@ -149,6 +149,16 @@ void nr_common_signal_procedures(PHY_VARS_gNB *gNB, int frame, int slot, const n
+ #endif
+ 
+   nr_generate_pbch(gNB, ssb_pdu, txdataF[ant_port], ssb_start_symbol, n_hf, frame, cfg, fp);
++  if (getenv("DPDKRF_IQ_DIAGNOSTICS")) {
++    static int diag_count;
++    if (diag_count++ < 6) {
++      int nz=0, peak=0;
++      const int16_t *v=(const int16_t *)txdataF[ant_port];
++      for (int i=0; i<2*fp->samples_per_slot_wCP; i++) { nz+=v[i]!=0; if(abs(v[i])>peak) peak=abs(v[i]); }
++      LOG_I(PHY,"DIAG_SSB frame=%d slot=%d amp=%d ant=%d nz=%d peak=%d\n",frame,slot,gNB->TX_AMP,ant_port,nz,peak);
++    }
++  }
++
+ }
+ 
+ // clearing beam information to be provided to RU for all slots (DL and UL)
+diff --git a/openair2/LAYER2/NR_MAC_gNB/gNB_scheduler.c b/openair2/LAYER2/NR_MAC_gNB/gNB_scheduler.c
+index a632ab2a32..95d7a8c397 100644
+--- a/openair2/LAYER2/NR_MAC_gNB/gNB_scheduler.c
++++ b/openair2/LAYER2/NR_MAC_gNB/gNB_scheduler.c
+@@ -22,6 +22,7 @@
+ 
+ #include <errno.h>
+ #include <string.h>
++#include "nr_mac_lock_diag.h"
+ 
+ uint8_t nr_get_rv(int rel_round)
+ {
+@@ -125,6 +126,7 @@ void gNB_dlsch_ulsch_scheduler(module_id_t module_idP, frame_t frame, slot_t slo
+   NR_ServingCellConfigCommon_t *scc = cc->ServingCellConfigCommon;
+ 
+   NR_SCHED_LOCK(&gNB->sched_lock);
++  nr_mac_lock_diag_context(frame, slot);
+   int slots_frame = gNB->frame_structure.numb_slots_frame;
+   clear_beam_information(&gNB->beam_info, frame, slot, slots_frame);
+ 
+diff --git a/openair2/LAYER2/NR_MAC_gNB/gNB_scheduler_dlsch.c b/openair2/LAYER2/NR_MAC_gNB/gNB_scheduler_dlsch.c
+index 883b95d47e..29d59227c6 100644
+--- a/openair2/LAYER2/NR_MAC_gNB/gNB_scheduler_dlsch.c
++++ b/openair2/LAYER2/NR_MAC_gNB/gNB_scheduler_dlsch.c
+@@ -12,6 +12,7 @@
+ #include "NR_MAC_gNB/nr_mac_gNB.h"
+ #include "LAYER2/NR_MAC_gNB/mac_proto.h"
+ #include "openair2/LAYER2/nr_rlc/nr_rlc_oai_api.h"
++#include "nr_mac_lock_diag.h"
+ 
+ /*TAG*/
+ #include "NR_TAG-Id.h"
+@@ -318,7 +319,9 @@ static uint32_t update_dlsch_buffer(frame_t frame, slot_t slot, NR_UE_info_t *UE
+   }
+ 
+   mac_rlc_status_resp_t ret[NR_MAX_NUM_LCID] = {0};
++  nr_mac_lock_diag_stage("rlc_status_ind");
+   nr_mac_rlc_status_ind(UE->rnti, frame, n, ch, ret);
++  nr_mac_lock_diag_stage("dl_collect_tail");
+ 
+   for (int i = 0; i < n; ++i) {
+     logical_chan_id_t lcid = ch[i];
+@@ -717,9 +720,11 @@ static void nr_dl_schedule(gNB_MAC_INST *mac,
+   NR_ServingCellConfigCommon_t *scc = mac->common_channels[CC_id].ServingCellConfigCommon;
+   int slots_per_frame = mac->frame_structure.numb_slots_frame;
+ 
++  nr_mac_lock_diag_stage("dl_collect");
+   /* Step 1: Collect candidates */
+   nr_dl_candidate_t candidates[MAX_MOBILES_PER_GNB] = {0};
+   int n = collect_dl_candidates(mac, UE_list, candidates, MAX_MOBILES_PER_GNB, frame, slot);
++  nr_mac_lock_diag_stage("dl_policies");
+   if (n == 0)
+     return;
+ 
+@@ -776,7 +781,9 @@ static void nr_dl_schedule(gNB_MAC_INST *mac,
+       i++;
+     int count = i - start;
+ 
++    nr_mac_lock_diag_stage("dl_rb_alloc");
+     mac->dl_rb_alloc(&params, candidates + start, count);
++    nr_mac_lock_diag_stage("dl_commit");
+   }
+ 
+   /* Release beam reservations for candidates the policy rejected (failed
+@@ -868,7 +875,9 @@ static void nr_dl_schedule(gNB_MAC_INST *mac,
+         sched_pdsch.ant_port_idx.spatialStreamIndices[i] = mac->radio_config.spatial_stream_index[start_stream_idx + i];
+     }
+ 
++    nr_mac_lock_diag_stage("dl_post_process");
+     post_process_dlsch(mac, pp_pdsch, UE, &sched_pdsch, cand);
++    nr_mac_lock_diag_stage("dl_dispatch_tail");
+   }
+ }
+ 
+@@ -1412,5 +1421,7 @@ void nr_schedule_ue_spec(module_id_t module_id,
+   post_process_pdsch_t pdsch = { frame, slot, dl_req, TX_req };
+ 
+   /* PREPROCESSOR */
++  nr_mac_lock_diag_stage("dl_preprocessor");
+   gNB_mac->pre_processor_dl(gNB_mac, &pdsch);
++  nr_mac_lock_diag_stage("after_dl_preprocessor");
+ }
+diff --git a/openair2/LAYER2/NR_MAC_gNB/gNB_scheduler_uci.c b/openair2/LAYER2/NR_MAC_gNB/gNB_scheduler_uci.c
+index 72b63f3dff..6c58018a8e 100644
+--- a/openair2/LAYER2/NR_MAC_gNB/gNB_scheduler_uci.c
++++ b/openair2/LAYER2/NR_MAC_gNB/gNB_scheduler_uci.c
+@@ -9,6 +9,9 @@
+  * \company Eurecom
+  */
+ 
++#define OAI_HARQ_DIAG_SITE "GNB_MAC"
++#define OAI_HARQ_DIAG_CPU 6
++#include "common/utils/nr/nr_harq_link_diag.h"
+ #include <softmodem-common.h>
+ #include "NR_MAC_gNB/nr_mac_gNB.h"
+ #include "NR_MAC_gNB/mac_proto.h"
+@@ -16,6 +19,7 @@
+ #include "common/utils/T/T.h"
+ #include "common/utils/nr/nr_common.h"
+ #include "nfapi/oai_integration/vendor_ext.h"
++#include "nr_mac_lock_diag.h"
+ static void nr_fill_nfapi_pucch(gNB_MAC_INST *nrmac, frame_t frame, slot_t slot, const NR_sched_pucch_t *pucch, NR_UE_info_t* UE)
+ {
+ 
+@@ -919,6 +923,11 @@ void handle_nr_uci_pucch_0_1(module_id_t mod_id, frame_t frame, slot_t slot, con
+       const uint8_t harq_confidence = uci_01->harq.harq_confidence_level;
+       NR_UE_harq_t *harq = find_harq(frame, slot, UE, nrmac->dl_bler.harq_round_max);
+       if (!harq) {
++        if (nr_harq_link_selected(frame)) {
++          nr_harq_link_event_t hq = nr_harq_link_event(HQ_GNB_MAC_MISSING, frame, slot, UE->rnti);
++          hq.bit = harq_bit; hq.ack = harq_value == 0; hq.confidence = harq_confidence;
++          nr_harq_link_emit(&hq);
++        }
+         LOG_E(NR_MAC, "UE %04x: Could not find a HARQ process at %4d.%2d!\n", UE->rnti, frame, slot);
+         break;
+       }
+@@ -928,6 +937,13 @@ void handle_nr_uci_pucch_0_1(module_id_t mod_id, frame_t frame, slot_t slot, con
+       LOG_D(NR_MAC,"%4d.%2d bit %d pid %d ack/nack %d\n",frame, slot, harq_bit,pid,harq_value);
+       nr_mac_update_pdcch_closed_loop_adjust(sched_ctrl, harq_confidence != 0);
+       bool success = harq_value == 0 && harq_confidence == 0;
++      if (nr_harq_link_selected(frame)) {
++        nr_harq_link_event_t hq = nr_harq_link_event(HQ_GNB_MAC, frame, slot, UE->rnti);
++        hq.pid = pid; hq.bit = harq_bit; hq.n_harq = uci_01->harq.num_harq;
++        hq.ack = harq_value == 0; hq.confidence = harq_confidence;
++        hq.ready = success; hq.round = harq->round; hq.mcs = harq->sched_pdsch.mcs;
++        nr_harq_link_emit(&hq);
++      }
+       // TCI state switch occurs at the first slot that is after slot n_+ T_HARQ + 3N_sf_slot (8.10.3 of 38.133)
+       if (success && harq->start_tci_timer) {
+         int slots = 3 * nrmac->frame_structure.numb_slots_frame / 10;
+diff --git a/openair2/LAYER2/NR_MAC_gNB/gNB_scheduler_ulsch.c b/openair2/LAYER2/NR_MAC_gNB/gNB_scheduler_ulsch.c
+index 96d2f2c063..50b5313d4e 100644
+--- a/openair2/LAYER2/NR_MAC_gNB/gNB_scheduler_ulsch.c
++++ b/openair2/LAYER2/NR_MAC_gNB/gNB_scheduler_ulsch.c
+@@ -1,3 +1,4 @@
++#include "oai_ul_outcome_diag.h"
+ /*
+  * SPDX-License-Identifier: LicenseRef-CSSL-1.0
+  */
+@@ -13,6 +14,7 @@
+ #include "utils.h"
+ #include <openair2/UTIL/OPT/opt.h>
+ #include "LAYER2/nr_rlc/nr_rlc_oai_api.h"
++#include "nr_mac_lock_diag.h"
+ 
+ //#define SRS_IND_DEBUG
+ #define MAX_NUM_DATA_IND 1024
+@@ -997,6 +999,21 @@ static void _nr_rx_sdu(const module_id_t gnb_mod_idP,
+         nr_mac_trigger_ul_failure(&UE->UE_sched_ctrl, UE->current_UL_BWP.scs);
+       }
+     }
++    /* Default-off metadata only; existing sched_lock serializes this producer.
++     * Use the receive indication identity and pre-update HARQ round. */
++    if (oai_ul_diag_enabled()) {
++      AssertFatal(UE->current_UL_BWP.scs == 1, "UL outcome diagnostic requires mu=1\n");
++      const NR_UE_ul_harq_t *diag_h = &UE_scheduling_control->ul_harq_processes[harq_pid];
++      const NR_sched_pusch_t *diag_p = &diag_h->sched_pusch;
++      oai_ul_diag_observe((oai_ul_diag_record){
++        .f=frameP, .s=slotP, .rnti=current_rnti, .pid=harq_pid, .round=diag_h->round,
++        .pass=sduP!=NULL, .dtx=sduP==NULL && (ul_cqi==0xff || ul_cqi<=128),
++        .cqi=ul_cqi, .rssi=rssi, .mcs=diag_p->mcs,
++        .rb_start=diag_p->rbStart, .rb_size=diag_p->rbSize, .tbs=diag_p->tb_size,
++        .start=diag_p->tda_info.startSymbolIndex, .len=diag_p->tda_info.nrOfSymbols,
++        .dmrs=diag_p->dmrs_info.ul_dmrs_symb_pos, .k2=diag_p->tda_info.k2,
++        .tda=diag_p->time_domain_allocation, .grant_f=diag_p->frame, .grant_s=diag_p->slot});
++    }
+     handle_nr_ul_harq(gNB_mac, UE, current_rnti, harq_pid, sduP == NULL);
+   } else { 
+     nr_rx_ra_sdu(gnb_mod_idP, CC_idP, frameP, slotP, current_rnti, sduP, sdu_lenP, harq_pid, timing_advance, ul_cqi, rssi);
+@@ -2484,6 +2501,22 @@ static int collect_ul_candidates(gNB_MAC_INST *mac,
+   return numUE;
+ }
+ 
++/* Count already committed UL grants for this UE in the current DL slot.
++ * Candidate capacity must not implicitly determine UE processing capability.
++ * Use the basic single-cell budget: two UL DCIs for TDD, one for FDD.
++ * This is deliberately conservative for UEs with optional higher capability. */
++static unsigned nr_ul_slot_dci_count(const post_process_pusch_t *pp, rnti_t rnti)
++{
++  unsigned count = 0;
++  for (unsigned c = 0; c < sizeofArray(pp->pdcch_pdu_coreset); c++) {
++    const nfapi_nr_dl_tti_pdcch_pdu_rel15_t *pdcch = pp->pdcch_pdu_coreset[c];
++    if (pdcch)
++      for (unsigned d = 0; d < pdcch->numDlDci; d++)
++        count += pdcch->dci_pdu[d].RNTI == rnti;
++  }
++  return count;
++}
++
+ void nr_ulsch_preprocessor(gNB_MAC_INST *nr_mac, post_process_pusch_t *pp_pusch)
+ {
+   int frame = pp_pusch->frame;
+@@ -2565,6 +2598,17 @@ void nr_ulsch_preprocessor(gNB_MAC_INST *nr_mac, post_process_pusch_t *pp_pusch)
+                                        k2,
+                                        sched_frame,
+                                        sched_slot);
++    const unsigned ul_dci_budget = fs->frame_type == TDD ? 2 : 1;
++    int budget_eligible = 0;
++    for (int i = 0; i < n_cand; i++) {
++      if (nr_ul_slot_dci_count(pp_pusch, candidates[i].UE->rnti) < ul_dci_budget)
++        candidates[budget_eligible++] = candidates[i];
++    }
++    /* No further grant is legal for the current candidates in this slot.
++     * Leave ul_next for the next DL slot instead of consuming future slots. */
++    if (n_cand > 0 && budget_eligible == 0)
++      break;
++    n_cand = budget_eligible;
+     if (n_cand == 0 && !last_dl)
+       break;
+ 
+diff --git a/openair2/LAYER2/NR_MAC_gNB/main.c b/openair2/LAYER2/NR_MAC_gNB/main.c
+index 46877e6bd0..44f1e05def 100644
+--- a/openair2/LAYER2/NR_MAC_gNB/main.c
++++ b/openair2/LAYER2/NR_MAC_gNB/main.c
+@@ -39,9 +39,150 @@
+ #include "system.h"
+ #include "time_meas.h"
+ #include "utils.h"
++#include "nr_mac_lock_diag.h"
+ 
+ #define MACSTATSSTRLEN 36256
+ 
++/* Default-off instrumentation. Clock reads/logging are absent when disabled.
++ * Logging is after releasing the mutex. Owner is a best-effort pre-wait snapshot;
++ * an uninstrumented caller appears as owner0 and is not falsely attributed.
++ */
++#include <stdatomic.h>
++#include <stdint.h>
++#include <sys/syscall.h>
++#include <time.h>
++static int mac_lock_diag_enabled;
++static atomic_int mac_lock_diag_owner_tid;
++static _Atomic(const char *) mac_lock_diag_owner_site;
++static atomic_int mac_lock_diag_owner_line;
++typedef struct {
++  pthread_mutex_t *lock;
++  const char *site, *seen_site, *max_wait_owner_site, *max_hold_site;
++  uint64_t acquired_ns, wait_ns, calls, slow_events, sum_wait_ns, sum_hold_ns;
++  uint64_t max_wait_ns, max_hold_ns, waits_gt200, holds_gt200;
++  int tid, line, seen_tid, seen_line, max_wait_owner_tid, max_hold_line;
++  int frame, slot;
++  uint64_t acquired_cpu_ns, stage_ns, stage_cpu_ns, stage_max_ns, stage_max_cpu_ns;
++  uint64_t max_hold_cpu_ns, max_hold_stage_ns, max_hold_stage_cpu_ns;
++  const char *stage, *stage_max_name, *max_hold_stage_name;
++} mac_lock_diag_tls_t;
++static _Thread_local mac_lock_diag_tls_t mac_lock_diag_tls;
++static uint64_t mac_lock_diag_now(void)
++{
++  struct timespec t;
++  clock_gettime(CLOCK_MONOTONIC, &t);
++  return (uint64_t)t.tv_sec * 1000000000ULL + t.tv_nsec;
++}
++static uint64_t mac_lock_diag_cpu_now(void)
++{
++  struct timespec t;
++  clock_gettime(CLOCK_THREAD_CPUTIME_ID, &t);
++  return (uint64_t)t.tv_sec * 1000000000ULL + t.tv_nsec;
++}
++void nr_mac_lock_diag_context(int frame, int slot)
++{
++  if (!mac_lock_diag_enabled) return;
++  mac_lock_diag_tls.frame = frame; mac_lock_diag_tls.slot = slot;
++}
++void nr_mac_lock_diag_stage(const char *next_stage)
++{
++  if (!mac_lock_diag_enabled) return;
++  mac_lock_diag_tls_t *d = &mac_lock_diag_tls;
++  if (!d->lock) return;
++  uint64_t now = mac_lock_diag_now(), cpu = mac_lock_diag_cpu_now();
++  uint64_t elapsed = now - d->stage_ns;
++  if (elapsed > d->stage_max_ns) {
++    d->stage_max_ns = elapsed; d->stage_max_cpu_ns = cpu - d->stage_cpu_ns;
++    d->stage_max_name = d->stage;
++  }
++  d->stage = next_stage; d->stage_ns = now; d->stage_cpu_ns = cpu;
++}
++void nr_mac_lock_diag_init(void)
++{
++  const char *env = getenv("OAI_MAC_LOCK_DIAG");
++  mac_lock_diag_enabled = env && strcmp(env, "1") == 0;
++  if (mac_lock_diag_enabled)
++    printf("OAI_MAC_LOCK_DIAG v2 enabled: wall/CPU/stages/frame.slot; logs after unlock; owner is pre-wait snapshot\n");
++}
++int nr_mac_lock_diag_lock(pthread_mutex_t *lock, const char *site, int line)
++{
++  if (!mac_lock_diag_enabled)
++    return pthread_mutex_lock(lock);
++  mac_lock_diag_tls_t *d = &mac_lock_diag_tls;
++  if (!d->tid) d->tid = (int)syscall(SYS_gettid);
++  d->seen_tid = atomic_load_explicit(&mac_lock_diag_owner_tid, memory_order_acquire);
++  d->seen_site = atomic_load_explicit(&mac_lock_diag_owner_site, memory_order_relaxed);
++  d->seen_line = atomic_load_explicit(&mac_lock_diag_owner_line, memory_order_relaxed);
++  uint64_t before = mac_lock_diag_now();
++  int rc = pthread_mutex_lock(lock);
++  uint64_t after = mac_lock_diag_now();
++  if (rc) return rc;
++  d->lock = lock; d->site = site; d->line = line;
++  d->acquired_ns = after; d->wait_ns = after - before;
++  d->acquired_cpu_ns = mac_lock_diag_cpu_now();
++  d->stage_ns = after; d->stage_cpu_ns = d->acquired_cpu_ns;
++  d->stage = site; d->stage_max_name = site;
++  d->stage_max_ns = d->stage_max_cpu_ns = 0;
++  d->frame = d->slot = -1;
++  atomic_store_explicit(&mac_lock_diag_owner_site, site, memory_order_relaxed);
++  atomic_store_explicit(&mac_lock_diag_owner_line, line, memory_order_relaxed);
++  atomic_store_explicit(&mac_lock_diag_owner_tid, d->tid, memory_order_release);
++  return 0;
++}
++int nr_mac_lock_diag_unlock(pthread_mutex_t *lock, const char *site, int line)
++{
++  (void)site; (void)line;
++  if (!mac_lock_diag_enabled)
++    return pthread_mutex_unlock(lock);
++  mac_lock_diag_tls_t *d = &mac_lock_diag_tls;
++  nr_mac_lock_diag_stage("unlock");
++  uint64_t end = mac_lock_diag_now(), cpu_end = mac_lock_diag_cpu_now();
++  uint64_t hold = d->lock == lock ? end - d->acquired_ns : 0;
++  uint64_t cpu_hold = d->lock == lock ? cpu_end - d->acquired_cpu_ns : 0;
++  int rc = pthread_mutex_unlock(lock);
++  int expected_owner = d->tid;
++  atomic_compare_exchange_strong_explicit(&mac_lock_diag_owner_tid, &expected_owner, 0,
++                                         memory_order_acq_rel, memory_order_acquire);
++  if (rc || d->lock != lock) return rc;
++  d->lock = NULL;
++  d->calls++; d->sum_wait_ns += d->wait_ns; d->sum_hold_ns += hold;
++  d->waits_gt200 += d->wait_ns >= 200000;
++  d->holds_gt200 += hold >= 200000;
++  if (d->wait_ns > d->max_wait_ns) {
++    d->max_wait_ns = d->wait_ns;
++    d->max_wait_owner_tid = d->seen_tid;
++    d->max_wait_owner_site = d->seen_site;
++  }
++  if (hold > d->max_hold_ns) {
++    d->max_hold_ns = hold; d->max_hold_site = d->site; d->max_hold_line = d->line;
++    d->max_hold_cpu_ns = cpu_hold; d->max_hold_stage_ns = d->stage_max_ns;
++    d->max_hold_stage_cpu_ns = d->stage_max_cpu_ns; d->max_hold_stage_name = d->stage_max_name;
++  }
++  if (d->wait_ns >= 200000 || hold >= 200000) {
++    d->slow_events++;
++    if (d->slow_events <= 16 || d->slow_events % 64 == 0)
++      printf("OAI_MAC_LOCK_DIAG event tid=%d site=%s:%d frame=%d slot=%d mono_ns=%lu wait_us=%.3f hold_us=%.3f hold_cpu_us=%.3f offcpu_us=%.3f max_stage=%s stage_us=%.3f stage_cpu_us=%.3f owner_seen=%d:%s:%d slow_events=%lu\n",
++             d->tid, d->site, d->line, d->frame, d->slot, end, d->wait_ns/1000.0, hold/1000.0,
++             cpu_hold/1000.0, hold > cpu_hold ? (hold-cpu_hold)/1000.0 : 0.0,
++             d->stage_max_name, d->stage_max_ns/1000.0, d->stage_max_cpu_ns/1000.0,
++             d->seen_tid, d->seen_site ? d->seen_site : "unknown", d->seen_line, d->slow_events);
++  }
++  if (d->calls % 2000 == 0) {
++    printf("OAI_MAC_LOCK_DIAG window tid=%d calls=2000 wait_mean_us=%.3f hold_mean_us=%.3f wait_max_us=%.3f hold_max_us=%.3f hold_max_cpu_us=%.3f max_hold_stage=%s stage_us=%.3f stage_cpu_us=%.3f waits_ge200=%lu holds_ge200=%lu wait_owner=%d:%s hold_site=%s:%d\n",
++           d->tid, d->sum_wait_ns/2000000.0, d->sum_hold_ns/2000000.0,
++           d->max_wait_ns/1000.0, d->max_hold_ns/1000.0, d->max_hold_cpu_ns/1000.0,
++           d->max_hold_stage_name ? d->max_hold_stage_name : "unknown",
++           d->max_hold_stage_ns/1000.0, d->max_hold_stage_cpu_ns/1000.0,
++           d->waits_gt200, d->holds_gt200,
++           d->max_wait_owner_tid, d->max_wait_owner_site ? d->max_wait_owner_site : "unknown",
++           d->max_hold_site ? d->max_hold_site : "unknown", d->max_hold_line);
++    d->sum_wait_ns = d->sum_hold_ns = d->max_wait_ns = d->max_hold_ns = 0;
++    d->waits_gt200 = d->holds_gt200 = 0;
++  }
++  return 0;
++}
++
++
+ void *nrmac_stats_thread(void *arg) {
+ 
+   gNB_MAC_INST *gNB = (gNB_MAC_INST *)arg;
+@@ -102,6 +243,18 @@ static char *st_append(char *start, const char *end, const char *format, ...)
+     return (char *)end;
+ }
+ 
++/* Called only under sched_lock, only at the existing radio-stat cadence.
++ * No per-slot or per-PDSCH work is added. Exact value "1" enables reporting. */
++static bool mac_rate_diag_is_enabled(void)
++{
++  static int enabled = -1;
++  if (enabled < 0) {
++    const char *value = getenv("OAI_MAC_RATE_DIAG");
++    enabled = value && strcmp(value, "1") == 0;
++  }
++  return enabled != 0;
++}
++
+ size_t dump_mac_stats(gNB_MAC_INST *gNB, char *output, size_t strlen, bool reset_rsrp)
+ {
+   const char *begin = output;
+@@ -183,6 +336,35 @@ size_t dump_mac_stats(gNB_MAC_INST *gNB, char *output, size_t strlen, bool reset
+                        sched_ctrl->dl_bler_stats.mcs,
+                        sched_ctrl->dl_cce_fail,
+                        UE->dl_thr_ue_display / 1e6);
++    /* reset_rsrp identifies the existing 128-frame radio-log call; exclude
++     * the one-second nrMAC_stats.log worker. Counters are cumulative per UE
++     * context (or since clear_mac_stats), not interval rates or delivered
++     * goodput. RB sums count PRBs per PDSCH, without OFDM-symbol weighting.
++     * total_bytes includes MAC headers/CE/padding, only first HARQ attempts.
++     * total_sdu_bytes is RLC PDU bytes (including RLC retransmissions), also
++     * only first HARQ attempts. pending_bytes is the last cached RLC status,
++     * not a fresh queue query. No counters are changed by this report. */
++    if (reset_rsrp && mac_rate_diag_is_enabled()) {
++      uint64_t retx_pdsch = 0;
++      for (int i = 1; i < 8; ++i)
++        retx_pdsch += stats->dl.rounds[i];
++      output = st_append(output,
++                         end,
++                         "OAI_MAC_RATE_DIAG rnti=%04x new_pdsch=%" PRIu64
++                         " retx_pdsch=%" PRIu64 " new_rb=%" PRIu32 " retx_rb=%" PRIu32
++                         " tbs_bytes=%" PRIu64 " rlc_pdu_bytes=%" PRIu64
++                         " rlc_pdus=%" PRIu32 " pending_cached_bytes=%" PRIu32 " bwp_rb=%d\n",
++                         UE->rnti,
++                         stats->dl.rounds[0],
++                         retx_pdsch,
++                         stats->dl.total_rbs,
++                         stats->dl.total_rbs_retx,
++                         stats->dl.total_bytes,
++                         stats->dl.total_sdu_bytes,
++                         stats->dl.num_mac_sdu,
++                         sched_ctrl->num_total_bytes,
++                         UE->current_DL_BWP.BWPSize);
++    }
+     if (reset_rsrp) {
+       stats->num_rsrp_meas = 0;
+       stats->cumul_rsrp = 0;
+@@ -297,6 +479,7 @@ void mac_top_init_gNB(ngran_node_t node_type,
+       RC.nrmac[i]->ul_next = (fsn_t) {.mu = *scc->ssbSubcarrierSpacing};
+       RC.nrmac[i]->print_ue_stats = true;
+ 
++      nr_mac_lock_diag_init();
+       pthread_mutex_init(&RC.nrmac[i]->sched_lock, NULL);
+ 
+       uid_linear_allocator_init(&RC.nrmac[i]->UE_info.uid_allocator);
+diff --git a/openair2/LAYER2/NR_MAC_gNB/nr_mac_lock_diag.h b/openair2/LAYER2/NR_MAC_gNB/nr_mac_lock_diag.h
+new file mode 100644
+index 0000000000..714e278b1e
+--- /dev/null
++++ b/openair2/LAYER2/NR_MAC_gNB/nr_mac_lock_diag.h
+@@ -0,0 +1,20 @@
++/* Diagnostic only; include after nr_mac_gNB.h in selected MAC translation units. */
++#ifndef OAI_NR_MAC_LOCK_DIAG_H
++#define OAI_NR_MAC_LOCK_DIAG_H
++#include <pthread.h>
++void nr_mac_lock_diag_init(void);
++void nr_mac_lock_diag_context(int frame, int slot);
++void nr_mac_lock_diag_stage(const char *next_stage);
++int nr_mac_lock_diag_lock(pthread_mutex_t *lock, const char *site, int line);
++int nr_mac_lock_diag_unlock(pthread_mutex_t *lock, const char *site, int line);
++#undef NR_SCHED_LOCK
++#define NR_SCHED_LOCK(lock) do { \
++  int rc = nr_mac_lock_diag_lock((lock), __func__, __LINE__); \
++  AssertFatal(rc == 0, "scheduler mutex lock returned %d\n", rc); \
++} while (0)
++#undef NR_SCHED_UNLOCK
++#define NR_SCHED_UNLOCK(lock) do { \
++  int rc = nr_mac_lock_diag_unlock((lock), __func__, __LINE__); \
++  AssertFatal(rc == 0, "scheduler mutex unlock returned %d\n", rc); \
++} while (0)
++#endif
+diff --git a/openair2/LAYER2/nr_rlc/nr_rlc_entity_am.c b/openair2/LAYER2/nr_rlc/nr_rlc_entity_am.c
+index 62c1fa90c6..3eb2104b0d 100644
+--- a/openair2/LAYER2/nr_rlc/nr_rlc_entity_am.c
++++ b/openair2/LAYER2/nr_rlc/nr_rlc_entity_am.c
+@@ -6,6 +6,7 @@
+ 
+ #include <stdlib.h>
+ #include <string.h>
++#include <pthread.h>
+ 
+ #include "nr_rlc_pdu.h"
+ 
+@@ -13,6 +14,31 @@
+ #include "common/utils/time_stat.h"
+ #include "common/utils/assertions.h"
+ 
++
++/* Opt-in gNB experiment; no public layout/ABI change. The selected deployment
++ * builds only nr-softmodem. This is process-wide for AM entities (including SRB).
++ * Environment is read once, on the first AM clock update; never per PDU/ACK.
++ */
++static pthread_once_t rlc_poll_strategy_once = PTHREAD_ONCE_INIT;
++static int rlc_poll_highest_sn;
++
++static void rlc_poll_strategy_init(void)
++{
++  const char *value = getenv("OAI_RLC_POLL_HIGHEST_SN");
++  rlc_poll_highest_sn = value != NULL && strcmp(value, "1") == 0;
++  fprintf(stderr, "OAI_RLC_POLL_STRATEGY {\"schema\":1,\"enabled\":%s,"
++                  "\"scope\":\"process_all_am\",\"selection\":\"%s\"}\n",
++          rlc_poll_highest_sn ? "true" : "false",
++          rlc_poll_highest_sn ? "highest_wait_sn" : "legacy_wait_head");
++  fflush(stderr);
++}
++
++static int rlc_poll_highest_enabled(void)
++{
++  pthread_once(&rlc_poll_strategy_once, rlc_poll_strategy_init);
++  return rlc_poll_highest_sn;
++}
++
+ /* for a given SDU/SDU segment, computes the corresponding PDU header size */
+ static int compute_pdu_header_size(nr_rlc_entity_am_t *entity,
+                                    nr_rlc_sdu_segment_t *sdu)
+@@ -1892,17 +1918,32 @@ static void check_t_poll_retransmit(nr_rlc_entity_am_t *entity)
+   if (!check_poll_after_pdu_assembly(entity))
+     return;
+ 
+-  /* retransmit the SDU at the head of wait list, this is the case
+-   * "consider any RLC SDU which has not been positively acknowledged for
+-   * retransmission" of 36.322 5.3.3.4.
+-   * We don't search for the highest SN, it's simpler to just take the head
+-   * of wait list. This can be changed if needed.
++  /* 38.322 5.3.3.4 permits any unacknowledged SDU. Default preserves
++   * the original head choice; opt-in chooses highest outstanding wait SN.
++   * Compare modulo tx_next_ack, never the raw SN integer. Keep the FIRST
++   * segment of that SN so the existing loop moves every waiting segment.
++   * This may be below tx_next-1 if that last submitted SN was already ACKed.
+    */
++  nr_rlc_sdu_segment_t **wait_link = &entity->wait_list;
++  nr_rlc_sdu_segment_t *wait_prev = NULL;
+   cur = entity->wait_list;
+-
+-  /* todo: do we need to for check cur == NULL?
+-   * It seems that no, the wait list should not be empty here, but not sure.
+-   */
++  if (rlc_poll_highest_enabled()) {
++    /* Empty wait is possible when a stalled window has only retx segments.
++     * force_poll remains set for the next normally generated data PDU.
++     * Do not dereference NULL or fabricate an outstanding SDU.
++     */
++    if (cur == NULL)
++      return;
++    nr_rlc_sdu_segment_t *prev = cur;
++    for (nr_rlc_sdu_segment_t *p = cur->next; p != NULL; p = p->next) {
++      if (sn_compare_tx(entity, p->sdu->sn, cur->sdu->sn) > 0) {
++        cur = p;
++        wait_link = &prev->next;
++        wait_prev = prev;
++      }
++      prev = p;
++    }
++  }
+ 
+   /* increase retx count. Don't care about segmentation, so maybe we
+    * increase too much.
+@@ -1916,9 +1957,9 @@ static void check_t_poll_retransmit(nr_rlc_entity_am_t *entity)
+    * SDU segments with the retransmit SN in the wait list.
+    */
+   do {
+-    entity->wait_list = cur->next;
+-    if (entity->wait_list == NULL)
+-       entity->wait_end = NULL;
++    *wait_link = cur->next;
++    if (entity->wait_end == cur)
++      entity->wait_end = wait_prev;
+ 
+     /* update buffer status */
+     entity->common.bstatus.retx_size += compute_pdu_header_size(entity, cur)
+@@ -1931,7 +1972,7 @@ static void check_t_poll_retransmit(nr_rlc_entity_am_t *entity)
+     entity->retransmit_list = nr_rlc_tx_sdu_segment_list_add(entity,
+                                   entity->retransmit_list, cur);
+ 
+-    cur = entity->wait_list;
++    cur = *wait_link;
+   } while (cur != NULL && cur->sdu->sn == retransmit_sn);
+ 
+   /* report max RETX reached for all retx_count >= max_retx_threshold
+@@ -1983,6 +2024,10 @@ void nr_rlc_entity_am_set_time(nr_rlc_entity_t *_entity, uint64_t now)
+ {
+   nr_rlc_entity_am_t *entity = (nr_rlc_entity_am_t *)_entity;
+ 
++  /* Initialize/report mode once when the first AM entity receives time.
++   * No timeout is required for mode evidence; pthread_once is thread-safe. */
++  (void)rlc_poll_highest_enabled();
++
+   entity->t_current = now;
+ 
+   check_t_poll_retransmit(entity);
+--- /dev/null
++++ b/common/utils/nr/nr_harq_link_diag.h
+@@ -0,0 +1,234 @@
++/* Optional metadata-only HARQ trace. This header has TU-local state: no ABI change.
++ * Default off. Enabled RT path: sampled clock read + one bounded slot CAS;
++ * never printf, allocation, waiting/retrying, I/O syscalls, or protocol mutation.
++ */
++#ifndef OAI_NR_HARQ_LINK_DIAG_H
++#define OAI_NR_HARQ_LINK_DIAG_H
++#include <errno.h>
++#include <fcntl.h>
++#include <inttypes.h>
++#include <limits.h>
++#include <poll.h>
++#include <pthread.h>
++#include <sched.h>
++#include <stdbool.h>
++#include <stdint.h>
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
++#include <sys/resource.h>
++#include <sys/syscall.h>
++#include <time.h>
++#include <unistd.h>
++
++#ifndef OAI_HARQ_DIAG_SITE
++#error OAI_HARQ_DIAG_SITE must identify the translation unit
++#endif
++#ifndef OAI_HARQ_DIAG_CPU
++#error OAI_HARQ_DIAG_CPU must select a housekeeping CPU
++#endif
++
++enum {
++  HQ_UE_DCI = 1, HQ_UE_CRC, HQ_UE_ACK, HQ_UE_CONFIG, HQ_UE_GEN,
++  HQ_GNB_PHY, HQ_GNB_MAC, HQ_UE_DECODE_EARLY_RETURN, HQ_GNB_MAC_MISSING
++};
++typedef struct {
++  uint64_t seq, mono_ns;
++  int32_t tag, frame, slot, rnti, pid, cw, dai, bit;
++  int32_t dl_frame, dl_slot, rv, ndi, crc, ready, ack, n_harq;
++  int32_t mcs, prb, symbol, amp, confidence, snr10, threshold10, round;
++  int32_t maxpos, corr10, next_corr10, payload, sr, initial_cs, format, k1;
++  int32_t tbs_bits, segments, done_segments, iter_limit;
++} nr_harq_link_event_t;
++_Static_assert(__atomic_always_lock_free(sizeof(uint64_t), 0),
++               "Diagnostic counters must not introduce hidden locks");
++_Static_assert(__atomic_always_lock_free(sizeof(int), 0),
++               "Diagnostic slot claims must not introduce hidden locks");
++
++#define NR_HQ_QUEUE_SLOTS 512
++typedef struct {
++  int state; /* 0 free; 1 producer owns; 2 ready; 3 collector owns */
++  nr_harq_link_event_t event;
++} nr_hq_slot_t;
++
++typedef struct {
++  int enabled;
++  uint64_t attempted, accepted, dropped, read_records;
++  uint64_t output_errors, real_base_ns, mono_base_ns;
++  pthread_t collector;
++  nr_hq_slot_t slots[NR_HQ_QUEUE_SLOTS];
++} nr_harq_link_state_t;
++static nr_harq_link_state_t nr_hq_state;
++/* Set before modem worker threads are created; immutable after constructor. */
++static int nr_hq_sample_stride = 128;
++static inline int nr_hq_parse_stride(const char *text)
++{
++  if (!text || !strcmp(text, "128")) return 128;
++  if (!strcmp(text, "31")) return 31;
++  return 0;
++}
++
++static inline uint64_t nr_hq_now(clockid_t clock_id)
++{
++  struct timespec t;
++  if (clock_gettime(clock_id, &t) != 0)
++    return 0;
++  return (uint64_t)t.tv_sec * 1000000000ULL + t.tv_nsec;
++}
++
++static inline bool nr_harq_link_selected(int feedback_frame)
++{
++  return __builtin_expect(__atomic_load_n(&nr_hq_state.enabled, __ATOMIC_RELAXED), 0)
++      && feedback_frame >= 0 && feedback_frame < 1024
++      && (nr_hq_sample_stride == 128 ? !(feedback_frame & 127)
++                                    : feedback_frame % nr_hq_sample_stride == 0);
++}
++
++static inline nr_harq_link_event_t nr_harq_link_event(int tag, int frame, int slot, int rnti)
++{
++  nr_harq_link_event_t event;
++  memset(&event, 0xff, sizeof(event)); /* Unknown field is -1, never an inferred zero. */
++  event.seq = 0;
++  event.mono_ns = 0;
++  event.tag = tag;
++  event.frame = frame;
++  event.slot = slot;
++  event.rnti = rnti;
++  return event;
++}
++
++static inline void nr_harq_link_emit(nr_harq_link_event_t *event)
++{
++  if (!nr_harq_link_selected(event->frame))
++    return;
++  event->seq = __atomic_add_fetch(&nr_hq_state.attempted, 1, __ATOMIC_RELAXED);
++  nr_hq_slot_t *slot = &nr_hq_state.slots[(event->seq - 1) % NR_HQ_QUEUE_SLOTS];
++  int expected = 0;
++  /* One try only. No producer can overwrite a reserved, ready, or read slot. */
++  if (!__atomic_compare_exchange_n(&slot->state, &expected, 1, false, __ATOMIC_ACQUIRE, __ATOMIC_RELAXED)) {
++    __atomic_fetch_add(&nr_hq_state.dropped, 1, __ATOMIC_RELAXED);
++    return;
++  }
++  event->mono_ns = nr_hq_now(CLOCK_MONOTONIC_RAW);
++  slot->event = *event;
++  __atomic_fetch_add(&nr_hq_state.accepted, 1, __ATOMIC_RELAXED);
++  __atomic_store_n(&slot->state, 2, __ATOMIC_RELEASE);
++}
++
++static inline bool nr_hq_take(int index, nr_harq_link_event_t *event)
++{
++  nr_hq_slot_t *slot = &nr_hq_state.slots[index];
++  int expected = 2;
++  if (!__atomic_compare_exchange_n(&slot->state, &expected, 3, false, __ATOMIC_ACQUIRE, __ATOMIC_RELAXED))
++    return false;
++  *event = slot->event;
++  __atomic_store_n(&slot->state, 0, __ATOMIC_RELEASE);
++  return true;
++}
++
++static void nr_hq_output(const char *row, int length)
++{
++  if (length <= 0 || length >= 2048 || write(STDERR_FILENO, row, length) != length)
++    __atomic_fetch_add(&nr_hq_state.output_errors, 1, __ATOMIC_RELAXED);
++}
++
++static void nr_hq_print_event(const nr_harq_link_event_t *e)
++{
++  char row[2048];
++  const uint64_t wall_ns = nr_hq_state.real_base_ns + (e->mono_ns - nr_hq_state.mono_base_ns);
++  int n = snprintf(row, sizeof(row),
++      "HARQ_LINK site=%s seq=%"PRIu64" mono_ns=%"PRIu64" wall_ns=%"PRIu64
++      " tag=%d f=%d s=%d rnti=%d pid=%d cw=%d dai=%d bit=%d dl_f=%d dl_s=%d"
++      " rv=%d ndi=%d crc=%d ready=%d ack=%d n_harq=%d mcs=%d prb=%d symbol=%d amp=%d"
++      " conf=%d snr10=%d threshold10=%d round=%d maxpos=%d corr10=%d next_corr10=%d"
++      " payload=%d sr=%d initial_cs=%d format=%d k1=%d tbs_bits=%d segments=%d done_segments=%d"
++      " iter_limit=%d\n",
++      OAI_HARQ_DIAG_SITE, e->seq, e->mono_ns, wall_ns,
++      e->tag, e->frame, e->slot, e->rnti, e->pid, e->cw, e->dai, e->bit, e->dl_frame, e->dl_slot,
++      e->rv, e->ndi, e->crc, e->ready, e->ack, e->n_harq, e->mcs, e->prb, e->symbol, e->amp,
++      e->confidence, e->snr10, e->threshold10, e->round, e->maxpos, e->corr10, e->next_corr10,
++      e->payload, e->sr, e->initial_cs, e->format, e->k1,
++      e->tbs_bits, e->segments, e->done_segments, e->iter_limit);
++  nr_hq_output(row, n);
++}
++
++static void nr_hq_print_status(const char *state, int cpu, int affinity_rc, int nice_rc)
++{
++  char row[2048];
++  int n = snprintf(row, sizeof(row),
++      "HARQ_LINK_STATUS site=%s state=%s sample_stride=%d sample_offset=0 cpu=%d policy=%d affinity_rc=%d nice_rc=%d"
++      " nice=%d attempted=%"PRIu64" accepted=%"PRIu64" dropped=%"PRIu64
++      " read=%"PRIu64" output_errors=%"PRIu64" mono_base_ns=%"PRIu64" real_base_ns=%"PRIu64"\n",
++      OAI_HARQ_DIAG_SITE, state, nr_hq_sample_stride, cpu, sched_getscheduler(0), affinity_rc, nice_rc,
++      getpriority(PRIO_PROCESS, 0),
++      __atomic_load_n(&nr_hq_state.attempted, __ATOMIC_RELAXED),
++      __atomic_load_n(&nr_hq_state.accepted, __ATOMIC_RELAXED),
++      __atomic_load_n(&nr_hq_state.dropped, __ATOMIC_RELAXED),
++      __atomic_load_n(&nr_hq_state.read_records, __ATOMIC_RELAXED),
++      __atomic_load_n(&nr_hq_state.output_errors, __ATOMIC_RELAXED),
++      nr_hq_state.mono_base_ns, nr_hq_state.real_base_ns);
++  nr_hq_output(row, n);
++}
++
++#ifndef OAI_HARQ_DIAG_UNIT_TEST
++static void *nr_hq_collector(void *unused)
++{
++  (void)unused;
++  unsigned long mask[16] = {0};
++  const int cpu = OAI_HARQ_DIAG_CPU;
++  mask[cpu / (8 * sizeof(unsigned long))] |= 1UL << (cpu % (8 * sizeof(unsigned long)));
++  int affinity_rc = syscall(SYS_sched_setaffinity, 0, sizeof(mask), mask);
++  int nice_rc = setpriority(PRIO_PROCESS, 0, 19);
++  if (affinity_rc != 0 || nice_rc != 0 || sched_getscheduler(0) != SCHED_OTHER) {
++    nr_hq_print_status("disabled_collector_setup_failure", cpu, affinity_rc, nice_rc);
++    return NULL;
++  }
++  __atomic_store_n(&nr_hq_state.enabled, 1, __ATOMIC_RELEASE);
++  nr_hq_print_status("ready", cpu, affinity_rc, nice_rc);
++  uint64_t last_status_ns = nr_hq_now(CLOCK_MONOTONIC_RAW);
++  for (;;) {
++    for (int i = 0; i < NR_HQ_QUEUE_SLOTS; i++) {
++      nr_harq_link_event_t event;
++      if (nr_hq_take(i, &event)) {
++        nr_hq_print_event(&event);
++        __atomic_fetch_add(&nr_hq_state.read_records, 1, __ATOMIC_RELAXED);
++      }
++    }
++    uint64_t now = nr_hq_now(CLOCK_MONOTONIC_RAW);
++    if (now - last_status_ns >= 1000000000ULL) {
++      nr_hq_print_status("running", cpu, affinity_rc, nice_rc);
++      last_status_ns = now;
++    }
++    const struct timespec pause = {.tv_sec = 0, .tv_nsec = 250000000};
++    nanosleep(&pause, NULL); /* Collector only; never executed by RT producer. */
++  }
++}
++
++__attribute__((constructor)) static void nr_hq_initialize(void)
++{
++  const char *enabled = getenv("OAI_HARQ_LINK_DIAG");
++  if (!enabled || strcmp(enabled, "1"))
++    return; /* No thread, fd, clock, or allocation when disabled. */
++  nr_hq_sample_stride = nr_hq_parse_stride(getenv("OAI_HARQ_LINK_STRIDE"));
++  if (!nr_hq_sample_stride) {
++    nr_hq_print_status("disabled_invalid_stride", OAI_HARQ_DIAG_CPU, -1, -1);
++    return;
++  }
++  nr_hq_state.mono_base_ns = nr_hq_now(CLOCK_MONOTONIC_RAW);
++  nr_hq_state.real_base_ns = nr_hq_now(CLOCK_REALTIME);
++  pthread_attr_t attr;
++  struct sched_param scheduling = {.sched_priority = 0};
++  int rc = pthread_attr_init(&attr);
++  if (rc != 0)
++    return;
++  rc = pthread_attr_setinheritsched(&attr, PTHREAD_EXPLICIT_SCHED);
++  if (!rc) rc = pthread_attr_setschedpolicy(&attr, SCHED_OTHER);
++  if (!rc) rc = pthread_attr_setschedparam(&attr, &scheduling);
++  if (!rc) rc = pthread_attr_setdetachstate(&attr, PTHREAD_CREATE_DETACHED);
++  if (!rc) rc = pthread_create(&nr_hq_state.collector, &attr, nr_hq_collector, NULL);
++  pthread_attr_destroy(&attr);
++  if (rc)
++    nr_hq_print_status("disabled_thread_create_failure", OAI_HARQ_DIAG_CPU, -1, -1);
++}
++#endif
++#endif

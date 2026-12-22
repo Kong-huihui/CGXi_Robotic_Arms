@@ -1,0 +1,61 @@
+{
+  "case": "so101_execute11",
+  "requested_seconds": 30,
+  "status": "failed",
+  "controller": {
+    "status": "failed",
+    "error": "TimeoutError: Action deadline gap exceeded; stopping new targets",
+    "mode": "execute",
+    "completed_steps": 200,
+    "started_monotonic_ns": 679252984572119,
+    "finished_monotonic_ns": 679263679538082,
+    "elapsed_seconds": 10.694965963,
+    "requests": 5,
+    "responses": 5,
+    "model_id": "6911bfd034ac9a3a1bc9aa86bfd9e1867a242a931733bc6bf821dbc46244edf2",
+    "motor_commands_sent": 200,
+    "note": "Replay/shadow are not grasp-success tests. Torque is NOT automatically disabled on disconnect."
+  },
+  "operator_observation": {
+    "statement": "没成功我已经手动停止了",
+    "full_task_success": false,
+    "operator_reports_manual_stop": true,
+    "phase": "not_reported"
+  },
+  "response_statistics": {
+    "count": 5,
+    "mean_ms": 165.5794836,
+    "max_ms": 264.367638
+  },
+  "last_response": {
+    "request_id": 4,
+    "e2e_ms": 264.367638,
+    "decode_ms": 4.365939,
+    "inference_ms": 8.280159
+  },
+  "gap_from_last_target_to_last_response_ms": 264.430401,
+  "last_response_actions_executed": false,
+  "thresholds_unchanged": true,
+  "automatic_retry": false,
+  "automatic_standby": false,
+  "application_git": {
+    "gnb": "7579b5ec59fba9944bd1ae99a7cdbd6eb940fdc9",
+    "ue": "7579b5ec59fba9944bd1ae99a7cdbd6eb940fdc9"
+  },
+  "capture": {
+    "gnb": {
+      "userplane_packets": 1129,
+      "management_packets": 0
+    },
+    "ue": {
+      "userplane_packets": 1129,
+      "management_packets": 0
+    }
+  },
+  "cleanup": {
+    "ue": "stopped",
+    "gnb": "stopped"
+  },
+  "source_sha256": "62b39a7c031ab3b83c9e7a2b1955d1285156d8f0ab8229aaf158f3644d3bc9e3",
+  "interpretation": "Software log records action-gap deadline stop; operator independently reports manual stop. Ordering between manual action and software protection is not established. No further execution."
+}

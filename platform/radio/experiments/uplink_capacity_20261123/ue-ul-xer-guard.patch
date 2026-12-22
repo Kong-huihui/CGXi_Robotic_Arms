@@ -1,0 +1,29 @@
+--- a/scripts/ul_mcs_table_guard.py
++++ b/scripts/ul_mcs_table_guard.py
+@@ -108,8 +108,16 @@
+  assert start and len(start)==len(complete),'Missing or incomplete received CellGroupConfig'
+  assert len(re.findall(r'</CellGroupConfig>',text))==len(complete),'Orphan or nested CellGroupConfig'
+  records=[]
++ interleaved_hw_messages=0
++ interleaved_timestamp_messages=0
+  for match in complete:
+-  root=ET.fromstring(match[0]);assert root.tag=='CellGroupConfig'
++  # Concurrent HW logger may split an XER token. Strip just this exact line from the parse copy.
++  # Keep raw log bytes, their identity/hash, and the write-failure count in the proof.
++  fragment, count = re.subn(r'\[HW\][ \t]+Failed to write to RF: wrote \d+ out of \d+ samples\r?\n', '', match[0])
++  interleaved_hw_messages += count
++  fragment, count = re.subn(r'error: timestamp \(\d+\) < slot0_timestamp \(\d+\)[ \t]*error: txaddr_offset -?\d+, slot0_timestamp \(\d+\), timestamp \(\d+\)\r?\n', '', fragment)
++  interleaved_timestamp_messages += count
++  root=ET.fromstring(fragment);assert root.tag=='CellGroupConfig'
+   ul=root.findall('./spCellConfig/spCellConfigDedicated/uplinkConfig');assert len(ul)==1,'Explicit received UL context required'
+   u=ul[0];active=u.findall('firstActiveUplinkBWP-Id');assert len(active)==1 and (active[0].text or '').strip()=='0','Only actual initial UL BWP0 supported'
+   assert not u.findall('uplinkBWP-ToAddModList') and not u.findall('uplinkBWP-ToReleaseList'),'Additional UL BWPs unsupported'
+@@ -128,7 +136,7 @@
+  tail=text[complete[-1].end():]
+  assert '[MAC]    [UE 0] Applying CellGroupConfig from gNodeB' in tail,'Latest received cell config lacks application evidence'
+  assert 'Generating RRCReconfigurationComplete' in tail,'Latest received reconfiguration not completed'
+- return {'state_verified':True,'waveform':waveform,'received_cell_group_records':len(records),'latest_active_ul_bwp':0,'pusch_mcs_table_absent':True,'native_default_table':3 if transform_precoding else 0,'latest_reconfiguration_complete':True,
++ return {'state_verified':True,'waveform':waveform,'received_cell_group_records':len(records),'latest_active_ul_bwp':0,'pusch_mcs_table_absent':True,'native_default_table':3 if transform_precoding else 0,'latest_reconfiguration_complete':True,'interleaved_RF_write_failure_messages':interleaved_hw_messages,'interleaved_TX_timestamp_messages':interleaved_timestamp_messages,
+          'scope':'Complete UE-received initial UL BWP/PUSCH setup with absent optional table and actual apply/complete logs; not absence of qam256 in arbitrary text'}
+ def ue_live(root,work,m):
+  from ue_prach_linear_amp import verify_live as registered

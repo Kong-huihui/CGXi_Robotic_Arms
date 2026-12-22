@@ -1,0 +1,31 @@
+--- a/run_link_trial.py
++++ b/run_link_trial.py
+@@ -30,6 +30,8 @@
+ p.add_argument('--gnb-reuse-rx-mbuf',action='store_true')
+ p.add_argument('--gnb-tx-zero-cache',action='store_true')
+ p.add_argument('--reference-reliable-v2',action='store_true',help='Registered reference UE comparison; requires explicit no-HARQ-trace and no own decoder options')
++p.add_argument('--gnb-reference',action='store_true',help='Registered supplier gNB/current I/O with own reliable e6 UE; requires no-MCS-ceiling and no-HARQ-trace')
++p.add_argument('--no-mac-rate-diag',action='store_true',help='Disable rate diagnostic for matched reference control')
+ p.add_argument('--no-harq-trace',action='store_true')
+ p.add_argument('--dry-run',action='store_true')
+ a=p.parse_args()
+@@ -39,6 +41,10 @@
+     assert a.no_harq_trace and a.ldpc_input_shift is None and a.ldpc_iterations is None and a.pdcp_reordering_ms is None and not a.ue_pdcp_cpu12 and not a.software_fo
+ if a.software_fo:
+     assert a.fixed_rx_shift == 1 and not a.reference_reliable_v2
++if a.gnb_reference:
++    assert a.no_harq_trace and a.mcs_ceiling is None, 'Reference gNB requires explicit no-HARQ-trace and no-MCS-ceiling'
++    assert not a.reference_reliable_v2 and not a.software_fo and not a.gnb_reuse_rx_mbuf and not a.gnb_poll_rr
++    assert a.pdcp_reordering_ms is None, 'Reference gNB keeps its original bearer configuration'
+ assert not (a.gnb_tx_zero_cache and a.gnb_reuse_rx_mbuf)
+ args=[a.name,'--measure-seconds',str(a.seconds),'--congestion',a.congestion,
+       '--streams',str(a.streams),'--upf-buffer']
+@@ -52,6 +58,8 @@
+ if a.software_fo: args+=['--ue-software-fo','--cont-fo-comp','1']
+ if not a.no_harq_trace: args+=['--harq-link-diag','--harq-link-stride','31']
+ if a.reference_reliable_v2: args+=['--ue-reference','--reference-reliable-v2']
++if a.gnb_reference: args+=['--gnb-reference','--reference-current-io']
++if a.gnb_reference or a.no_mac_rate_diag: args.remove('--mac-rate-diag') # Reference has no rate diagnostic.
+ if a.gnb_reuse_rx_mbuf: args+=['--gnb-reuse-rx-mbuf']
+ if a.gnb_tx_zero_cache: args+=['--gnb-tx-zero-cache']
+ for flag,value in [('--dl-max-mcs',a.mcs_ceiling),('--ue-ldpc-input-shift',a.ldpc_input_shift),

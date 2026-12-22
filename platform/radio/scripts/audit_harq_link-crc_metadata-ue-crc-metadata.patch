@@ -1,0 +1,147 @@
+--- a/common/utils/nr/nr_harq_link_diag.h
++++ b/common/utils/nr/nr_harq_link_diag.h
+@@ -38,8 +38,41 @@
+   int32_t dl_frame, dl_slot, rv, ndi, crc, ready, ack, n_harq;
+   int32_t mcs, prb, symbol, amp, confidence, snr10, threshold10, round;
+   int32_t maxpos, corr10, next_corr10, payload, sr, initial_cs, format, k1;
+   int32_t tbs_bits, segments, done_segments, iter_limit;
++
++#ifdef OAI_HARQ_DIAG_CRC_META
++  /* TU-local event extension, compiled only into the UE CRC collector. */
++  int32_t dl_rb_start;
++  int32_t dl_rb_count;
++  int32_t dl_bwp_start;
++  int32_t dl_bwp_size;
++  int32_t dl_symbol_start;
++  int32_t dl_symbol_count;
++  int32_t dmrs_mask;
++  int32_t dmrs_type;
++  int32_t dmrs_cdm_groups;
++  int32_t dmrs_symbol_count;
++  int32_t dmrs_re_per_prb_symbol;
++  int32_t dl_layers;
++  int32_t dl_qm;
++  int32_t ldpc_bg;
++  int32_t ldpc_z;
++  int32_t ldpc_k;
++  int32_t ldpc_f;
++  int32_t coded_g;
++  int32_t cb_e;
++  int32_t cb_e2;
++  int32_t first_cb_e2;
++  int32_t decoder_r;
++  int32_t decoder_r2;
++  int32_t tbslbrm;
++  int32_t first_rx;
++  int32_t dl_round;
++  int32_t target_code_rate;
++  uint32_t cb_ok_mask;
++  int32_t cb_bitmap_n;
++#endif
+ } nr_harq_link_event_t;
+ _Static_assert(__atomic_always_lock_free(sizeof(uint64_t), 0),
+                "Diagnostic counters must not introduce hidden locks");
+ _Static_assert(__atomic_always_lock_free(sizeof(int), 0),
+@@ -141,15 +174,42 @@
+       " tag=%d f=%d s=%d rnti=%d pid=%d cw=%d dai=%d bit=%d dl_f=%d dl_s=%d"
+       " rv=%d ndi=%d crc=%d ready=%d ack=%d n_harq=%d mcs=%d prb=%d symbol=%d amp=%d"
+       " conf=%d snr10=%d threshold10=%d round=%d maxpos=%d corr10=%d next_corr10=%d"
+       " payload=%d sr=%d initial_cs=%d format=%d k1=%d tbs_bits=%d segments=%d done_segments=%d"
+-      " iter_limit=%d\n",
++      " iter_limit=%d",
+       OAI_HARQ_DIAG_SITE, e->seq, e->mono_ns, wall_ns,
+       e->tag, e->frame, e->slot, e->rnti, e->pid, e->cw, e->dai, e->bit, e->dl_frame, e->dl_slot,
+       e->rv, e->ndi, e->crc, e->ready, e->ack, e->n_harq, e->mcs, e->prb, e->symbol, e->amp,
+       e->confidence, e->snr10, e->threshold10, e->round, e->maxpos, e->corr10, e->next_corr10,
+       e->payload, e->sr, e->initial_cs, e->format, e->k1,
+       e->tbs_bits, e->segments, e->done_segments, e->iter_limit);
++#ifdef OAI_HARQ_DIAG_CRC_META
++  if (e->tag == HQ_UE_CRC && n > 0 && n < (int)sizeof(row)) {
++    n += snprintf(row + n, sizeof(row) - n,
++        " dl_rb_start=%d dl_rb_count=%d dl_bwp_start=%d dl_bwp_size=%d"
++        " dl_symbol_start=%d dl_symbol_count=%d dmrs_mask=%d dmrs_type=%d"
++        " dmrs_cdm_groups=%d dmrs_symbol_count=%d dmrs_re_per_prb_symbol=%d dl_layers=%d"
++        " dl_qm=%d ldpc_bg=%d ldpc_z=%d ldpc_k=%d"
++        " ldpc_f=%d coded_g=%d cb_e=%d cb_e2=%d"
++        " first_cb_e2=%d decoder_r=%d decoder_r2=%d tbslbrm=%d"
++        " first_rx=%d dl_round=%d target_code_rate=%d"
++        " cb_ok_mask=%"PRIu32" cb_bitmap_n=%d",
++        e->dl_rb_start, e->dl_rb_count, e->dl_bwp_start, e->dl_bwp_size,
++        e->dl_symbol_start, e->dl_symbol_count, e->dmrs_mask, e->dmrs_type,
++        e->dmrs_cdm_groups, e->dmrs_symbol_count, e->dmrs_re_per_prb_symbol, e->dl_layers,
++        e->dl_qm, e->ldpc_bg, e->ldpc_z, e->ldpc_k,
++        e->ldpc_f, e->coded_g, e->cb_e, e->cb_e2,
++        e->first_cb_e2, e->decoder_r, e->decoder_r2, e->tbslbrm,
++        e->first_rx, e->dl_round, e->target_code_rate,
++        e->cb_ok_mask, e->cb_bitmap_n);
++  }
++#endif
++  if (n > 0 && n < (int)sizeof(row) - 1) {
++    row[n++] = '\n';
++    row[n] = '\0';
++  } else if (n >= (int)sizeof(row) - 1) {
++    n = sizeof(row); /* Count a truncated record; never emit an unterminated line. */
++  }
+   nr_hq_output(row, n);
+ }
+ 
+ static void nr_hq_print_status(const char *state, int cpu, int affinity_rc, int nice_rc)
+--- a/openair1/PHY/NR_UE_TRANSPORT/nr_dlsch_decoding.c
++++ b/openair1/PHY/NR_UE_TRANSPORT/nr_dlsch_decoding.c
+@@ -5,8 +5,9 @@
+ /*! \file PHY/NR_UE_TRANSPORT/nr_dlsch_decoding_slot.c
+  */
+ 
+ #define OAI_HARQ_DIAG_SITE "UE_CRC"
++#define OAI_HARQ_DIAG_CRC_META 1
+ #define OAI_HARQ_DIAG_CPU 12
+ #include "common/utils/nr/nr_harq_link_diag.h"
+ #include "PHY/defs_nr_UE.h"
+ #include "SCHED_NR_UE/harq_nr.h"
+@@ -350,8 +351,46 @@
+       hq.rv = dlsch->cw_info.rv; hq.mcs = dlsch->cw_info.mcs;
+       hq.crc = harq_process->decodeResult; hq.k1 = dlsch_config->k1_feedback;
+       hq.tbs_bits = dlsch->cw_info.TBS; hq.iter_limit = dlsch->max_ldpc_iterations;
+       hq.segments = harq_process->C; hq.done_segments = harq_process->processedSegments;
++      /* nrLDPC_coding_decoder has joined every task before this point.
++       * TB_parameters is this invocation's stack object. A set bit means the
++       * backend's decodeSuccess[r], not proof that unset bits independently failed:
++       * one exhausted segment can set a shared abort and prevent other completions.
++       * E/E2 and first_rE2 exactly reconstruct the backend's E for every CB.
++       */
++      hq.dl_rb_start = dlsch_config->start_rb;
++      hq.dl_rb_count = TB_parameters.nb_rb;
++      hq.dl_bwp_start = dlsch_config->BWPStart;
++      hq.dl_bwp_size = dlsch_config->BWPSize;
++      hq.dl_symbol_start = dlsch_config->start_symbol;
++      hq.dl_symbol_count = dlsch_config->number_symbols;
++      hq.dmrs_mask = dlsch_config->dlDmrsSymbPos;
++      hq.dmrs_type = dlsch_config->dmrsConfigType;
++      hq.dmrs_cdm_groups = dlsch_config->n_dmrs_cdm_groups;
++      hq.dmrs_symbol_count = dmrs_length;
++      hq.dmrs_re_per_prb_symbol = nb_re_dmrs;
++      hq.dl_layers = TB_parameters.nb_layers;
++      hq.dl_qm = TB_parameters.Qm;
++      hq.ldpc_bg = TB_parameters.BG;
++      hq.ldpc_z = TB_parameters.Z;
++      hq.ldpc_k = TB_parameters.K;
++      hq.ldpc_f = TB_parameters.F;
++      hq.coded_g = TB_parameters.G;
++      hq.cb_e = TB_parameters.E;
++      hq.cb_e2 = TB_parameters.E2;
++      hq.first_cb_e2 = TB_parameters.first_rE2;
++      hq.decoder_r = TB_parameters.R;
++      hq.decoder_r2 = TB_parameters.R2;
++      hq.tbslbrm = TB_parameters.tbslbrm;
++      hq.first_rx = TB_parameters.d_to_be_cleared;
++      hq.dl_round = harq_process->DLround;
++      hq.target_code_rate = cw_info->targetCodeRate;
++      hq.cb_ok_mask = 0;
++      hq.cb_bitmap_n = TB_parameters.C < 32 ? TB_parameters.C : 32;
++      for (int hq_r = 0; hq_r < hq.cb_bitmap_n; ++hq_r)
++        if (TB_parameters.decodeSuccess[hq_r])
++          hq.cb_ok_mask |= UINT32_C(1) << hq_r;
+       nr_harq_link_emit(&hq);
+     }
+   }
+   if (harq_process->decodeResult) {

@@ -1,0 +1,6 @@
+{
+  "isolated_namespace": true,
+  "normal_cleanup": true,
+  "interrupted_cleanup": true,
+  "foreign_route_preserved": true
+}

@@ -1,0 +1,212 @@
+{
+  "failed_attempts": [
+    {
+      "case": "ulcap_ul6_297_20261123",
+      "throughput_complete": false,
+      "failure": {
+        "type": "RuntimeError",
+        "message": "No UE PDU session in startup window; inspect retained logs"
+      },
+      "cleaned": "owned_supervisors_exited",
+      "log_counts": {
+        "gnb": {
+          "Initial sync successful": 0,
+          "PRACH scheduler:": 0,
+          "Initiating RA procedure": 0,
+          "Failed to write to RF": 0,
+          "error: txaddr_offset ": 0,
+          "PDU Session Establishment Accept": 0
+        },
+        "ue": {
+          "Initial sync successful": 201,
+          "PRACH scheduler:": 1994,
+          "Initiating RA procedure": 0,
+          "Failed to write to RF": 0,
+          "error: txaddr_offset ": 0,
+          "PDU Session Establishment Accept": 0
+        }
+      }
+    },
+    {
+      "case": "ulcap_k6m28_298_20261123",
+      "throughput_complete": false,
+      "failure": {
+        "type": "RuntimeError",
+        "message": "No UE PDU session in startup window; inspect retained logs"
+      },
+      "cleaned": "owned_supervisors_exited",
+      "log_counts": {
+        "gnb": {
+          "Initial sync successful": 0,
+          "PRACH scheduler:": 0,
+          "Initiating RA procedure": 0,
+          "Failed to write to RF": 0,
+          "error: txaddr_offset ": 0,
+          "PDU Session Establishment Accept": 0
+        },
+        "ue": {
+          "Initial sync successful": 216,
+          "PRACH scheduler:": 2150,
+          "Initiating RA procedure": 0,
+          "Failed to write to RF": 0,
+          "error: txaddr_offset ": 0,
+          "PDU Session Establishment Accept": 0
+        }
+      }
+    },
+    {
+      "case": "ulcap_basedl299_20261123",
+      "throughput_complete": false,
+      "failure": {
+        "type": "RuntimeError",
+        "message": "No UE PDU session in startup window; inspect retained logs"
+      },
+      "cleaned": "owned_supervisors_exited",
+      "log_counts": {
+        "gnb": {
+          "Initial sync successful": 0,
+          "PRACH scheduler:": 0,
+          "Initiating RA procedure": 0,
+          "Failed to write to RF": 0,
+          "error: txaddr_offset ": 0,
+          "PDU Session Establishment Accept": 0
+        },
+        "ue": {
+          "Initial sync successful": 205,
+          "PRACH scheduler:": 2030,
+          "Initiating RA procedure": 0,
+          "Failed to write to RF": 0,
+          "error: txaddr_offset ": 0,
+          "PDU Session Establishment Accept": 0
+        }
+      }
+    },
+    {
+      "case": "ulcap_clean300_20261123",
+      "throughput_complete": false,
+      "failure": {
+        "type": "RuntimeError",
+        "message": "No UE PDU session in startup window; inspect retained logs"
+      },
+      "cleaned": "owned_supervisors_exited",
+      "log_counts": {
+        "gnb": {
+          "Initial sync successful": 0,
+          "PRACH scheduler:": 0,
+          "Initiating RA procedure": 0,
+          "Failed to write to RF": 0,
+          "error: txaddr_offset ": 0,
+          "PDU Session Establishment Accept": 0
+        },
+        "ue": {
+          "Initial sync successful": 220,
+          "PRACH scheduler:": 2197,
+          "Initiating RA procedure": 0,
+          "Failed to write to RF": 0,
+          "error: txaddr_offset ": 0,
+          "PDU Session Establishment Accept": 0
+        }
+      }
+    },
+    {
+      "case": "ulcap_rx16_301_20261123",
+      "throughput_complete": false,
+      "failure": {
+        "type": "RuntimeError",
+        "message": "No UE PDU session in startup window; inspect retained logs"
+      },
+      "cleaned": "owned_supervisors_exited",
+      "log_counts": {
+        "gnb": {
+          "Initial sync successful": 0,
+          "PRACH scheduler:": 0,
+          "Initiating RA procedure": 0,
+          "Failed to write to RF": 0,
+          "error: txaddr_offset ": 0,
+          "PDU Session Establishment Accept": 0
+        },
+        "ue": {
+          "Initial sync successful": 97,
+          "PRACH scheduler:": 961,
+          "Initiating RA procedure": 0,
+          "Failed to write to RF": 0,
+          "error: txaddr_offset ": 0,
+          "PDU Session Establishment Accept": 0
+        }
+      }
+    },
+    {
+      "case": "ulcap_prach303_20261123",
+      "throughput_complete": false,
+      "failure": {
+        "type": "RuntimeError",
+        "message": "gNB exited during startup; inspect retained logs"
+      },
+      "cleaned": "owned_supervisors_exited",
+      "log_counts": {}
+    },
+    {
+      "case": "ulcap_prach304_20261123",
+      "throughput_complete": false,
+      "failure": {
+        "type": "RuntimeError",
+        "message": "No UE PDU session in startup window; inspect retained logs"
+      },
+      "cleaned": "owned_supervisors_exited",
+      "log_counts": {
+        "gnb": {
+          "Initial sync successful": 0,
+          "PRACH scheduler:": 0,
+          "Initiating RA procedure": 0,
+          "Failed to write to RF": 0,
+          "error: txaddr_offset ": 0,
+          "PDU Session Establishment Accept": 0
+        },
+        "ue": {
+          "Initial sync successful": 217,
+          "PRACH scheduler:": 2169,
+          "Initiating RA procedure": 0,
+          "Failed to write to RF": 0,
+          "error: txaddr_offset ": 0,
+          "PDU Session Establishment Accept": 0
+        }
+      }
+    },
+    {
+      "case": "ulcap_ul6x3_306_20261123",
+      "throughput_complete": false,
+      "failure": {
+        "type": "RuntimeError",
+        "message": "{'exit': 1, 'stdout': '', 'stderr': 'Traceback (most recent call last):\\n  File \"/home/kong/fix_oran/hardware_migration_20261113/scripts/ul_mcs_table_guard.py\", line 177, in <module>\\n    if __name__==\\'__main__\\':main()\\n                            ^^^^^^\\n  File \"/home/kong/fix_oran/hardware_migration_20261113/scripts/ul_mcs_table_guard.py\", line 175, in main\\n    else:result=ue_live(root,work,m);name=\\'ul-table-verification.json\\'\\n                ^^^^^^^^^^^^^^^^^^^^\\n  File \"/home/kong/fix_oran/hardware_migration_20261113/scripts/ul_mcs_table_guard.py\", line 143, in ue_live\\n    observed=ue_rrc(raw,m[\\'experiment_options\\'].get(\\'ul_transform_precoding\\',False))\\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"/home/kong/fix_oran/hardware_migration_20261113/scripts/ul_mcs_table_guard.py\", line 112, in ue_rrc\\n    root=ET.fromstring(match[0]);assert root.tag==\\'CellGroupConfig\\'\\n         ^^^^^^^^^^^^^^^^^^^^^^^\\n  File \"/usr/lib/python3.12/xml/etree/ElementTree.py\", line 1335, in XML\\n    parser.feed(text)\\nxml.etree.ElementTree.ParseError: not well-formed (invalid token): line 170, column 12\\n', 'remote_elapsed_seconds': 0.14647380699170753, 'bridge_pid': 186616, 'host': 'ue'}"
+      },
+      "cleaned": "owned_supervisors_exited",
+      "log_counts": {
+        "gnb": {
+          "Initial sync successful": 0,
+          "PRACH scheduler:": 0,
+          "Initiating RA procedure": 1,
+          "Failed to write to RF": 0,
+          "error: txaddr_offset ": 0,
+          "PDU Session Establishment Accept": 0
+        },
+        "ue": {
+          "Initial sync successful": 4,
+          "PRACH scheduler:": 31,
+          "Initiating RA procedure": 0,
+          "Failed to write to RF": 7,
+          "error: txaddr_offset ": 7,
+          "PDU Session Establishment Accept": 1
+        }
+      }
+    }
+  ],
+  "first_observed_peak": "ulcap_prach304_20261123",
+  "control_peak_margin_db": 4.0,
+  "matching_preamble_count_short_trace": 16,
+  "max_joined_margin_db": 7.6,
+  "native_receiver_threshold_db_before": 12.0,
+  "trial_threshold_db": 7.0,
+  "full_air_DL_after_reacquisition": 78.65949113033363,
+  "DL_zero_receiver_intervals": 6,
+  "scope": "Comparison on current hardware. Threshold changes native receiver acceptance only; access CRC/security stay on. Provenance from bounded prelaunch and per-case radio traces. No RF conformance claim."
+}

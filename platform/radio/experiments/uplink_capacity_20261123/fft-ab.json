@@ -1,0 +1,522 @@
+{
+  "configuration_same": true,
+  "single_binary_difference": "gNB FFT-bin wrap in PUSCH signal energy estimation; decoder/CRC/HARQ and UE unchanged",
+  "cases": [
+    {
+      "case": "ulcap_wide160_308_20261123",
+      "receiver_mbps": 6.33179104534935,
+      "seconds": 90.089098,
+      "full_window": true,
+      "tcp_retransmits": 4,
+      "zero_receiver_intervals": 0,
+      "worst60reports": {
+        "start": 29.26845,
+        "end": 89.184183,
+        "seconds": 59.915733,
+        "bytes": 41156608,
+        "receiver_mbps": 5.495265559047738
+      },
+      "MCS_counts": {
+        "0": 22,
+        "7": 6,
+        "3": 27,
+        "8": 1,
+        "6": 1,
+        "1": 10,
+        "5": 1,
+        "2": 1
+      },
+      "PRB_counts": {
+        "160": 69
+      },
+      "SNR_dB": {
+        "n": 69,
+        "min": 26.5,
+        "median": 28.8,
+        "max": 29.5
+      },
+      "after5000_first_tx_failure_fraction": 0.07291585432426109,
+      "after5000_round0_phases": [
+        {
+          "parity": 0,
+          "slot": 5,
+          "round": 0,
+          "ok": 3607,
+          "fail": 73,
+          "dtx": 10,
+          "fail_fraction": 0.01983695652173913
+        },
+        {
+          "parity": 0,
+          "slot": 6,
+          "round": 0,
+          "ok": 3480,
+          "fail": 198,
+          "dtx": 8,
+          "fail_fraction": 0.053833605220228384
+        },
+        {
+          "parity": 0,
+          "slot": 7,
+          "round": 0,
+          "ok": 3524,
+          "fail": 309,
+          "dtx": 13,
+          "fail_fraction": 0.0806157057135403
+        },
+        {
+          "parity": 0,
+          "slot": 8,
+          "round": 0,
+          "ok": 3756,
+          "fail": 260,
+          "dtx": 12,
+          "fail_fraction": 0.0647410358565737
+        },
+        {
+          "parity": 0,
+          "slot": 9,
+          "round": 0,
+          "ok": 3600,
+          "fail": 272,
+          "dtx": 7,
+          "fail_fraction": 0.07024793388429752
+        },
+        {
+          "parity": 0,
+          "slot": 15,
+          "round": 0,
+          "ok": 3660,
+          "fail": 87,
+          "dtx": 4,
+          "fail_fraction": 0.02321857485988791
+        },
+        {
+          "parity": 0,
+          "slot": 16,
+          "round": 0,
+          "ok": 2765,
+          "fail": 141,
+          "dtx": 5,
+          "fail_fraction": 0.04852030282174811
+        },
+        {
+          "parity": 0,
+          "slot": 17,
+          "round": 0,
+          "ok": 3570,
+          "fail": 269,
+          "dtx": 6,
+          "fail_fraction": 0.0700703308153165
+        },
+        {
+          "parity": 0,
+          "slot": 18,
+          "round": 0,
+          "ok": 3766,
+          "fail": 292,
+          "dtx": 13,
+          "fail_fraction": 0.07195662888122227
+        },
+        {
+          "parity": 0,
+          "slot": 19,
+          "round": 0,
+          "ok": 3725,
+          "fail": 297,
+          "dtx": 11,
+          "fail_fraction": 0.073843858776728
+        },
+        {
+          "parity": 1,
+          "slot": 5,
+          "round": 0,
+          "ok": 3726,
+          "fail": 83,
+          "dtx": 7,
+          "fail_fraction": 0.02179049619322657
+        },
+        {
+          "parity": 1,
+          "slot": 6,
+          "round": 0,
+          "ok": 3561,
+          "fail": 270,
+          "dtx": 8,
+          "fail_fraction": 0.07047768206734534
+        },
+        {
+          "parity": 1,
+          "slot": 7,
+          "round": 0,
+          "ok": 3614,
+          "fail": 351,
+          "dtx": 12,
+          "fail_fraction": 0.08852459016393442
+        },
+        {
+          "parity": 1,
+          "slot": 8,
+          "round": 0,
+          "ok": 3804,
+          "fail": 271,
+          "dtx": 12,
+          "fail_fraction": 0.06650306748466257
+        },
+        {
+          "parity": 1,
+          "slot": 9,
+          "round": 0,
+          "ok": 3777,
+          "fail": 283,
+          "dtx": 13,
+          "fail_fraction": 0.06970443349753695
+        },
+        {
+          "parity": 1,
+          "slot": 15,
+          "round": 0,
+          "ok": 3751,
+          "fail": 75,
+          "dtx": 16,
+          "fail_fraction": 0.019602718243596447
+        },
+        {
+          "parity": 1,
+          "slot": 16,
+          "round": 0,
+          "ok": 3444,
+          "fail": 259,
+          "dtx": 17,
+          "fail_fraction": 0.06994328922495274
+        },
+        {
+          "parity": 1,
+          "slot": 17,
+          "round": 0,
+          "ok": 3622,
+          "fail": 353,
+          "dtx": 14,
+          "fail_fraction": 0.08880503144654088
+        },
+        {
+          "parity": 1,
+          "slot": 18,
+          "round": 0,
+          "ok": 3788,
+          "fail": 291,
+          "dtx": 15,
+          "fail_fraction": 0.07134101495464575
+        },
+        {
+          "parity": 1,
+          "slot": 19,
+          "round": 0,
+          "ok": 2788,
+          "fail": 1176,
+          "dtx": 9,
+          "fail_fraction": 0.2966700302724521
+        }
+      ],
+      "NIC_deltas": {
+        "gnb": {
+          "ipackets": 43961041,
+          "opackets": 43961042,
+          "imissed": 0,
+          "ierrors": 0,
+          "oerrors": 0,
+          "rx_nombuf": 0
+        },
+        "ue": {
+          "ipackets": 11722053,
+          "opackets": 11722053,
+          "imissed": 0,
+          "ierrors": 0,
+          "oerrors": 0,
+          "rx_nombuf": 0
+        }
+      },
+      "TX_saturation": {
+        "factor": 16,
+        "clipped_component_fraction": 0.002588680778952206
+      },
+      "gNB_native_TDAs": [
+        "TDA index 0: start 0 length 13 k2 6",
+        "TDA index 1: start 0 length 12 k2 6",
+        "TDA index 2: start 10 length 3 k2 10"
+      ],
+      "UE_process_events": {
+        "Starting sync detection": 2,
+        "Error decoding PBCH": 18,
+        "Assertion (": 0,
+        "T310 expired": 0,
+        "Going to IDLE": 0,
+        "RX alignment": 0
+      },
+      "scope": "Receiver statistics include full traffic window; firstTxCRC counters are process-after5000 scope, not isolated TCP window. TX saturation includes idle samples; not calibratedRF."
+    },
+    {
+      "case": "ulcap_wide160fix_309_20261123",
+      "receiver_mbps": 29.0442644647385,
+      "seconds": 90.076205,
+      "full_window": true,
+      "tcp_retransmits": 0,
+      "zero_receiver_intervals": 0,
+      "worst60reports": {
+        "start": 0,
+        "end": 60.054893,
+        "seconds": 60.054893,
+        "bytes": 177471488,
+        "receiver_mbps": 23.641236093785068
+      },
+      "MCS_counts": {
+        "0": 3,
+        "3": 7,
+        "7": 3,
+        "5": 2,
+        "6": 3,
+        "1": 1,
+        "4": 4,
+        "13": 4,
+        "16": 19,
+        "18": 4,
+        "15": 3,
+        "17": 11,
+        "19": 4,
+        "14": 1
+      },
+      "PRB_counts": {
+        "160": 64,
+        "63": 2,
+        "22": 1,
+        "5": 2
+      },
+      "SNR_dB": {
+        "n": 69,
+        "min": 26.2,
+        "median": 28.8,
+        "max": 29.6
+      },
+      "after5000_first_tx_failure_fraction": 0.055908206230680185,
+      "after5000_round0_phases": [
+        {
+          "parity": 0,
+          "slot": 5,
+          "round": 0,
+          "ok": 3678,
+          "fail": 89,
+          "dtx": 0,
+          "fail_fraction": 0.023626227767454207
+        },
+        {
+          "parity": 0,
+          "slot": 6,
+          "round": 0,
+          "ok": 3760,
+          "fail": 80,
+          "dtx": 2,
+          "fail_fraction": 0.020833333333333332
+        },
+        {
+          "parity": 0,
+          "slot": 7,
+          "round": 0,
+          "ok": 3658,
+          "fail": 110,
+          "dtx": 3,
+          "fail_fraction": 0.029193205944798302
+        },
+        {
+          "parity": 0,
+          "slot": 8,
+          "round": 0,
+          "ok": 3714,
+          "fail": 117,
+          "dtx": 4,
+          "fail_fraction": 0.030540328895849646
+        },
+        {
+          "parity": 0,
+          "slot": 9,
+          "round": 0,
+          "ok": 3693,
+          "fail": 206,
+          "dtx": 5,
+          "fail_fraction": 0.05283406001538856
+        },
+        {
+          "parity": 0,
+          "slot": 15,
+          "round": 0,
+          "ok": 3745,
+          "fail": 122,
+          "dtx": 2,
+          "fail_fraction": 0.031549004396172746
+        },
+        {
+          "parity": 0,
+          "slot": 16,
+          "round": 0,
+          "ok": 3541,
+          "fail": 134,
+          "dtx": 4,
+          "fail_fraction": 0.0364625850340136
+        },
+        {
+          "parity": 0,
+          "slot": 17,
+          "round": 0,
+          "ok": 3663,
+          "fail": 209,
+          "dtx": 6,
+          "fail_fraction": 0.05397727272727273
+        },
+        {
+          "parity": 0,
+          "slot": 18,
+          "round": 0,
+          "ok": 3706,
+          "fail": 257,
+          "dtx": 6,
+          "fail_fraction": 0.06484986121625032
+        },
+        {
+          "parity": 0,
+          "slot": 19,
+          "round": 0,
+          "ok": 3754,
+          "fail": 326,
+          "dtx": 7,
+          "fail_fraction": 0.07990196078431372
+        },
+        {
+          "parity": 1,
+          "slot": 5,
+          "round": 0,
+          "ok": 3904,
+          "fail": 158,
+          "dtx": 3,
+          "fail_fraction": 0.038897095027080254
+        },
+        {
+          "parity": 1,
+          "slot": 6,
+          "round": 0,
+          "ok": 3801,
+          "fail": 279,
+          "dtx": 6,
+          "fail_fraction": 0.06838235294117648
+        },
+        {
+          "parity": 1,
+          "slot": 7,
+          "round": 0,
+          "ok": 3688,
+          "fail": 357,
+          "dtx": 9,
+          "fail_fraction": 0.08825710754017305
+        },
+        {
+          "parity": 1,
+          "slot": 8,
+          "round": 0,
+          "ok": 3719,
+          "fail": 348,
+          "dtx": 9,
+          "fail_fraction": 0.08556675682321122
+        },
+        {
+          "parity": 1,
+          "slot": 9,
+          "round": 0,
+          "ok": 3710,
+          "fail": 400,
+          "dtx": 9,
+          "fail_fraction": 0.09732360097323602
+        },
+        {
+          "parity": 1,
+          "slot": 15,
+          "round": 0,
+          "ok": 3834,
+          "fail": 126,
+          "dtx": 4,
+          "fail_fraction": 0.031818181818181815
+        },
+        {
+          "parity": 1,
+          "slot": 16,
+          "round": 0,
+          "ok": 3623,
+          "fail": 180,
+          "dtx": 7,
+          "fail_fraction": 0.047331054430712595
+        },
+        {
+          "parity": 1,
+          "slot": 17,
+          "round": 0,
+          "ok": 3677,
+          "fail": 238,
+          "dtx": 7,
+          "fail_fraction": 0.06079182630906769
+        },
+        {
+          "parity": 1,
+          "slot": 18,
+          "round": 0,
+          "ok": 3707,
+          "fail": 236,
+          "dtx": 6,
+          "fail_fraction": 0.05985290388029419
+        },
+        {
+          "parity": 1,
+          "slot": 19,
+          "round": 0,
+          "ok": 3641,
+          "fail": 423,
+          "dtx": 4,
+          "fail_fraction": 0.10408464566929133
+        }
+      ],
+      "NIC_deltas": {
+        "gnb": {
+          "ipackets": 43917362,
+          "opackets": 43917363,
+          "imissed": 0,
+          "ierrors": 0,
+          "oerrors": 0,
+          "rx_nombuf": 0
+        },
+        "ue": {
+          "ipackets": 11710686,
+          "opackets": 11710686,
+          "imissed": 0,
+          "ierrors": 0,
+          "oerrors": 0,
+          "rx_nombuf": 0
+        }
+      },
+      "TX_saturation": {
+        "factor": 16,
+        "clipped_component_fraction": 0.002579330575980392
+      },
+      "gNB_native_TDAs": [
+        "TDA index 0: start 0 length 13 k2 6",
+        "TDA index 1: start 0 length 12 k2 6",
+        "TDA index 2: start 10 length 3 k2 10"
+      ],
+      "UE_process_events": {
+        "Starting sync detection": 2,
+        "Error decoding PBCH": 11,
+        "Assertion (": 0,
+        "T310 expired": 0,
+        "Going to IDLE": 0,
+        "RX alignment": 0
+      },
+      "scope": "Receiver statistics include full traffic window; firstTxCRC counters are process-after5000 scope, not isolated TCP window. TX saturation includes idle samples; not calibratedRF."
+    }
+  ],
+  "scope": "Sequential OTA comparison with same sealed configuration and complete 90s windows. Single pair does not guarantee repeatable long-run rate."
+}

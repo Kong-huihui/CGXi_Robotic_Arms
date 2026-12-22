@@ -1,0 +1,142 @@
+{
+  "case": "ulcap_mid160_313_20261123",
+  "profile": "ul5-al8x3-prb160-ra70",
+  "direction": "ul",
+  "congestion": "bbr",
+  "requested_seconds": 120,
+  "manifest_verified": true,
+  "full_window": true,
+  "receiver": {
+    "start": 0,
+    "end": 120.114721,
+    "seconds": 120.114721,
+    "bytes": 114294784,
+    "bits_per_second": 7612374.772947272,
+    "sender": false
+  },
+  "receiver_mbps": 7.612374772947272,
+  "error": null,
+  "sender_retransmissions": 0,
+  "cleanup": "owned_supervisors_exited",
+  "tdd_received": {
+    "verified": true,
+    "records": 1,
+    "profile": {
+      "name": "dl4ul5",
+      "period_ms": 5,
+      "scs_khz": 30,
+      "downlink_slots": 4,
+      "uplink_slots": 5,
+      "special_downlink_symbols": 6,
+      "special_flexible_symbols": 4,
+      "special_uplink_symbols": 4,
+      "uplink_symbol_fraction": 0.5285714285714286,
+      "downlink_symbol_fraction": 0.44285714285714284,
+      "helper_sha256": "efd5f957c629ecd8b9e251982492d6a796a1ed6cc1158a6e62b497d99aafeadb"
+    },
+    "scope": "Actual UE received common TDD pattern; scheduled utilization checked separately"
+  },
+  "pusch_tda_received": [
+    [
+      4,
+      "typeB",
+      38
+    ],
+    [
+      4,
+      "typeB",
+      41
+    ],
+    [
+      4,
+      "typeB",
+      55
+    ],
+    [
+      5,
+      "typeB",
+      41
+    ],
+    [
+      5,
+      "typeB",
+      55
+    ]
+  ],
+  "ue_specific_searchspaces": [
+    [
+      0,
+      0,
+      0,
+      3,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      3,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      3,
+      0
+    ]
+  ],
+  "pdcch_budget": {
+    "candidate_upper_bound": 27,
+    "nonoverlapping_cce_upper_bound": 32,
+    "scope": "Single-slot bound, conservative two formats per configured candidate plus up to seven Type0 candidates; common spaces share 8-CCE CORESET0. Assumes received CORESET0 index12."
+  },
+  "energy_candidate": true,
+  "prach_diagnostic": false,
+  "fine_tx": null,
+  "gnb_rx_shift": 3,
+  "gnb_resource_and_timing_profile": {
+    "profile": "ul5-al8x3-prb160-ra70",
+    "min_rxtxtime": 4,
+    "tdd": "dl4ul5",
+    "ul_mcs": [
+      0,
+      28
+    ],
+    "ul_bler_target_lower": 0.05,
+    "al8_candidates": 3,
+    "max_low_prbs": 160,
+    "PUSCH_test_region_start": 0,
+    "prach_dtx_threshold_x10": 70,
+    "parent_sha256": "7482ebc486959f0b9857c65d0a0ed3b2eaf1406fbd4008102a8e953c1d4238bb",
+    "config_sha256": "c72e91b11b4abce9eeb4822e739de3922817f9d4a87e0109d524efe360709427"
+  },
+  "UE_whole_process_events": {
+    "initial_sync": 1,
+    "T310_expired": 0,
+    "RF_write_failures": 0,
+    "TX_timestamp_rejections": 0,
+    "PBCH_decode_failures": 0,
+    "fatal_assertions": 0
+  },
+  "scope": "Independent full-window single-flow actual receiver accounting over NR user plane.",
+  "worst60": {
+    "start": 60.405982,
+    "end": 120.114721,
+    "seconds": 59.708739,
+    "bytes": 55312384,
+    "receiver_mbps": 7.410959926653283
+  },
+  "zero_receiver_intervals": 0,
+  "all_receiver_bytes_in_intervals": true,
+  "continuity": {
+    "required": false,
+    "passed": null,
+    "roles": {},
+    "errors": [],
+    "sample_period_seconds": 5,
+    "endpoint_tolerance_seconds": 5,
+    "maximum_allowed_sample_gap_seconds": 10,
+    "scope": "Sampled process identity and TCP-window coverage; not proof of uninterrupted packet service or absence of sub-five-second outages."
+  }
+}

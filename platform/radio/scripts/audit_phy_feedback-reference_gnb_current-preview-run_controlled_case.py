@@ -1,0 +1,140 @@
+"""Run one bounded RF case using pre-established SSH command channels.
+
+Keeps each authenticated command channel open before RF starts, avoiding a new
+PAM/logind session for every observation. No SSH/PAM system settings are changed.
+"""
+import argparse,json,runpy,sys,threading,time,shlex,re
+from pathlib import Path
+import remote_ops
+
+p=argparse.ArgumentParser()
+p.add_argument('name')
+p.add_argument('--measure-seconds',type=int,default=60)
+p.add_argument('--streams',type=int,default=1)
+p.add_argument('--congestion',choices=['cubic','bbr'],default='cubic')
+p.add_argument('--udp-mbps',type=int,default=0,help='Diagnostic offered rate only; UDP never passes TCP acceptance')
+p.add_argument('--upf-buffer',action='store_true',help='UPF-only4MiBrequest, restoreoriginalgetter in finally')
+p.add_argument('--thread-profile',choices=['rlc6','pdcp6','uerxnormal','gtp2','timer6','gnbpollrr','uepollrr','uepdcp12'],action='append',default=[])
+p.add_argument('--radio-options',nargs=argparse.REMAINDER,default=[])
+a=p.parse_args()
+assert re.fullmatch('[a-zA-Z0-9_-]+',a.name)
+assert 10<=a.measure_seconds<=600
+assert len(a.thread_profile)==len(set(a.thread_profile)), 'Duplicate thread profiles would invalidate the saved original settings'
+assert 0<=a.udp_mbps<=300 and (not a.udp_mbps or a.streams==1)
+assert '--seconds' not in a.radio_options
+bridge=r'''
+import sys,json,subprocess,time
+for line in sys.stdin:
+ try:
+  request=json.loads(line)
+  start=time.monotonic()
+  r=subprocess.run(request['command'],shell=True,text=True,stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=request['timeout'])
+  result={'exit':r.returncode,'stdout':r.stdout,'stderr':r.stderr,'remote_elapsed_seconds':time.monotonic()-start}
+ except Exception as e:
+  result={'error':type(e).__name__+': '+str(e)}
+ print(json.dumps(result),flush=True)
+'''
+clients={};pipes={};locks={r:threading.Lock() for r in ('gnb','ue')}
+records=[]
+upf_buffer_attempted=False
+upf_state='/home/yuzhuo/fix_oran/hardware_migration_20261113/private/'+a.name+'/upf-buffer.json'
+upf_helper='/home/yuzhuo/fix_oran/hardware_migration_20261113/scripts/upf_socket_rcvbuf.py'
+outcome={'case':a.name,'started_unix':time.time(),'measurement':'not_started','cleanup':'not_started'}
+secrets=[x[2] for x in remote_ops.credentials().values()]
+def persistent_run(role,command,timeout=60):
+ if role not in pipes:raise ValueError('Only owned radio hosts are connected')
+ with locks[role]:
+  incoming,outgoing,errors=pipes[role]
+  outgoing.channel.settimeout(timeout+15)
+  start=time.time()
+  incoming.write(json.dumps({'command':command,'timeout':timeout})+'\n');incoming.flush()
+  line=outgoing.readline()
+  if not line:raise RuntimeError('Persistent SSH bridge closed on '+role)
+  value=json.loads(line);value['host']=role
+  for field in ('stdout','stderr','error'):
+   if field in value:
+    for secret in secrets:
+     pattern=re.escape(secret) if len(secret)>=6 else r'(?<![\w])'+re.escape(secret)+r'(?![\w])'
+     value[field]=re.sub(pattern,'[REDACTED]',value[field])
+  records.append({'role':role,'started_unix':start,'elapsed_seconds':time.time()-start,'exit':value.get('exit'),'error':value.get('error')})
+  return value
+def invoke(script,args):
+ sys.argv=[script,*args]
+ runpy.run_path(str(Path(__file__).with_name(script)),run_name='__main__')
+try:
+ for role in ('gnb','ue'):
+  clients[role]=remote_ops.connect(role)
+  clients[role].get_transport().set_keepalive(10)
+  pipes[role]=clients[role].exec_command('python3 -u -c '+shlex.quote(bridge),timeout=20)
+  assert persistent_run(role,'true',10).get('exit')==0
+ print('Established both SSH command channels before RF launch',flush=True)
+ remote_ops.run=persistent_run
+ clock_samples={}
+ for role in ('gnb','ue'):
+  samples=[]
+  for _ in range(3):
+   local_before=time.time_ns()
+   reply=persistent_run(role,'python3 -c '+shlex.quote('import time; print(time.time_ns())'),10)
+   local_after=time.time_ns()
+   assert reply.get('exit')==0,reply
+   remote_ns=int(reply['stdout'].strip())
+   samples.append({'host_ahead_seconds':(remote_ns-(local_before+local_after)/2)/1e9,
+                   'round_trip_seconds':(local_after-local_before)/1e9,
+                   'local_midpoint_unix':(local_before+local_after)/2e9})
+  clock_samples[role]={'selected':min(samples,key=lambda x:x['round_trip_seconds']),'samples':samples}
+ outcome['pre_rf_clock_calibration']=clock_samples
+ try:
+  invoke('platform_control.py',['start',a.name,'--seconds',str(max(240,a.measure_seconds+150)),*a.radio_options])
+  for profile in a.thread_profile:
+   role='gnb' if profile in ['rlc6','pdcp6','gtp2','timer6','gnbpollrr'] else 'ue'
+   helper_profile='pollrr' if profile in ['gnbpollrr','uepollrr'] else ('pdcp12' if profile=='uepdcp12' else profile)
+   user='yuzhuo' if role=='gnb' else 'kong'
+   command=f'sudo -n python3 /home/{user}/fix_oran/hardware_migration_20261113/scripts/owned_thread_tuning.py {role} {a.name} apply --profile {helper_profile}'
+   tuned=persistent_run(role,command,15)
+   assert tuned.get('exit')==0,tuned
+   print(tuned['stdout'],flush=True)
+  if a.upf_buffer:
+   upf_buffer_attempted=True
+   tuned=persistent_run('gnb',f'sudo -n python3 {upf_helper} --apply --state {upf_state}',30)
+   assert tuned.get('exit')==0,tuned
+   state=json.loads(tuned['stdout'])
+   assert state['actual_effective']==8388608
+   outcome['upf_buffer']='applied_8388608'
+   print('UPF buffer getter212992 ->8388608; restoration record saved',flush=True)
+  if '--gnb-reference' in a.radio_options:
+   verified=persistent_run('gnb', 'sudo -n python3 /home/yuzhuo/fix_oran/hardware_migration_20261113/scripts/reference_gnb_live.py '+a.name, 30)
+   assert verified.get('exit')==0,verified
+   proof=json.loads(verified['stdout']);assert proof['verified'],proof
+   outcome['reference_gnb_verification']=proof
+   print('REFERENCE_GNB_CURRENT_IO_AND_PROFILES_VERIFIED',flush=True)
+  outcome['measurement']='started'
+  measurement_args=[a.name+('-udp' if a.udp_mbps else '-tcp'),'--seconds',str(a.measure_seconds),'--streams',str(a.streams),'--congestion',a.congestion,'--radio-session',a.name]
+  if a.udp_mbps: measurement_args+=['--udp-mbps',str(a.udp_mbps)]
+  invoke('measure_throughput.py',measurement_args)
+  outcome['measurement']='completed'
+  if '--harq-link-diag' in a.radio_options:
+   # Give bounded asynchronous diagnostic collectors time to flush their queues.
+   time.sleep(1.2)
+   outcome['harq_collector_flush_seconds']=1.2
+ except BaseException as error:
+  outcome['failure']={'type':type(error).__name__,'message':str(error)}
+  raise
+ finally:
+  try:
+   invoke('platform_control.py',['stop',a.name])
+   outcome['cleanup']='owned_supervisors_exited'
+  except Exception as error:
+   outcome['cleanup']='requires_inspection'
+   print('Cleanup requires inspection',type(error).__name__,str(error),flush=True)
+  if upf_buffer_attempted:
+   restored=persistent_run('gnb',f'if sudo -n test -f {upf_state}; then sudo -n python3 {upf_helper} --restore --state {upf_state}; else echo NO_SNAPSHOT_NO_MUTATION; fi',30)
+   outcome['upf_buffer']='restored_original_getter' if restored.get('exit')==0 else 'restore_requires_inspection'
+   assert restored.get('exit')==0,restored
+   print('UPF original receive-buffer getter restored',flush=True)
+
+finally:
+ out=Path('evidence')/(a.name+'-control');out.mkdir(exist_ok=True,parents=True)
+ outcome['ended_unix']=time.time()
+ (out/'outcome.json').write_bytes(json.dumps(outcome,indent=2).encode())
+ (out/'connection-record.json').write_bytes(json.dumps({'mode':'pre-established-SSH-command-channel','commands':records},indent=2).encode())
+ for client in clients.values():client.close()

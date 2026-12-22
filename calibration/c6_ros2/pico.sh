@@ -39,16 +39,16 @@ case "$mode" in
     test) script="$dir/test_pico_bridge.py"; shift ;;
     shadow|follow|trial|plan-up|parallel-read|feedback-check|pose-check|plan-snapshot|plan-shadow)
         # A tunnel or the Wi-Fi default route must not receive controller requests.
-        route="$(ip -4 route get 192.0.2.6)"
+        route="$(ip -4 route get 192.168.6.7)"
         dev="$(awk 'NR==1 && $2=="dev" {print $3}' <<<"$route")"
-        if [[ ! "$dev" =~ ^en[a-z0-9]+$ || "$route" != *" src 192.0.2."* || -d /sys/class/net/"$dev"/wireless ]]; then
-            echo "Blocked: right C6 requires a direct wired 192.0.2.x route" >&2
+        if [[ ! "$dev" =~ ^en[a-z0-9]+$ || "$route" != *" src 192.168.6."* || -d /sys/class/net/"$dev"/wireless ]]; then
+            echo "Blocked: right C6 requires a direct wired 192.168.6.x route" >&2
             exit 2
         fi
         exec 9>.isaacsim-local/check/c6-session.lock
         flock -n 9 || { echo "C6 session already open" >&2; exit 2; }
         if [[ "$mode" == parallel-read || "$mode" == feedback-check || "$mode" == pose-check || "$mode" == plan-snapshot || "$mode" == plan-shadow ]]; then
-            peers="$(ss -Hnt dst 192.0.2.6)"
+            peers="$(ss -Hnt dst 192.168.6.7)"
             [[ -z "$peers" ]] || { echo "Existing controller connection" >&2; exit 2; }
         fi
         export PICO_C6_DIRECT="$mode"

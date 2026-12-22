@@ -1,0 +1,385 @@
+{
+  "status": "original_profile_recovered_in_bounded_shadow; shared-load sensitivity unresolved",
+  "runs": {
+    "demo_1119_211703_4312_s": {
+      "status": "failed",
+      "controller": {
+        "status": "failed",
+        "error": "TimeoutError: timed out",
+        "mode": "shadow",
+        "completed_steps": 0,
+        "started_monotonic_ns": 682841339514997,
+        "finished_monotonic_ns": 682841847690906,
+        "elapsed_seconds": 0.508175909,
+        "requests": 1,
+        "responses": 0,
+        "model_id": "cdc1c9b6a6e4b68b4c48659f655f4f0a6cd3a20960ba1b6b63c3e939f75acf42",
+        "motor_commands_sent": 0,
+        "note": "Replay/shadow are not grasp-success tests. Torque is NOT automatically disabled on disconnect."
+      },
+      "execution_readiness": false,
+      "profile_sha256": "1897951d01323e56eb62afb6a76c716809b1ff7f31ef9e9e8d6554cbf647bb0d",
+      "response_statistics": null,
+      "inference_ms": [
+        53.470736
+      ],
+      "decode_ms": [
+        15.767722
+      ],
+      "last_periodic_UL": {
+        "round0": "9586",
+        "round1": "2723",
+        "round2": "1667",
+        "round3": "1093",
+        "errors": "135",
+        "DTX": "5606",
+        "BLER": "0.33709",
+        "table": "0",
+        "MCS": "0"
+      },
+      "radio_stats_scope": "Whole-session cumulative counters include startup and idle grants; not application packet loss or capacity.",
+      "management_packets": {
+        "gnb": 0,
+        "ue": 0
+      },
+      "cleanup": {
+        "ue": "stopped",
+        "gnb": "stopped"
+      }
+    },
+    "so101_k6_17": {
+      "status": "complete",
+      "controller": {
+        "status": "complete",
+        "error": "",
+        "mode": "shadow",
+        "completed_steps": 552,
+        "started_monotonic_ns": 683510722042029,
+        "finished_monotonic_ns": 683540745545701,
+        "elapsed_seconds": 30.023503672,
+        "requests": 23,
+        "responses": 23,
+        "model_id": "cdc1c9b6a6e4b68b4c48659f655f4f0a6cd3a20960ba1b6b63c3e939f75acf42",
+        "motor_commands_sent": 0,
+        "note": "Replay/shadow are not grasp-success tests. Torque is NOT automatically disabled on disconnect."
+      },
+      "execution_readiness": true,
+      "profile_sha256": "4651fd996f53f3a05f154c4626d395aa56dfe3796c8f0d95b9193fa2582c7eba",
+      "response_statistics": {
+        "count": 23,
+        "mean_ms": 152.6163223478261,
+        "p95_nearest_rank_ms": 187.456285,
+        "max_ms": 217.700275,
+        "failed_requests": 0
+      },
+      "inference_ms": [
+        7.702459,
+        7.630942,
+        7.710228,
+        7.624565,
+        7.99074,
+        7.970909,
+        7.717141,
+        7.701782,
+        7.583023,
+        7.707805,
+        7.842745,
+        8.024403,
+        7.953908,
+        7.884383,
+        7.810632,
+        7.70308,
+        8.005781,
+        8.168395,
+        7.561291,
+        7.767382,
+        7.811118,
+        7.596683,
+        7.684873
+      ],
+      "decode_ms": [
+        10.325695,
+        6.141525,
+        30.331694,
+        4.123144,
+        4.081145,
+        4.150424,
+        5.466922,
+        4.096677,
+        4.12441,
+        4.826475,
+        4.173019,
+        4.220866,
+        4.162176,
+        4.112471,
+        4.158203,
+        4.139254,
+        4.066539,
+        8.927846,
+        4.216799,
+        4.091122,
+        4.143217,
+        4.1208,
+        4.101271
+      ],
+      "last_periodic_UL": {
+        "round0": "24552",
+        "round1": "2077",
+        "round2": "78",
+        "round3": "16",
+        "errors": "3",
+        "DTX": "679",
+        "BLER": "0.11401",
+        "table": "0",
+        "MCS": "24"
+      },
+      "radio_stats_scope": "Whole-session cumulative counters include startup and idle grants; not application packet loss or capacity.",
+      "management_packets": {
+        "gnb": 0,
+        "ue": 0
+      },
+      "cleanup": {
+        "ue": "stopped",
+        "gnb": "stopped"
+      }
+    },
+    "so101_k6_18": {
+      "status": "complete",
+      "controller": {
+        "status": "complete",
+        "error": "",
+        "mode": "shadow",
+        "completed_steps": 544,
+        "started_monotonic_ns": 683615000527152,
+        "finished_monotonic_ns": 683645013440095,
+        "elapsed_seconds": 30.012912943,
+        "requests": 22,
+        "responses": 22,
+        "model_id": "cdc1c9b6a6e4b68b4c48659f655f4f0a6cd3a20960ba1b6b63c3e939f75acf42",
+        "motor_commands_sent": 0,
+        "note": "Replay/shadow are not grasp-success tests. Torque is NOT automatically disabled on disconnect."
+      },
+      "execution_readiness": false,
+      "profile_sha256": "4651fd996f53f3a05f154c4626d395aa56dfe3796c8f0d95b9193fa2582c7eba",
+      "response_statistics": {
+        "count": 22,
+        "mean_ms": 175.02201909090908,
+        "p95_nearest_rank_ms": 262.881064,
+        "max_ms": 297.598993,
+        "failed_requests": 0
+      },
+      "inference_ms": [
+        7.805132,
+        7.67502,
+        8.023775,
+        7.620813,
+        7.622357,
+        13.07292,
+        9.563673,
+        8.026995,
+        7.658825,
+        7.717946,
+        7.638768,
+        7.700444,
+        7.868309,
+        7.585496,
+        7.607407,
+        7.685882,
+        7.681845,
+        7.618875,
+        7.642791,
+        7.614949,
+        7.756435,
+        7.62262
+      ],
+      "decode_ms": [
+        7.350381,
+        5.116126,
+        5.270236,
+        4.324247,
+        4.52756,
+        27.427367,
+        5.907788,
+        4.531958,
+        4.264458,
+        4.465483,
+        4.279481,
+        4.228839,
+        4.685355,
+        4.227787,
+        4.285726,
+        4.225847,
+        4.170599,
+        4.207727,
+        4.274166,
+        17.40053,
+        4.202013,
+        4.283041
+      ],
+      "last_periodic_UL": {
+        "round0": "23347",
+        "round1": "1987",
+        "round2": "234",
+        "round3": "139",
+        "errors": "33",
+        "DTX": "760",
+        "BLER": "0.10319",
+        "table": "0",
+        "MCS": "24"
+      },
+      "radio_stats_scope": "Whole-session cumulative counters include startup and idle grants; not application packet loss or capacity.",
+      "management_packets": {
+        "gnb": 0,
+        "ue": 0
+      },
+      "cleanup": {
+        "ue": "stopped",
+        "gnb": "stopped"
+      }
+    },
+    "so101_k4control19": {
+      "status": "complete",
+      "controller": {
+        "status": "complete",
+        "error": "",
+        "mode": "shadow",
+        "completed_steps": 556,
+        "started_monotonic_ns": 683714084776511,
+        "finished_monotonic_ns": 683744093132201,
+        "elapsed_seconds": 30.00835569,
+        "requests": 23,
+        "responses": 23,
+        "model_id": "cdc1c9b6a6e4b68b4c48659f655f4f0a6cd3a20960ba1b6b63c3e939f75acf42",
+        "motor_commands_sent": 0,
+        "note": "Replay/shadow are not grasp-success tests. Torque is NOT automatically disabled on disconnect."
+      },
+      "execution_readiness": true,
+      "profile_sha256": "1897951d01323e56eb62afb6a76c716809b1ff7f31ef9e9e8d6554cbf647bb0d",
+      "response_statistics": {
+        "count": 23,
+        "mean_ms": 143.52914326086957,
+        "p95_nearest_rank_ms": 182.398724,
+        "max_ms": 192.081557,
+        "failed_requests": 0
+      },
+      "inference_ms": [
+        7.64058,
+        7.480378,
+        7.643663,
+        7.65017,
+        7.898815,
+        7.61927,
+        7.544578,
+        7.61192,
+        7.684109,
+        7.599015,
+        7.783755,
+        7.801767,
+        7.639926,
+        7.586199,
+        7.610861,
+        7.619185,
+        7.698957,
+        7.673826,
+        7.773434,
+        7.527442,
+        7.818213,
+        7.724801,
+        7.65475
+      ],
+      "decode_ms": [
+        6.530135,
+        6.418117,
+        4.049055,
+        4.399737,
+        4.400254,
+        4.430423,
+        4.253842,
+        4.345305,
+        4.31642,
+        16.150046,
+        4.26427,
+        4.465697,
+        4.274006,
+        4.395749,
+        4.302321,
+        5.767251,
+        4.851347,
+        4.372888,
+        4.343551,
+        4.343163,
+        4.336538,
+        4.310114,
+        4.42905
+      ],
+      "last_periodic_UL": {
+        "round0": "32949",
+        "round1": "2547",
+        "round2": "118",
+        "round3": "29",
+        "errors": "10",
+        "DTX": "584",
+        "BLER": "0.06440",
+        "table": "0",
+        "MCS": "23"
+      },
+      "radio_stats_scope": "Whole-session cumulative counters include startup and idle grants; not application packet loss or capacity.",
+      "management_packets": {
+        "gnb": 0,
+        "ue": 0
+      },
+      "cleanup": {
+        "ue": "stopped",
+        "gnb": "stopped"
+      }
+    }
+  },
+  "first_failure": {
+    "request_count": 1,
+    "received_responses": 0,
+    "controller_elapsed_seconds": 0.508175909,
+    "model_ms": 53.470736,
+    "decode_ms": 15.767722,
+    "gnb_response_publish_ms_since_send": 1216.4337635040283,
+    "cross_host_clock_bound_ms": 9.6017855,
+    "UL_header_match_delay_ms": {
+      "min": 6.248712539672852,
+      "max": 507.3368549346924
+    },
+    "interpretation": "The request was already late before gNB published its response. Model-only latency cannot explain or represent full end-to-end latency."
+  },
+  "confound": {
+    "after_failure": "GPU99%, two external training processes observed",
+    "after_k6_comparisons": "GPU4%, no compute process observed; external jobs exited without agent intervention",
+    "conclusion": "No isolated timing-parameter or GPU-only causal claim. Original k4 control also passed after workload changed."
+  },
+  "adopted_radio_profile": "sync4_headroom",
+  "experimental_k6_adopted": false,
+  "radio_binaries_changed": false,
+  "changes": [
+    "Show actual controller failure and evidence paths in UE terminal",
+    "Collect actual dds/bridge.jsonl",
+    "Record bounded passive host-load snapshots before RF"
+  ],
+  "tests": {
+    "application_each_host": 44,
+    "manual_no_retry_or_motion_boundary": 4
+  },
+  "limits": [
+    "No motor commands or new physical success claim",
+    "No guarantee of 250ms latency under external compute load",
+    "No 20min acceptance on new code",
+    "No new throughput or conformance certification"
+  ],
+  "references": [
+    {
+      "url": "https://www.etsi.org/deliver/etsi_ts/138200_138299/138214/17.10.00_60/ts_138214v171000p.pdf",
+      "clause": "6.1.2.1",
+      "scope": "Native PUSCH time-domain allocation and slot offset K2; supports the configuration mechanism, not system certification"
+    },
+    {
+      "url": "https://www.etsi.org/deliver/etsi_ts/138300_138399/138331/17.00.00_60/ts_138331v170000p.pdf",
+      "scope": "PUSCH-TimeDomainResourceAllocation k2 field range 0..32; experimental received common table k2=6 is within that field range"
+    }
+  ]
+}

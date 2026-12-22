@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "mode": "sync-private-copy-headroom-x2-business-rx1",
+  "gain": 2,
+  "files": {
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/openair1/PHY/NR_UE_TRANSPORT/nr_initial_sync.c": "3f14a428f658be2c273b024cf887b0270cded378823220f979765df0a6095bc7",
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/openair1/PHY/NR_UE_TRANSPORT/oai_sync_private_iq.h": "477a39b273dd4f39931acfe0f10abbd4ebfff61fc84e7b955528413f2c7f845a",
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/nr-uesoftmodem": "9ecef4a8b5270c5cc242cbd660aa76df5aeffb31296fcdddf6b8cadb6b4d50be",
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/executables/nr-ue.c": "90c95772dd3fefae15018d56980d27e7175c7d0e4c4be30ebd2d6c0cc0e45461"
+  },
+  "resync_source_sha256": "90c95772dd3fefae15018d56980d27e7175c7d0e4c4be30ebd2d6c0cc0e45461",
+  "build_manifest_sha256": "b90aae2bb1ac4f2870bcb9d58912fdfba0099ab63b1c828f5abb380d233e9b4a",
+  "operation": "/home/kong/fix_oran/hardware_migration_20261113/private/sync-headroom-20261119",
+  "default_without_flag": "OFF",
+  "scope": "One common headroom-limited power-of-two gain per private synchronization copy; no clipping, discarding samples, changed business RX1, RF power, PSS/SSS thresholds or PBCH CRC."
+}

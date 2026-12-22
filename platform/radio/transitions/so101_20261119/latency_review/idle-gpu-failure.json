@@ -1,0 +1,121 @@
+{
+  "case": "demo_1119_213915_d6c7_s",
+  "stage": "shadow",
+  "status": "failed",
+  "controller": {
+    "status": "failed",
+    "error": "TimeoutError: timed out",
+    "mode": "shadow",
+    "completed_steps": 275,
+    "started_monotonic_ns": 684189859472370,
+    "finished_monotonic_ns": 684206037885272,
+    "elapsed_seconds": 16.178412902,
+    "requests": 12,
+    "responses": 11,
+    "model_id": "cdc1c9b6a6e4b68b4c48659f655f4f0a6cd3a20960ba1b6b63c3e939f75acf42",
+    "motor_commands_sent": 0,
+    "note": "Replay/shadow are not grasp-success tests. Torque is NOT automatically disabled on disconnect."
+  },
+  "accepted_response_ms": [
+    126.980361,
+    236.677407,
+    77.621329,
+    137.598083,
+    207.838963,
+    202.367652,
+    187.732028,
+    308.05241,
+    315.50101,
+    337.437904,
+    307.731295
+  ],
+  "inference_ms": [
+    7.656131,
+    7.740056,
+    7.578873,
+    7.534462,
+    7.705593,
+    7.593609,
+    7.650566,
+    8.046816,
+    7.545443,
+    7.629695,
+    7.567329,
+    7.586932
+  ],
+  "decode_ms": [
+    6.57251,
+    5.918987,
+    4.057645,
+    5.032888,
+    4.360972,
+    4.338403,
+    4.277315,
+    4.237374,
+    4.327895,
+    4.339842,
+    4.3874,
+    4.26547
+  ],
+  "last_request": {
+    "id": 11,
+    "UE_same_clock_timeout_ms": 501.14194,
+    "UE_same_clock_bridge_write_error_ms": 509.363585,
+    "gnb_model_ms": 7.586932,
+    "gnb_decode_ms": 4.26547,
+    "gnb_publish_approx_ms": 501.02686882019043,
+    "cross_host_clock_bound_ms": 9.6169095,
+    "interpretation": "Model returned valid actions. UE bridge attempted response delivery after controller deadline and got Broken pipe; this is a consequence of controller close, not the cause of initial timeout."
+  },
+  "pre_rf_gnb_gpu": {
+    "exit": 0,
+    "rows": [
+      "NVIDIA RTX PRO 6000 Blackwell Workstation Edition, 4 %, 323 MiB"
+    ],
+    "error": ""
+  },
+  "pre_rf_gnb_compute_process_count": 0,
+  "sampled_UL_failures": {
+    "count": 100,
+    "slots": {
+      "4": 100
+    },
+    "k2": {
+      "4": 100
+    },
+    "DTX": {
+      "1": 100
+    },
+    "scope": "First 100 bounded failure samples after diagnostic warmup, not all grants or an unbiased rate estimate. Two sampled slot4 successes also exist; no claim that slot4 always fails."
+  },
+  "nic_imissed_observed_window": {
+    "gnb": {
+      "first": 62435,
+      "last": 62435,
+      "increase": 0,
+      "sample_count": 7
+    },
+    "ue": {
+      "first": 505,
+      "last": 505,
+      "increase": 0,
+      "sample_count": 7
+    }
+  },
+  "radio_guard_trips": {
+    "gnb": null,
+    "ue": null
+  },
+  "conclusion": "Failure recurs without external GPU training. Late full-chain response and slot4/K2=4 UL DTX are established; exact control-decode, scheduling, processing or RF transmission root cause remains unresolved.",
+  "changes_to_runtime": false,
+  "new_RF_or_motion_started": false,
+  "source_hashes": {
+    "ue-controller-attempts.json": "fffd7a8c7f9f0c8f94a7d61acbeceabd56780554a9e563845b24b4a787fa8250",
+    "ue-controller-responses.json": "a24d59daead1f0a09810ca1486167f133c279b7a86374089da72f5494dcf533a",
+    "gnb-inference.jsonl": "7656df25ff6dd445adf9978c58068eaa2036574496932704a673ede2de5e6a04",
+    "ue-bridge.jsonl": "79fb4ab6ab97d2a65d64f1e6db61a24e9dfe2758c3d4f450a8c52789024c08f6",
+    "gnb-bridge.jsonl": "0cfbb07683abadcedaa6378f9bf78712bee20404e1939707df5d38f2115e89a9",
+    "ue-userplane.pcap": "391bd8b8196a2a0a37e9d9155ac288219c913289499c8c82df52d352e86ed7f9",
+    "gnb-userplane.pcap": "a8965f1fc7df9f2fa8a57056c2e790d490ce95f0a8fc2b91d1c4346ce2b4ffb3"
+  }
+}

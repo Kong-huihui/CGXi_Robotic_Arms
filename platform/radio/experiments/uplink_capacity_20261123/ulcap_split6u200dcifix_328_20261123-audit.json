@@ -1,0 +1,231 @@
+{
+  "case": "ulcap_split6u200dcifix_328_20261123",
+  "profile": "ul6-al8x3-prb200-bler11-ra70",
+  "direction": "ul",
+  "congestion": "bbr",
+  "requested_seconds": 150,
+  "manifest_verified": true,
+  "full_window": true,
+  "receiver": {
+    "start": 0,
+    "end": 150.090408,
+    "seconds": 150.090408,
+    "bytes": 998375424,
+    "bits_per_second": 53214615.76678505,
+    "sender": false
+  },
+  "receiver_mbps": 53.214615766785045,
+  "error": null,
+  "sender_retransmissions": 0,
+  "cleanup": "owned_supervisors_exited",
+  "tdd_received": {
+    "verified": true,
+    "records": 1,
+    "profile": {
+      "name": "dl3ul6s10",
+      "period_ms": 5,
+      "scs_khz": 30,
+      "downlink_slots": 3,
+      "uplink_slots": 6,
+      "special_downlink_symbols": 10,
+      "special_flexible_symbols": 4,
+      "special_uplink_symbols": 0,
+      "uplink_symbol_fraction": 0.6,
+      "downlink_symbol_fraction": 0.37142857142857144,
+      "helper_sha256": "efd5f957c629ecd8b9e251982492d6a796a1ed6cc1158a6e62b497d99aafeadb"
+    },
+    "scope": "Actual UE received common TDD pattern; scheduled utilization checked separately"
+  },
+  "pusch_tda_received": [
+    [
+      4,
+      "typeB",
+      41
+    ],
+    [
+      4,
+      "typeB",
+      55
+    ],
+    [
+      5,
+      "typeB",
+      41
+    ],
+    [
+      5,
+      "typeB",
+      55
+    ],
+    [
+      6,
+      "typeB",
+      41
+    ],
+    [
+      6,
+      "typeB",
+      55
+    ]
+  ],
+  "ue_specific_searchspaces": [
+    [
+      0,
+      0,
+      0,
+      3,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      3,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      3,
+      0
+    ]
+  ],
+  "pdcch_budget": {
+    "candidate_upper_bound": 27,
+    "nonoverlapping_cce_upper_bound": 32,
+    "scope": "Single-slot bound, conservative two formats per configured candidate plus up to seven Type0 candidates; common spaces share 8-CCE CORESET0. Assumes received CORESET0 index12."
+  },
+  "rrc_security": {
+    "gnb_selection": [
+      [
+        2,
+        2
+      ]
+    ],
+    "ue_ciphering": [
+      "nea2"
+    ],
+    "ue_integrity": [
+      "nia2"
+    ]
+  },
+  "energy_candidate": true,
+  "prach_diagnostic": false,
+  "fine_tx": null,
+  "gnb_rx_shift": 3,
+  "split_gnb_workers": true,
+  "ue_sync_gain": 4,
+  "gnb_worker_affinities": {
+    "Tpool0_14": {
+      "tid": 980439,
+      "start_ticks": 9779614,
+      "affinity": [
+        14
+      ]
+    },
+    "Tpool1_3": {
+      "tid": 980440,
+      "start_ticks": 9779614,
+      "affinity": [
+        3
+      ]
+    }
+  },
+  "ue_dci_build_sha256": "d93e55985ef4c0ccdc05c099d5d99d8e42d76bde00b35bd47957ef19fc4fdbbe",
+  "controlled_recovery": null,
+  "gnb_resource_and_timing_profile": {
+    "profile": "ul6-al8x3-prb200-bler11-ra70",
+    "min_rxtxtime": 4,
+    "tdd": "dl3ul6s10",
+    "ul_mcs": [
+      0,
+      28
+    ],
+    "ul_bler_target_lower": 0.11,
+    "al8_candidates": 3,
+    "max_low_prbs": 200,
+    "PUSCH_test_region_start": 0,
+    "prach_dtx_threshold_x10": 70,
+    "parent_sha256": "7482ebc486959f0b9857c65d0a0ed3b2eaf1406fbd4008102a8e953c1d4238bb",
+    "config_sha256": "3ef3e8a94d93ccf49a65af584ae14b0bfc0cbb69e7a3abab0899f5cb89ffa39f"
+  },
+  "UE_whole_process_events": {
+    "initial_sync": 1,
+    "T310_expired": 0,
+    "RF_write_failures": 0,
+    "TX_timestamp_rejections": 0,
+    "PBCH_decode_failures": 38,
+    "rrc_idle": 1,
+    "targeted_resync": 0,
+    "rx_realignment": 1,
+    "rrc_setup_fallback": 0,
+    "fatal_assertions": 0
+  },
+  "scope": "Independent full-window single-flow actual receiver accounting over NR user plane.",
+  "worst60": {
+    "start": 90.014179,
+    "end": 150.090378,
+    "seconds": 60.07619899999999,
+    "bytes": 204865536,
+    "receiver_mbps": 27.280758691141568
+  },
+  "zero_receiver_intervals": 0,
+  "all_receiver_bytes_in_intervals": true,
+  "independent_tcp_verification": {
+    "case": "ulcap_split6u200dcifix_328_20261123",
+    "direction": "ul",
+    "requested_seconds": 150,
+    "actual_seconds": 150.090408,
+    "receiver_bytes": 998375424,
+    "receiver_mbps": 53.214615766785045,
+    "receiver_intervals": 150,
+    "longest_receiver_interval_seconds": 1.1594350337982178,
+    "zero_byte_intervals": [],
+    "sender_retransmissions": 0,
+    "worst_exact60_lower_bound": {
+      "start_seconds": 90.090408,
+      "end_seconds": 150.090408,
+      "complete_interval_bytes": 195559424,
+      "lower_bound_mbps": 26.074589866666667
+    },
+    "sha256": {
+      "client": "f9d64eb674b5755303d9923a941fe22b20ea15c22f8f6e412f4b83e2ca3cc625",
+      "server": "e9fa50aed8379940609e68386196bc010f05df82ff398f196fc4001b8bc1b17e",
+      "result": "9a81710f94a30d56f8af286bdcc658c4f0025a3cd0c3c3c098a919baabb180c6"
+    },
+    "scope": "Exact 60-second windows start every second, plus an end-aligned window. The bound counts only complete receiver intervals inside each window. Startup and zero intervals remain included."
+  },
+  "UE_traffic_interior_events": {
+    "verified": true,
+    "samples": 11846,
+    "observed_seconds": 148.63738441467285,
+    "interior_bound_margin_seconds": [
+      0.25879502296447754,
+      0.18179893493652344
+    ],
+    "counts": {
+      "initial_sync": 0,
+      "T310_expired": 0,
+      "RF_write_failures": 0,
+      "TX_timestamp_rejections": 0,
+      "PBCH_decode_failures": 38,
+      "rrc_idle": 0,
+      "targeted_resync": 0,
+      "rx_realignment": 0,
+      "rrc_setup_fallback": 0,
+      "fatal_assertions": 0
+    },
+    "scope": "Between timestamped UE HARQ rows within the conservative receiver interval; startup and operator teardown can appear in whole-process counts."
+  },
+  "continuity": {
+    "required": false,
+    "passed": null,
+    "roles": {},
+    "errors": [],
+    "sample_period_seconds": 5,
+    "endpoint_tolerance_seconds": 5,
+    "maximum_allowed_sample_gap_seconds": 10,
+    "scope": "Sampled process identity and TCP-window coverage; not proof of uninterrupted packet service or absence of sub-five-second outages."
+  }
+}

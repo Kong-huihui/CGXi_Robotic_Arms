@@ -1,0 +1,5 @@
+--- deployed/ue_prach_linear_amp.py
++++ local/ue_prach_linear_amp.py
+@@
+-    live_text = log.read_bytes().decode(errors='replace')
++    live_text = log.read_text(errors='replace')

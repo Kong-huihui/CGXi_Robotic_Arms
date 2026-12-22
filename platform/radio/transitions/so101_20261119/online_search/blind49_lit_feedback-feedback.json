@@ -1,0 +1,66 @@
+{
+  "case": "blind49_lit_feedback",
+  "counts": {
+    "requests": 51,
+    "visible_nack_frag": 20,
+    "later_visible_data_frag": 19
+  },
+  "most_common_uplink_TCP_payload_bytes": [
+    [
+      126100,
+      26
+    ],
+    [
+      186686,
+      9
+    ],
+    [
+      186768,
+      7
+    ],
+    [
+      126632,
+      2
+    ],
+    [
+      126182,
+      2
+    ],
+    [
+      186850,
+      1
+    ],
+    [
+      182572,
+      1
+    ],
+    [
+      187218,
+      1
+    ]
+  ],
+  "example": {
+    "request_id": 0,
+    "events": [
+      {
+        "ms_after_observation": 5.74,
+        "sender": "ue",
+        "rtps_submessage": "0x16",
+        "rtcp_record_bytes": 65514
+      },
+      {
+        "ms_after_observation": 241.18,
+        "sender": "gnb",
+        "rtps_submessage": "0x12",
+        "rtcp_record_bytes": 114
+      },
+      {
+        "ms_after_observation": 246.48,
+        "sender": "ue",
+        "rtps_submessage": "0x16",
+        "rtcp_record_bytes": 60586
+      }
+    ]
+  },
+  "scope": "Per-request free-running capture on UE TUN. Header counts are lower bounds because snaplen=128 and RTPS messages can start inside TCP segments. No payload contents retained in this report. NACK_FRAG is submessage 0x12, DATA_FRAG 0x16. TCP byte totals include RTPS framing, control, and retransmission."
+}

@@ -1,0 +1,4 @@
+*.txt
+.ssh_known_hosts*
+__pycache__/
+private_snapshots/

@@ -1,0 +1,536 @@
+{
+  "schema": 1,
+  "status": "isolated_built_not_installed",
+  "operation": "/home/kong/fix_oran/hardware_migration_20261113/private/ulcap_ue_dci_20261123",
+  "active_main_sha256": "ee64cf51af3c9f515ab1385e96687b0a387b50e1cd5b44a726a67a401545febe",
+  "source_before_sha256": "a4f6e4f7b062b2bb224f3f99a038b938aee98a7adeeb2b90dd379c1c78071509",
+  "patch_sha256": "fef0bb8a35371eeaaff2f851e5d31b7cbbe556ff030e750597ce0ec554074822",
+  "rf_started": false,
+  "production_files_replaced": false,
+  "started_unix": 1795424479.270669,
+  "commands": [
+    {
+      "label": "ninja-commands",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "label": "baseline-link",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "label": "check-reviewed-patch",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "label": "apply-reviewed-patch",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "label": "candidate-compile",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "label": "archive-members-before",
+      "exit": 0,
+      "stdout": "nr_pdcp_oai_api.c.o\nnr_pdcp_ue_manager.c.o\nnr_pdcp_entity.c.o\nnr_pdcp_sdu.c.o\nnr_pdcp_timer_thread.c.o\nnr_pdcp_security_nea2.c.o\nnr_pdcp_security_nea1.c.o\nnr_pdcp_integrity_nia2.c.o\nnr_pdcp_integrity_nia1.c.o\nasn1_utils.c.o\nnr_sdap.c.o\nnr_sdap_entity.c.o\nL2_interface_ue.c.o\nmain_ue.c.o\nrrc_UE.c.o\nverify_RRC.c.o\nrrc_timers_and_constants.c.o\nrrc_sl_preconfig.c.o\nNR_IF_Module.c.o\nNR_Packet_Drop.c.o\nconfig_ue.c.o\nconfig_ue_sl.c.o\nmac_tables.c.o\nmain_ue_nr.c.o\nnr_ue_procedures.c.o\nnr_ue_procedures_sl.c.o\nnr_ue_scheduler.c.o\nnr_ue_scheduler_sl.c.o\nnr_ue_dci_configuration.c.o\n",
+      "stderr": ""
+    },
+    {
+      "label": "archive-replace-one-object",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "label": "archive-index",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "label": "archive-members-after",
+      "exit": 0,
+      "stdout": "nr_pdcp_oai_api.c.o\nnr_pdcp_ue_manager.c.o\nnr_pdcp_entity.c.o\nnr_pdcp_sdu.c.o\nnr_pdcp_timer_thread.c.o\nnr_pdcp_security_nea2.c.o\nnr_pdcp_security_nea1.c.o\nnr_pdcp_integrity_nia2.c.o\nnr_pdcp_integrity_nia1.c.o\nasn1_utils.c.o\nnr_sdap.c.o\nnr_sdap_entity.c.o\nL2_interface_ue.c.o\nmain_ue.c.o\nrrc_UE.c.o\nverify_RRC.c.o\nrrc_timers_and_constants.c.o\nrrc_sl_preconfig.c.o\nNR_IF_Module.c.o\nNR_Packet_Drop.c.o\nconfig_ue.c.o\nconfig_ue_sl.c.o\nmac_tables.c.o\nmain_ue_nr.c.o\nnr_ue_procedures.c.o\nnr_ue_procedures_sl.c.o\nnr_ue_scheduler.c.o\nnr_ue_scheduler_sl.c.o\nnr_ue_dci_configuration.c.o\n",
+      "stderr": ""
+    },
+    {
+      "label": "candidate-link",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "label": "candidate-dependencies",
+      "exit": 0,
+      "stdout": "\tlinux-vdso.so.1 (0x00007ffdc3156000)\n\tlibcrypto.so.3 => /usr/lib/x86_64-linux-gnu/libcrypto.so.3 (0x00007d65fe200000)\n\tlibstdc++.so.6 => /usr/lib/x86_64-linux-gnu/libstdc++.so.6 (0x00007d65fde00000)\n\tlibm.so.6 => /usr/lib/x86_64-linux-gnu/libm.so.6 (0x00007d65fe717000)\n\tlibgcc_s.so.1 => /usr/lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007d65ff59b000)\n\tlibc.so.6 => /usr/lib/x86_64-linux-gnu/libc.so.6 (0x00007d65fda00000)\n\t/lib64/ld-linux-x86-64.so.2 (0x00007d65ff5ea000)\n",
+      "stderr": ""
+    }
+  ],
+  "baseline_link_sha256": "ee64cf51af3c9f515ab1385e96687b0a387b50e1cd5b44a726a67a401545febe",
+  "source_candidate_sha256": "d83a14ba0ed277a3da5384322e01a7a17204e515c969fd0a8b6b1bf231f29531",
+  "candidate_main_sha256": "848b4379504a56969d82aab63c45bff49d5f8322a9c9d53da8f367574cb32978",
+  "candidate_object_sha256": "48c741c5a8a03f73363f91522bc588c02d08ec369c7272ca7633d811b2e6f4b2",
+  "candidate_archive_sha256": "efb917ce15856375d15697a2acf4175f4065e08498ece76dd55b014257879ccc",
+  "changed_archive_members": [
+    "NR_IF_Module.c.o"
+  ],
+  "candidate_path": "/home/kong/fix_oran/hardware_migration_20261113/private/ulcap_ue_dci_20261123/stage/nr-uesoftmodem",
+  "protected_inputs": {
+    "/home/kong/fix_oran/hardware_migration_20261113/private/invalid-ul-config-20261119/stage/libNR_L2_UE.a": {
+      "sha256": "89848d2f532ff149732fe75c614d632c66cf1467b7b55b021b226b75deb9e1ae",
+      "bytes": 1728312,
+      "mode": 384,
+      "mtime_ns": 1795072764855767718
+    },
+    "/home/kong/fix_oran/hardware_migration_20261113/private/reestab-xer-20261116T095107/stage/libnr_rrc.a": {
+      "sha256": "552ec0dd93250e71719855f9116d546844576f21be847ccc7caabea51c3c735e",
+      "bytes": 139548,
+      "mode": 420,
+      "mtime_ns": 1794822668553763762
+    },
+    "/home/kong/fix_oran/hardware_migration_20261113/private/so101-targeted-ssb-20261120/stage/libPHY_NR_UE.a": {
+      "sha256": "3c73c77b1b34b90ed4b80674da8df5e9192e8127664bcd60f544ef18d15f050c",
+      "bytes": 1030496,
+      "mode": 420,
+      "mtime_ns": 1795108786501031697
+    },
+    "/home/kong/fix_oran/hardware_migration_20261113/private/ue-fo-llr-20261116T074934/stage/libnr_phy_common.a": {
+      "sha256": "eb4511b81c358aeb0931fa6c39b9e07d4345a1140570e40a5a6d71c2a2619164",
+      "bytes": 76834,
+      "mode": 420,
+      "mtime_ns": 1794815374894317752
+    },
+    "/home/kong/fix_oran/hardware_migration_20261113/private/ue-fo-llr-20261116T074934/stage/nr-ue.c.o": {
+      "sha256": "5b2bc88b7b807d01ebfadeae7777a94eea602c3661ef841d87bf1ee50f6c492d",
+      "bytes": 78360,
+      "mode": 420,
+      "mtime_ns": 1794815374894317752
+    },
+    "/home/kong/fix_oran/hardware_migration_20261113/private/ulcap_ue_dci_20261123/NR_IF_Module.c": {
+      "sha256": "a4f6e4f7b062b2bb224f3f99a038b938aee98a7adeeb2b90dd379c1c78071509",
+      "bytes": 19353,
+      "mode": 384,
+      "mtime_ns": 1795424479208567377
+    },
+    "/home/kong/fix_oran/hardware_migration_20261113/private/ulcap_ue_dci_20261123/preserve-dl-dci-widths.patch": {
+      "sha256": "fef0bb8a35371eeaaff2f851e5d31b7cbbe556ff030e750597ce0ec554074822",
+      "bytes": 1825,
+      "mode": 384,
+      "mtime_ns": 1795424479206567377
+    },
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/CMakeCache.txt": {
+      "sha256": "2634cad7411f879fe016d6c5cdc653c4fd3ffe0eb3ce642a6e942c2894e65525",
+      "bytes": 50534,
+      "mode": 420,
+      "mtime_ns": 1794598414312796975
+    },
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/CMakeFiles/NR_L2_UE.dir/openair2/NR_UE_PHY_INTERFACE/NR_IF_Module.c.o": {
+      "sha256": "9d0bdd6630147b37fd59b5d6019c80222b72cd4e8626c5865a8e815bdce35140",
+      "bytes": 40552,
+      "mode": 420,
+      "mtime_ns": 1794598452302794090
+    },
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/CMakeFiles/nr-uesoftmodem.dir/executables/nr-ue-ru.c.o": {
+      "sha256": "06bac0f2b5464bad4dd62fee1f85454eb49ec01c69c7f908006cb3fb2b4b4ea1",
+      "bytes": 46720,
+      "mode": 420,
+      "mtime_ns": 1794598467509792935
+    },
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/CMakeFiles/nr-uesoftmodem.dir/executables/nr-ue.c.o": {
+      "sha256": "60da28fa17fc7a0c65328131120c6e28f56067decdc3218898e0609d59a0f2e5",
+      "bytes": 75888,
+      "mode": 420,
+      "mtime_ns": 1794598467747792917
+    },
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/CMakeFiles/nr-uesoftmodem.dir/executables/nr-uesoftmodem.c.o": {
+      "sha256": "8e660415545b06ff43109502910a728596c967db4fccbf2cfebea00af6f166a5",
+      "bytes": 56896,
+      "mode": 420,
+      "mtime_ns": 1794598467062792969
+    },
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/CMakeFiles/nr-uesoftmodem.dir/executables/position_interface.c.o": {
+      "sha256": "86673d3ffc8d907c25858fc3dde9098a7422e157a39665c6316c4cb90ef58b8d",
+      "bytes": 5536,
+      "mode": 420,
+      "mtime_ns": 1794598466778792990
+    },
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/CMakeFiles/nr-uesoftmodem.dir/nfapi/oai_integration/nfapi.c.o": {
+      "sha256": "3a86e5aec0304c14dd804e25612ca8164b25f873576431bd3538fe4ae939d2e8",
+      "bytes": 2424,
+      "mode": 420,
+      "mtime_ns": 1794598467789792914
+    },
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/CMakeFiles/nr-uesoftmodem.dir/openair1/PHY/TOOLS/phy_scope_interface.c.o": {
+      "sha256": "e143fc70301d44871f1f6a5edaca78c4367db414bfd71ae890e3b4ca4cc9ee80",
+      "bytes": 5440,
+      "mode": 420,
+      "mtime_ns": 1794598467781792914
+    },
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/CMakeFiles/nr-uesoftmodem.dir/openair2/PHY_INTERFACE/queue_t.c.o": {
+      "sha256": "cb05c276c89182efc60aa583eb8e6a4b2a2fc4701ddcc1e3674dbe2d9b6fb863",
+      "bytes": 15456,
+      "mode": 420,
+      "mtime_ns": 1794598467871792907
+    },
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/build.ninja": {
+      "sha256": "62e0ef020f844430999d0181277e36e68ac872f43a22b3551367c37119768417",
+      "bytes": 78329831,
+      "mode": 420,
+      "mtime_ns": 1794598417628796724
+    },
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/common/utils/LOG/libLOG.a": {
+      "sha256": "7ab55d6ff02e4b5a46070addf45e21478eb779f61811cb80093051891e92cc40",
+      "bytes": 57636,
+      "mode": 420,
+      "mtime_ns": 1794598461437793396
+    },
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/common/utils/T/libT.a": {
+      "sha256": "d2df94d3fee4f4c1a042fad66650c3296c766b4a2cbceccfbd84cb8b4689c2ec",
+      "bytes": 170226,
+      "mode": 420,
+      "mtime_ns": 1794598461456793395
+    },
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/common/utils/actor/libactor.a": {
+      "sha256": "aa4459a382d0e4bcf3ab86eebb115e64f739f19c4fc9d0e071bebbc478f5c65c",
+      "bytes": 18442,
+      "mode": 420,
+      "mtime_ns": 1794598461400793399
+    },
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/common/utils/barrier/libbarrier.a": {
+      "sha256": "2715b53d4e9953565255f29dd209558b1848f9c30e021f1c24537fd87805d553",
+      "bytes": 7900,
+      "mode": 420,
+      "mtime_ns": 1794598461308793406
+    },
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/common/utils/libutils.a": {
+      "sha256": "5c96810b635b644d78b4a3fefa74e662d12c51e1b000cec409fd0ee695651757",
+      "bytes": 123990,
+      "mode": 420,
+      "mtime_ns": 1794598461476793393
+    },
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/common/utils/nr/libnr_common.a": {
+      "sha256": "3f5d2d72d64d15a514cc91794cf8d0b024e0c509e0192150fec63d5cabe52724",
+      "bytes": 81712,
+      "mode": 420,
+      "mtime_ns": 1794598461587793385
+    },
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/common/utils/threadPool/libthread-pool.a": {
+      "sha256": "d4283f84d162137b3952c39d9ed585423431a5e6a438457672858b891eae95c2",
+      "bytes": 51608,
+      "mode": 420,
+      "mtime_ns": 1794598461419793397
+    },
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/common/utils/time_manager/libtime_management.a": {
+      "sha256": "7fcf83edaf42e49363962cbbd5b0f7165296cb5b253afa05d2b6b9ba329ffa12",
+      "bytes": 83820,
+      "mode": 420,
+      "mtime_ns": 1794598461303793406
+    },
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/executables/libsoftmodem_common.a": {
+      "sha256": "5a3dd99876bef85769233a6273c9b34fa868b377b8d079e7f8de83c1a1c8d0d0",
+      "bytes": 48424,
+      "mode": 420,
+      "mtime_ns": 1794598461683793377
+    },
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/libCONFIG_LIB.a": {
+      "sha256": "be7c8baeeabe1a66645da2cabb16440029709abc71b399c88db835315673233e",
+      "bytes": 92700,
+      "mode": 420,
+      "mtime_ns": 1794598461514793390
+    },
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/libITTI.a": {
+      "sha256": "0be7645f584d5bc1f570d70db904d13321f6624a2b4d6417fe9effb39d0cac9a",
+      "bytes": 156430,
+      "mode": 420,
+      "mtime_ns": 1794598419968796546
+    },
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/libMAC_NR_COMMON.a": {
+      "sha256": "1568aae557c22655697db17d18ac43a595963a8ebbe0018d049ae4b257d73f1d",
+      "bytes": 288774,
+      "mode": 420,
+      "mtime_ns": 1794598457461793698
+    },
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/libNR_L2_UE.a": {
+      "sha256": "0e586fa808d42a58fb19edc043a8e396af606d5f5ae275d1f717b2e3cc8fb80f",
+      "bytes": 1727136,
+      "mode": 384,
+      "mtime_ns": 1794599991899677150
+    },
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/libPHY_COMMON.a": {
+      "sha256": "f41c9c7eb68f31f4e99e8bd25672ed594407d57bb25c8b7bc015e041131e8294",
+      "bytes": 622320,
+      "mode": 420,
+      "mtime_ns": 1794598463666793227
+    },
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/libPHY_NR_COMMON.a": {
+      "sha256": "7f97bac8fdde37b1399db58a5fda14eadcc73a5d6d8a00443780751c22ce204d",
+      "bytes": 85416,
+      "mode": 420,
+      "mtime_ns": 1794598461553793387
+    },
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/libPHY_NR_UE.a": {
+      "sha256": "4db10a9e247f334d5d3621c11adecc69e5b1c4aa393df958b338f1c3e476d12b",
+      "bytes": 977440,
+      "mode": 384,
+      "mtime_ns": 1794599989643677321
+    },
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/libSCHED_NR_UE_LIB.a": {
+      "sha256": "1c439e6ff9f860bfdd701341edffa316f72466a5bfcfabcb5173591c59225a5d",
+      "bytes": 160470,
+      "mode": 384,
+      "mtime_ns": 1794599989479677334
+    },
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/libSECURITY.a": {
+      "sha256": "17be857b85b51c6c1bafb95935030982c04c6b50dbe7307c7af6aaa1cec3418c",
+      "bytes": 187592,
+      "mode": 420,
+      "mtime_ns": 1794598429720795805
+    },
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/libSIMU.a": {
+      "sha256": "984a116fd7a5f409b14a4f2c7eab6a12799c201628f490e7c905f3bded3ae2e5",
+      "bytes": 250054,
+      "mode": 420,
+      "mtime_ns": 1794598459330793556
+    },
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/libUTIL.a": {
+      "sha256": "a3135a8816e4613ba129941b39d80ad957cc71a9c21bcb40bf980b9c1310c595",
+      "bytes": 71140,
+      "mode": 420,
+      "mtime_ns": 1794598461495793392
+    },
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/libf1ap.a": {
+      "sha256": "1bae5e5525a8042d1de01f88a334893de682e7f00d8356ae0a6bfc76b47a7374",
+      "bytes": 1087906,
+      "mode": 420,
+      "mtime_ns": 1794598620949781280
+    },
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/libngap.a": {
+      "sha256": "f75547a5fed2ddb2b6290ef5d156005d72c567d4f3bd463dab188ee0a51353c1",
+      "bytes": 725954,
+      "mode": 420,
+      "mtime_ns": 1794598620925781282
+    },
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/libnr_rrc.a": {
+      "sha256": "7bab6e630aac32ebfe9f7bf3818c48a25f43e12b4ce1320f3883705ac8654d10",
+      "bytes": 139548,
+      "mode": 420,
+      "mtime_ns": 1794598583796784102
+    },
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/nfapi/open-nFAPI/common/libnfapi_common.a": {
+      "sha256": "c0f1186cc6857a099332b0cae3fcf3f9e5c1558c7b42c0374b1a036bfdf2af71",
+      "bytes": 56132,
+      "mode": 420,
+      "mtime_ns": 1794598461911793360
+    },
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/nfapi/open-nFAPI/fapi/libnr_fapi_common.a": {
+      "sha256": "42c79b6d6b387389c53c64c614634e2d3c2f95b83d0bfe168271851b7bb321a8",
+      "bytes": 4788,
+      "mode": 420,
+      "mtime_ns": 1794598461930793359
+    },
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/nfapi/open-nFAPI/fapi/libnr_fapi_p5.a": {
+      "sha256": "c84d08ad8926398f75932f4a49ab8feb331950985ee63ca0e23cde4df0aafbbc",
+      "bytes": 113314,
+      "mode": 420,
+      "mtime_ns": 1794598462293793331
+    },
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/nfapi/open-nFAPI/fapi/libnr_fapi_p7.a": {
+      "sha256": "0dd62cabbab9189355a426d63a9bd63dee02eceea80435fecd29987b8b06f447",
+      "bytes": 195468,
+      "mode": 420,
+      "mtime_ns": 1794598463047793274
+    },
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/nfapi/open-nFAPI/nfapi/libnfapi_nr_lib.a": {
+      "sha256": "c55b05c5b65fcdea65fafa86477dcc838c1bac43ad3db337ddca2ea1d964ed7f",
+      "bytes": 35402,
+      "mode": 420,
+      "mtime_ns": 1794598463268793257
+    },
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/nr-uesoftmodem": {
+      "sha256": "ee64cf51af3c9f515ab1385e96687b0a387b50e1cd5b44a726a67a401545febe",
+      "bytes": 14544800,
+      "mode": 509,
+      "mtime_ns": 1795108862794025902
+    },
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/openair1/PHY/CODING/nrPolar_tools/libpolar.a": {
+      "sha256": "b1d74c7c959c371a0205ac26a22127451d893002be1c8a526678eb247ed76917",
+      "bytes": 1753558,
+      "mode": 420,
+      "mtime_ns": 1794598476736792234
+    },
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/openair1/PHY/CODING/nrSmallBlock/libsmallblock.a": {
+      "sha256": "b84e9a1abca5b3f392e69067462275f2c3bae4db16166ce5832060b2111cc118",
+      "bytes": 12442,
+      "mode": 420,
+      "mtime_ns": 1794598477030792212
+    },
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/openair1/PHY/nr_phy_common/libnr_phy_common.a": {
+      "sha256": "4d231628690b3de5c5ffe2ca906b72a8c0d58487e3727b1589e870c509da5819",
+      "bytes": 70578,
+      "mode": 420,
+      "mtime_ns": 1794598463740793221
+    },
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/openair1/PHY/nr_phy_common/libnr_ue_phy_meas.a": {
+      "sha256": "a28df9cfa538f1ccdc45d7a78bc2a878b8a930343d9a19adeac0ada89af53562",
+      "bytes": 5912,
+      "mode": 420,
+      "mtime_ns": 1794598463326793253
+    },
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/openair2/F1AP/MESSAGES/libasn1_f1ap.a": {
+      "sha256": "86fb8d46a42b05ef80b8237e4871ddd02978e28c2e155adfcab44be38459878f",
+      "bytes": 7264216,
+      "mode": 420,
+      "mtime_ns": 1794598497165790682
+    },
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/openair2/LAYER2/NR_MAC_UE/libnr_ue_power_procedures.a": {
+      "sha256": "da7fa6a0e480d7ad397f7f9b391881bb0114fb658da5c8b80e631c695d631513",
+      "bytes": 33872,
+      "mode": 420,
+      "mtime_ns": 1794598583695784110
+    },
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/openair2/LAYER2/NR_MAC_UE/libnr_ue_ra_procedures.a": {
+      "sha256": "ea64142a391da7098f96ed24cafedea5ddb3cdd380a66588ffcafe1da0f033dd",
+      "bytes": 70022,
+      "mode": 420,
+      "mtime_ns": 1794598583796784102
+    },
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/openair2/LAYER2/nr_rlc/libnr_rlc.a": {
+      "sha256": "87c27345a68bc9beaa27d3c4b60730b51efb53d547fca5f505ae0dbccf42c35a",
+      "bytes": 266394,
+      "mode": 420,
+      "mtime_ns": 1794598620969781279
+    },
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/openair2/M2AP/MESSAGES/libasn1_m2ap.a": {
+      "sha256": "e42fed5a8ce56b44dcfaafceb33976c6d07e7924e4f1038382c098cca46435f9",
+      "bytes": 1321430,
+      "mode": 420,
+      "mtime_ns": 1794598502766790257
+    },
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/openair2/RRC/LTE/MESSAGES/libasn1_lte_rrc.a": {
+      "sha256": "4159d0b5e7cde0034f7919c6db230a814612c90fae9d38af2b0603e9ad926f78",
+      "bytes": 14624072,
+      "mode": 420,
+      "mtime_ns": 1794598550383786640
+    },
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/openair2/RRC/NR/MESSAGES/libasn1_nr_rrc.a": {
+      "sha256": "c8314e3475d2b2ba3fbd917d3cb5cc90b94d6b3bf4a7a4dc4047527283213276",
+      "bytes": 14733348,
+      "mode": 420,
+      "mtime_ns": 1794598583645784114
+    },
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/openair2/RRC/NR/librrc_cell_management.a": {
+      "sha256": "e821e471a5921ee005f7dd5870018a715f989466717bb03ed7ddf363f6dd930e",
+      "bytes": 56846,
+      "mode": 420,
+      "mtime_ns": 1794598583713784109
+    },
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/openair2/X2AP/MESSAGES/libasn1_x2ap.a": {
+      "sha256": "1ed8ded85b1ec18c7d730965986e07ac594862b726896cd64f9dfe72ac74aa68",
+      "bytes": 5331438,
+      "mode": 420,
+      "mtime_ns": 1794598515162789315
+    },
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/openair3/LPP/MESSAGES/libasn1_lpp.a": {
+      "sha256": "65df7e9e4ac4a9d8f1c41a83df5060aae0b1ff90f675a67d86c3c637f4023cc6",
+      "bytes": 3851230,
+      "mode": 420,
+      "mtime_ns": 1794598594334783302
+    },
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/openair3/M3AP/MESSAGES/libasn1_m3ap.a": {
+      "sha256": "dc3ac32d1ad3382770ef5dd86bfdb734c5b786be3020cfb7c3a924c20558fbb5",
+      "bytes": 932186,
+      "mode": 420,
+      "mtime_ns": 1794598598420782991
+    },
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/openair3/NAS/NR_UE/5GS/libfgs_lib.a": {
+      "sha256": "8b1e325c3eaddf40fb71a1d574f2c68bd812440ada335273e44820fe1b6ebc6c",
+      "bytes": 147680,
+      "mode": 420,
+      "mtime_ns": 1794598610378782083
+    },
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/openair3/NAS/NR_UE/libnr_nas.a": {
+      "sha256": "f2ba0f79ee24c15cb8fad44c65bc656013eb882acb02927c18caedc3cd17abbd",
+      "bytes": 350236,
+      "mode": 420,
+      "mtime_ns": 1794598610604782066
+    },
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/openair3/NAS/UE/API/USIM/CMakeFiles/usim_lib.dir/__/__/__/__/__/common/utils/mem/memory.c.o": {
+      "sha256": "ee94a6ac6be3e69d037a08c0bb2b669c22ecc4548bcae3d5e9222470f1f0b640",
+      "bytes": 2808,
+      "mode": 420,
+      "mtime_ns": 1794598610411782081
+    },
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/openair3/NAS/UE/API/USIM/CMakeFiles/usim_lib.dir/aka_functions.c.o": {
+      "sha256": "b7f441edc21f7df84ead8cd8a070ad1f5fc25634fd4b2041978d34488098849d",
+      "bytes": 19488,
+      "mode": 420,
+      "mtime_ns": 1794598610562782069
+    },
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/openair3/NAS/UE/API/USIM/CMakeFiles/usim_lib.dir/usim_api.c.o": {
+      "sha256": "f03582b127b85206492fb26f7865631f809ae9d15d1f2284cb9266d220478c37",
+      "bytes": 47632,
+      "mode": 420,
+      "mtime_ns": 1794598610836782048
+    },
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/openair3/NGAP/MESSAGES/libasn1_ngap.a": {
+      "sha256": "cc857f21e1c2ab9d83b48c0a9d7cd520fdf8326e703ae02f5b1c525e42a4c04a",
+      "bytes": 4258272,
+      "mode": 420,
+      "mtime_ns": 1794598620902781284
+    },
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/openair3/S1AP/MESSAGES/libasn1_s1ap.a": {
+      "sha256": "4e78eded9b616cd89331a63d04e526b10017d9046c090263a3c9efb3b70e08a9",
+      "bytes": 4404400,
+      "mode": 420,
+      "mtime_ns": 1794598609283782166
+    },
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/openair3/UICC/CMakeFiles/lib_uicc.dir/pdu_session.c.o": {
+      "sha256": "ca31d2b0c778e5835c746d6450d7352fe2c8da1fe703d2cfe37ecefbde3e6ebc",
+      "bytes": 7856,
+      "mode": 420,
+      "mtime_ns": 1794598620992781277
+    },
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/openair3/UICC/CMakeFiles/lib_uicc.dir/usim_interface.c.o": {
+      "sha256": "61eae4edbfc2ec6b8c242aafa93a11b0d575f568e332e6fad690b1b1feede2f9",
+      "bytes": 32208,
+      "mode": 420,
+      "mtime_ns": 1794598620951781280
+    },
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/openair3/ocp-gtpu/libGTPV1U.a": {
+      "sha256": "05ff4a6ae52ce5fd4be0a60fefaa8d5210bf2f80775c72468e4acb1db9b5ec80",
+      "bytes": 293836,
+      "mode": 420,
+      "mtime_ns": 1794598596035783173
+    },
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/radio/COMMON/libradio_common.a": {
+      "sha256": "14a61fd1ca9211e81e43d691619ef8c6cc85f1f064ff63861029080615076e1f",
+      "bytes": 60098,
+      "mode": 420,
+      "mtime_ns": 1794598621161781264
+    },
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/openair2/NR_UE_PHY_INTERFACE/NR_IF_Module.c": {
+      "sha256": "a4f6e4f7b062b2bb224f3f99a038b938aee98a7adeeb2b90dd379c1c78071509",
+      "bytes": 19353,
+      "mode": 436,
+      "mtime_ns": 1794513052877280596
+    },
+    "/usr/bin/c++": {
+      "sha256": "1353e9bdd29a7295c7226bf6c63abccce056d8cac31f112e5cdbecc3f28c2769",
+      "bytes": 1027128,
+      "mode": 493,
+      "mtime_ns": 1766091591000000000
+    }
+  },
+  "protected_unchanged": true,
+  "finished_unix": 1795424482.2322724
+}

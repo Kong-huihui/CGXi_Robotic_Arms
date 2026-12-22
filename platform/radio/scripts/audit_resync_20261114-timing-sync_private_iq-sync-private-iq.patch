@@ -1,0 +1,49 @@
+--- a/openair1/PHY/NR_UE_TRANSPORT/nr_initial_sync.c
++++ b/openair1/PHY/NR_UE_TRANSPORT/nr_initial_sync.c
+@@ -20,6 +20,7 @@
+ #include "PHY/NR_REFSIG/nr_refsig.h"
+ #include "PHY/TOOLS/tools_defs.h"
+ #include "nr-uesoftmodem.h"
++#include "oai_sync_private_iq.h"
+ 
+ //#define DEBUG_INITIAL_SYNCH
+ #define DUMP_PBCH_CH_ESTIMATES 0
+@@ -397,6 +398,22 @@
+       }
+     }
+   }
++  /* Explicit fixed-point scale experiment on the private sync copy only.
++   * Both desired signal and noise are scaled; this is not an SNR gain.
++   * Every reacquisition repeats the copy, with no persistent gain state. */
++  const char *sync_iq_option = getenv("DPDKRF_UE_SYNC_IQ_GAIN");
++  const bool sync_private_iq_x2 = sync_iq_option != NULL;
++  if (sync_private_iq_x2) {
++    AssertFatal(strcmp(sync_iq_option, "2") == 0, "DPDKRF_UE_SYNC_IQ_GAIN must be absent or exactly 2\n");
++    const char *rx_shift = getenv("DPDKRF_RX_SHIFT");
++    const char *reliable = getenv("DPDKRF_UE_CTRL_RELIABLE");
++    AssertFatal(rx_shift && strcmp(rx_shift, "1") == 0 && reliable && strcmp(reliable, "1") == 0
++                    && !getenv("DPDKRF_RX_HEADROOM") && !getenv("DPDKRF_RX_AFTER_TUNE_SHIFT")
++                    && get_nrUE_params()->cont_fo_comp == 1 && ue->UE_fo_compensation
++                    && ue->sl_mode == 0 && fp->nb_antennas_rx == 1 && n_frames == 2 && numGscn == 1,
++                "Sync-private IQ x2 requires registered software FO, fixed RX1, reliable SISO and two-frame single-GSCN search\n");
++  }
++
+   // Perform SSB scanning in parallel. One GSCN per thread.
+   LOG_I(NR_PHY,
+         "Starting cell search with center freq: %ld, bandwidth: %d. Scanning for %d number of GSCN.\n",
+@@ -421,6 +438,15 @@
+     for (int ant = 0; ant < fp->nb_antennas_rx; ant++) {
+       ssbInfo->rxdata[ant] = malloc16(sizeof(c16_t) * (fp->samples_per_frame * n_frames + fp->ofdm_symbol_size));
+       memcpy(ssbInfo->rxdata[ant], ue->common_vars.rxdata[ant], sizeof(c16_t) * fp->samples_per_frame * n_frames);
++      if (sync_private_iq_x2) {
++        const size_t search_samples = (size_t)fp->samples_per_frame * n_frames;
++        const oai_sync_private_iq_stats stats = oai_sync_private_iq_x2(ssbInfo->rxdata[ant], search_samples);
++        LOG_I(PHY,
++              "DPDKRF_UE_SYNC_IQ_GAIN gain=2 samples=%zu clipped_components=%zu "
++              "components=%zu input_rx_shift=1 effective_shift=2 peak_input=%d peak_output=%d antenna=%d gscn=%d\n",
++              stats.complex_samples, stats.clipped_components, stats.component_samples,
++              stats.peak_input, stats.peak_output, ant, s);
++      }
+       memset(ssbInfo->rxdata[ant] + fp->samples_per_frame * n_frames, 0, fp->ofdm_symbol_size * sizeof(c16_t));
+       ssbInfo->rxdata_sz = fp->samples_per_frame * n_frames + fp->ofdm_symbol_size;
+     }

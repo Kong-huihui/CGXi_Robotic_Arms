@@ -1,0 +1,51 @@
+services:
+  mongodb:
+    image: mongo:7
+    container_name: oranlab-open5gs-mongodb
+    network_mode: host
+    command: ["mongod", "--bind_ip", "127.0.0.1", "--port", "27017"]
+    restart: unless-stopped
+    volumes:
+      - open5gs-mongodb:/data/db
+      - ./mongo/mongo-init.js:/docker-entrypoint-initdb.d/mongo-init.js:ro
+      - ./mongo:/mongo:ro
+
+  open5gs:
+    image: gradiant/open5gs:2.7.7
+    container_name: oranlab-open5gs-5gc
+    network_mode: host
+    user: root
+    restart: unless-stopped
+    init: true
+    depends_on:
+      - mongodb
+    cap_add:
+      - NET_ADMIN
+    privileged: true
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    environment:
+      DB_URI: mongodb://127.0.0.1/open5gs
+      IPV4_TUN_SUBNET: 10.45.0.0/16
+      IPV4_TUN_ADDR: 10.45.0.1/16
+      ENABLE_NAT: "false"
+    volumes:
+      - ./scripts/container-entrypoint.sh:/usr/local/bin/oranlab-open5gs-entrypoint.sh:ro
+      - ./open5gs/configs/open5gs:/opt/oranlab-open5gs-configs:ro
+    entrypoint: /bin/bash
+    command: /usr/local/bin/oranlab-open5gs-entrypoint.sh
+
+  webui:
+    image: gradiant/open5gs-webui:2.7.7
+    container_name: oranlab-open5gs-webui
+    network_mode: host
+    restart: unless-stopped
+    depends_on:
+      - mongodb
+    environment:
+      DB_URI: mongodb://127.0.0.1/open5gs
+      NODE_ENV: production
+      HOSTNAME: 0.0.0.0
+
+volumes:
+  open5gs-mongodb: {}

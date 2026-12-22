@@ -1,0 +1,22 @@
+--- a/scripts/radio_session.py
++++ b/scripts/radio_session.py
+@@ -138,0 +139 @@
++p.add_argument('--ul-capacity-profile')
+@@ -516,0 +518,7 @@
++ capacity_proof=None
++ if a.ul_capacity_profile is not None:
++  assert a.so101_two_al8 and not a.gnb_reference and re.fullmatch(r'ulcap_[A-Za-z0-9_]+(?:-g1)?',a.name)
++  from ul_capacity_config import configure as configure_capacity
++  derived,capacity_proof=configure_capacity(config.read_bytes(),a.ul_capacity_profile)
++  config.write_bytes(derived)
++  a.tdd_profile=capacity_proof['tdd']
+@@ -518,0 +527,2 @@
++ if capacity_proof and capacity_proof.get('gnb_chest_time') == 1:
++  args.extend(['--chest-time','1'])
+@@ -575,0 +586,6 @@
++if a.ul_capacity_profile is not None:
++ assert a.role=='gnb' and manifest['files'][str(config)]==capacity_proof['config_sha256']
++ manifest['ul_capacity_profile']=capacity_proof
++ manifest['experiment_options']['so101_ul_mcs_range']=capacity_proof['ul_mcs']
++ manifest['experiment_options']['so101_uess_candidates']=capacity_proof.get('uess_candidates',[0,0,0,capacity_proof['al8_candidates'],0])
++ if capacity_proof['max_low_prbs']!=135:a.ul_lower_band_only=False

@@ -1,0 +1,65 @@
+--- a/radio_session.py
++++ b/radio_session.py
+@@ -28,12 +28,14 @@
+ p.add_argument('--poll-diag',action='store_true')
+ p.add_argument('--rx-burst-limit',type=int,choices=[8,16,32,64],default=64)
+ p.add_argument('--dpdk-haswell',action='store_true')
++p.add_argument('--pcore-workers',action='store_true',help='UE:4 decoder workers on0,6,8,10; gNB:3 coding workers on2,6,14')
+ a=p.parse_args()
+ assert os.geteuid()==0 and re.fullmatch('[A-Za-z0-9_-]+',a.name)
+ assert 1<=a.seconds<=7200 and 0<=a.rxgain<=30 and 0<=a.txgain<=30
+ assert 26<=a.tx_backoff<=36
+ assert 0<=a.rx_shift<=4
+ assert 0<=a.dl_min_mcs<=20
++if a.pcore_workers: assert not a.ue_reference and not a.gnb_reference
+ os.umask(0o077)
+ # Read-only Git provenance must not refresh a user's index as root with umask 077.
+ os.environ['GIT_OPTIONAL_LOCKS']='0'
+@@ -101,7 +103,7 @@
+   assert 'ru_thread_core = 8;' in text
+   config.write_text(text.replace('ru_thread_core = 8;', 'ru_thread_core = 8;\nnum_tp_cores = 2;\ntp_cores = [2,6];',1))
+  args=['-O',str(config),
+-       '--thread-pool','14,15']
++       '--thread-pool',('2,6,14' if a.pcore_workers else '14,15')]
+  cpus='8-15'
+ else:
+  exe=build/'nr-uesoftmodem'
+@@ -109,9 +111,9 @@
+  args=['-O','/opt/oranlab/private/nrue-ota.conf','-C','3349380000','-r','273',
+        '--numerology','1','--band','78','--ssb','1488',
+        '--ue-rxgain',str(a.rxgain),'--ue-txgain',str(a.txgain),'--ue-fo-compensation',
+-       '--ue-nb-ant-tx','1','--ue-nb-ant-rx','1','--num-ul-actors','2',
+-       '--thread-pool',('6,8,10' if a.ue_wide_cpus else '8,10'),'--uecap_file',str(root/'ran/targets/PROJECTS/GENERIC-NR-5GC/CONF/uecap_ports1.xml')]
+- cpus='6-11'
++       '--ue-nb-ant-tx','1','--ue-nb-ant-rx','1','--num-ul-actors','2','--num-dl-actors','4',
++       '--thread-pool',('0,6,8,10' if a.pcore_workers else ('6,8,10' if a.ue_wide_cpus else '8,10')),'--uecap_file',str(root/'ran/targets/PROJECTS/GENERIC-NR-5GC/CONF/uecap_ports1.xml')]
++ cpus='0-1,6-11' if a.pcore_workers else '6-11'
+ if not a.burst_tx: args+=['--continuous-tx']
+ if a.role=='ue' and a.cont_fo_comp: args+=['--cont-fo-comp',str(a.cont_fo_comp)]
+ args+=['--loader.oai_device.shlibpath',str(build)]
+@@ -143,7 +145,7 @@
+ rt_budget=Path('/proc/sys/kernel/sched_rt_runtime_us')
+ old_rt=rt_budget.read_text()
+ governors={}
+-for cpu in (range(2,16) if a.role=='gnb' else (2,4,6,7,8,9,10,11,12)):
++for cpu in (range(2,16) if a.role=='gnb' else ((0,1,2,3,4,6,7,8,9,10,11,12) if a.pcore_workers else (2,4,6,7,8,9,10,11,12))):
+  g=Path('/sys/devices/system/cpu')/f'cpu{cpu}/cpufreq/scaling_governor'
+  if g.exists(): governors[g]=g.read_text()
+ qos_fd=None
+@@ -161,14 +163,14 @@
+   recorded=False
+   rx_thread_pinned=False
+   while proc.poll() is None and not stop and time.monotonic()-start<a.seconds:
+-   if a.role=='ue' and a.ue_wide_cpus and not rx_thread_pinned:
++   if a.role=='ue' and (a.ue_wide_cpus or a.pcore_workers) and not rx_thread_pinned:
+     for task in (Path('/proc')/str(proc.pid)/'task').iterdir():
+      try:
+       if (task/'comm').read_text().strip()=='UEthread_0':
+        tid=int(task.name)
+        before=sorted(os.sched_getaffinity(tid))
+        os.sched_setaffinity(tid,{3})
+-       (work/'rx_thread_pin.json').write_text(json.dumps({'pid':proc.pid,'tid':tid,'before':before,'after':[3],'profile':'UE Tpool6,8,10; RX3'},indent=2)+'\n')
++       (work/'rx_thread_pin.json').write_text(json.dumps({'pid':proc.pid,'tid':tid,'before':before,'after':[3],'profile':('UE Tpool0,6,8,10; RX3' if a.pcore_workers else 'UE Tpool6,8,10; RX3')},indent=2)+'\n')
+        rx_thread_pinned=True
+      except (FileNotFoundError,ProcessLookupError): pass
+    if not recorded and time.monotonic()-start>12:

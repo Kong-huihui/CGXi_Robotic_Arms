@@ -1,0 +1,63 @@
+{
+  "case": "lat38_onlinebuf",
+  "bytes": 9830400,
+  "sha256": "d60d47a25cd0f680878412306dfb3d81bdd2a00c91719383210ebd2dcd161e89",
+  "ue_binary_sha256": "9ecef4a8b5270c5cc242cbd660aa76df5aeffb31296fcdddf6b8cadb6b4d50be",
+  "gnb_identities": {
+    "nr-softmodem": "6190e36c59956c472e56f4e9b9c7b01c0dd3bae3e7e0327cf8a4302f5c4e56d7",
+    "liboai_dpdkrfdevif.so": "2f48671646ebc11118857f57bac33eb0193240b1405307e0f47ae0476e14b32c",
+    "run.conf": "5690848f6c8a740ca5ea2d168f452d6a62405e98a665ac2b72f791835f96bb88"
+  },
+  "gnb_supervisor": {
+    "exit": 0,
+    "elapsed": 50.168072647065856,
+    "external_stop": true,
+    "no_restart": true
+  },
+  "ue_identities": {
+    "nr-uesoftmodem": "9ecef4a8b5270c5cc242cbd660aa76df5aeffb31296fcdddf6b8cadb6b4d50be",
+    "liboai_dpdkrfdevif.so": "5001cd76c54cb11b6bd844f88b66f8752bc9338e88b742606f233af300e1fe95"
+  },
+  "ue_supervisor": {
+    "exit": 0,
+    "elapsed": 32.61554277106188,
+    "external_stop": true,
+    "no_restart": true
+  },
+  "input": "Private 20 ms x 1 RX recorded at entry to nr_initial_sync, before private scaling, using the exact deployed type layout. Authorized diagnostic pauses the owned radio briefly; unsuitable for wall-clock or throughput comparisons.",
+  "live_initial_sync": false,
+  "live_pdu": false,
+  "app_requests": 0,
+  "robot_commands": 0,
+  "radio_profile": "sync4_headroom",
+  "blind_receiver": "Blind single-antenna offline receiver. Independent 10 ms frames, three PSS sequences, three timing candidates per sequence, all corresponding PCIs and eight PBCH DMRS indices per SSS winner. Best four DMRS candidates passed to PBCH CRC check. No preset PCI/time or combining. This exploratory design used historical and recent traces for development; not yet a live receiver or independent holdout.",
+  "blind_online_input_decodes": [
+    [
+      0,
+      632
+    ]
+  ],
+  "heldout_historical_100mhz": {
+    "case": "iqnew186",
+    "decodes": [
+      [
+        0,
+        100
+      ],
+      [
+        0,
+        102
+      ]
+    ]
+  },
+  "candidate_status": "Offline prototype only; the production UE binary and its PSS/SSS and PBCH checks have not changed.",
+  "diagnostic_launch_limitations": {
+    "lat36_syncbuffer": "gNB guard required the UL-table option for the explicit TDD profile. UE never launched.",
+    "lat37_onlineiq": "UE adapter required its explicit TX factor before initial search. No application launched.",
+    "lat38_onlinebuf": "Standard release options and binaries, radio only; no iperf or SO101; application PDU not achieved."
+  },
+  "prior_checkpoint": {
+    "app": "a45e626095ee9b022870f1c7faae98238f6ca6c9",
+    "radio": "b828acb944122868741d581f3a1f09dcb2519543"
+  }
+}

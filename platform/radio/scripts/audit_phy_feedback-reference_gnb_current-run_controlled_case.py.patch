@@ -1,0 +1,15 @@
+--- a/run_controlled_case.py
++++ b/run_controlled_case.py
+@@ -101,6 +101,12 @@
+    assert state['actual_effective']==8388608
+    outcome['upf_buffer']='applied_8388608'
+    print('UPF buffer getter212992 ->8388608; restoration record saved',flush=True)
++  if '--gnb-reference' in a.radio_options:
++   verified=persistent_run('gnb', 'sudo -n python3 /home/yuzhuo/fix_oran/hardware_migration_20261113/scripts/reference_gnb_live.py '+a.name, 30)
++   assert verified.get('exit')==0,verified
++   proof=json.loads(verified['stdout']);assert proof['verified'],proof
++   outcome['reference_gnb_verification']=proof
++   print('REFERENCE_GNB_CURRENT_IO_AND_PROFILES_VERIFIED',flush=True)
+   outcome['measurement']='started'
+   measurement_args=[a.name+('-udp' if a.udp_mbps else '-tcp'),'--seconds',str(a.measure_seconds),'--streams',str(a.streams),'--congestion',a.congestion,'--radio-session',a.name]
+   if a.udp_mbps: measurement_args+=['--udp-mbps',str(a.udp_mbps)]

@@ -1,0 +1,121 @@
+{
+  "status": "installed_RF_OFF",
+  "plan_sha256": "f8a12f7942195221c331e9e88cb09a2b914f34a683faad4dd2f8888179ef6b93",
+  "metadata": {
+    "configs/ue-sync-iq-gain2-registry.json": {
+      "mode": 420,
+      "uid": 0,
+      "gid": 0,
+      "atime_ns": 1795093827370167916,
+      "mtime_ns": 1795093827341167919
+    },
+    "configs/ue-sync-iq-gain4-registry.json": {
+      "mode": 420,
+      "uid": 0,
+      "gid": 0,
+      "atime_ns": 1795093827370167916,
+      "mtime_ns": 1795093827342167918
+    },
+    "configs/ue-prach-linear-amp-registry.json": {
+      "mode": 420,
+      "uid": 0,
+      "gid": 0,
+      "atime_ns": 1795093827370167916,
+      "mtime_ns": 1795093827343167918
+    },
+    "configs/ue-fo-phase-continuous-registry.json": {
+      "mode": 420,
+      "uid": 0,
+      "gid": 0,
+      "atime_ns": 1795093827370167916,
+      "mtime_ns": 1795093827343167918
+    },
+    "configs/private-llr-registry.json": {
+      "mode": 420,
+      "uid": 0,
+      "gid": 0,
+      "atime_ns": 1795093827370167916,
+      "mtime_ns": 1795093827344167918
+    },
+    "scripts/ue_prach_linear_amp.py": {
+      "mode": 420,
+      "uid": 1001,
+      "gid": 1001,
+      "atime_ns": 1795093827370167916,
+      "mtime_ns": 1795093827345167918
+    },
+    "scripts/ue_fo_phase_continuous.py": {
+      "mode": 420,
+      "uid": 1001,
+      "gid": 1001,
+      "atime_ns": 1795093827370167916,
+      "mtime_ns": 1795093827346167918
+    },
+    "scripts/private_llr_runtime.py": {
+      "mode": 420,
+      "uid": 1001,
+      "gid": 1001,
+      "atime_ns": 1795093827370167916,
+      "mtime_ns": 1795093827346167918
+    },
+    "scripts/ul_mcs_table_guard.py": {
+      "mode": 420,
+      "uid": 1001,
+      "gid": 1001,
+      "atime_ns": 1795093827370167916,
+      "mtime_ns": 1795093827347167918
+    },
+    "scripts/ue_tx_observer.py": {
+      "mode": 420,
+      "uid": 1001,
+      "gid": 1001,
+      "atime_ns": 1795093827370167916,
+      "mtime_ns": 1795093827348167918
+    },
+    "scripts/radio_session.py": {
+      "mode": 436,
+      "uid": 1001,
+      "gid": 1001,
+      "atime_ns": 1795093827370167916,
+      "mtime_ns": 1795093827348167918
+    },
+    "scripts/ue_sync_iq_gain.py": {
+      "mode": 420,
+      "uid": 1001,
+      "gid": 1001,
+      "atime_ns": 1795093827370167916,
+      "mtime_ns": 1795093827349167918
+    },
+    "scripts/verify_ue_control.py": {
+      "mode": 436,
+      "uid": 1001,
+      "gid": 1001,
+      "atime_ns": 1795093827370167916,
+      "mtime_ns": 1795093827350167918
+    },
+    "ran/openair1/PHY/NR_UE_TRANSPORT/nr_initial_sync.c": {
+      "mode": 436,
+      "uid": 1001,
+      "gid": 1001,
+      "atime_ns": 1795093827370167916,
+      "mtime_ns": 1795093827351167918
+    },
+    "ran/openair1/PHY/NR_UE_TRANSPORT/oai_sync_private_iq.h": {
+      "mode": 436,
+      "uid": 1001,
+      "gid": 1001,
+      "atime_ns": 1795093827370167916,
+      "mtime_ns": 1795093827352167918
+    },
+    "ran/build-dpdkrf/nr-uesoftmodem": {
+      "mode": 509,
+      "uid": 0,
+      "gid": 0,
+      "atime_ns": 1795093827372167916,
+      "mtime_ns": 1795093827361167917
+    }
+  },
+  "RF_started": false,
+  "candidate_main": "5199439e09ed58c4097b56d35722c3c56c80fb358e8c7100605271da0fd4391d",
+  "finished_unix": 1795103969.197958
+}

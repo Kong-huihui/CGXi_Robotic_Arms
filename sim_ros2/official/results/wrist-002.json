@@ -1,0 +1,76 @@
+{
+  "source": ".isaacsim-local/pico-c6/listen.BohLK6tZ/reset-002",
+  "targets": 650,
+  "initial": [
+    79.6899942072822,
+    -42.250600657622265,
+    109.57317558465786,
+    359.70128425724505,
+    5.08308445747648,
+    201.22624673034534,
+    0.14499883449693463
+  ],
+  "feedback": "ideal previous command",
+  "solvers": {
+    "current": {
+      "points": 55,
+      "rms_mm": 6.922509062347985,
+      "lag_ms": 168.71902859649256,
+      "aligned_rms_mm": 2.8989884680237608,
+      "rms_deg": 13.723275734601454,
+      "end_mm": 24.043993676329315,
+      "peak_speed_deg_s": 179.6162941680143,
+      "peak_accel_deg_s2": 5110.857053134964,
+      "solver_p95_ms": 1.246024330612272,
+      "blocked": {
+        "index": 55,
+        "reason": "PICO singular arm pose"
+      }
+    },
+    "placo": {
+      "points": 45,
+      "rms_mm": 15.664550284544859,
+      "lag_ms": 124.50478432817191,
+      "aligned_rms_mm": 15.399195839558864,
+      "rms_deg": 1.8650556610770133,
+      "end_mm": 36.762383435385345,
+      "peak_speed_deg_s": 107.51322545260507,
+      "peak_accel_deg_s2": 1303.8860069888187,
+      "solver_p95_ms": 0.5334788002073765,
+      "blocked": {
+        "index": 45,
+        "reason": "offline sweep: Right/AG105_LeftPad vs table 8.05 mm <= 10 mm"
+      }
+    },
+    "servo": {
+      "points": 1,
+      "rms_mm": 3.846797851128156,
+      "scene_p95_ms": 0.8124919841066003,
+      "twist_to_command_p95_ms": 0.5930321058258414,
+      "rms_deg": 6.1521588750800555,
+      "end_mm": 3.846797851128156,
+      "peak_speed_deg_s": 0.0,
+      "peak_accel_deg_s2": 0.0,
+      "solver_p95_ms": 2.555523067712784,
+      "blocked": {
+        "index": 1,
+        "reason": "MoveIt Servo halt 5 (joint bound)"
+      }
+    },
+    "rmpflow": {
+      "points": 58,
+      "rms_mm": 24.745649636119506,
+      "lag_ms": 200.0,
+      "aligned_rms_mm": 22.93866570740439,
+      "rms_deg": 18.52735166559144,
+      "end_mm": 117.19614231346537,
+      "peak_speed_deg_s": 179.75187389453694,
+      "peak_accel_deg_s2": 907.4773304659345,
+      "solver_p95_ms": 0.8829729631543158,
+      "blocked": {
+        "index": 58,
+        "reason": "offline sweep: Right self clearance G6_link2 vs AG105_LeftSwing 19.93 mm <= 20 mm"
+      }
+    }
+  }
+}

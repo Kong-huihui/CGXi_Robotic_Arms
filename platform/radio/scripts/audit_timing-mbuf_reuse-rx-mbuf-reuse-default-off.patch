@@ -1,0 +1,157 @@
+--- a/dpdkrf_lib.c
++++ b/dpdkrf_lib.c
+@@ -9,6 +9,7 @@
+ 
+ #include "dpdkrf_lib.h"
+ #include "vendor_rf_siso_copy.h"
++#include "vendor_rf_rx_mbuf_reuse.h"
+ #include "vendor_rf_quiet_hotpath.h"
+ #include "vendor_rf_poll_burst.h"
+ 
+@@ -44,9 +45,10 @@
+ 								  0,
+ 								  0x00000102,
+ 								  0xaaaaaaaa11111111};
+-static struct rte_mbuf *dpdk_dataPack(struct ST_DEV_CFG *host, int32_t **buf, int ctrlFlag, uint64_t seqN)
++static struct rte_mbuf *dpdk_dataPack(struct ST_DEV_CFG *host, int32_t **buf, int ctrlFlag, uint64_t seqN, struct rte_mbuf *reuse)
+ {
+-	struct rte_mbuf *mbuf = rte_pktmbuf_alloc(host->tx_mp);
++	struct rte_mbuf *mbuf = reuse ? reuse : rte_pktmbuf_alloc(host->tx_mp);
++    if (reuse) rte_pktmbuf_reset(mbuf); /* Clear RX/offload metadata; preserve RX pool ownership. */
+ 	if (!mbuf)
+ 	{
+ 		rte_exit(EXIT_FAILURE, "rte_pktmbuf_alloc 364\n");
+@@ -101,6 +103,8 @@
+     struct dpdkrf_poll_diag poll_diag;
+     const unsigned rx_burst_limit=dpdkrf_poll_configure(&poll_diag);
+     const int control_only = getenv("DPDKRF_CONTROL_ONLY") != NULL;
++    const int reuse_rx_mbuf = dpdkrf_rx_reuse_configure();
++    int reuse_first_reported = 0; /* Sole poll producer; no cross-thread sharing. */
+     unsigned packet_lead = 64;
+     const char *lead_env = getenv("DPDKRF_PACKET_LEAD");
+     if (lead_env) {
+@@ -161,6 +165,7 @@
+ 				int num_tx = 0;
+ 				for (int i = 0; i < num_recvd; i++)
+ 				{
++                    int rx_queued_for_tx = 0;
+ 					if (0) //(cntErr++) < 10)
+ 					{
+ 						uint64_t *pIp = (uint64_t *)rte_pktmbuf_mtod_offset(rxp[i], long long *, 0);
+@@ -220,13 +225,19 @@
+ 						pBufTx[0] = (host->txBuf[txSeqN & 7]) + nn;
+ 
+                         if (!control_only) {
++                            /* RX ring copy and all packet metadata reads above are complete. */
++                            struct rte_mbuf *candidate = reuse_rx_mbuf &&
++                                dpdkrf_rx_reuse_eligible(rxp[i], host->rx_mp) ? rxp[i] : NULL;
++                            if (reuse_rx_mbuf && !reuse_first_reported)
++                                dpdkrf_rx_reuse_report_first(&reuse_first_reported,rxp[i],host->rx_mp,candidate != NULL);
+                             if (dpdkrf_gen_enabled && (txSeqN&7)==0) {
+                                 uint64_t tags[DPDKRF_GEN_PROBES];
+                                 const uint64_t sample=(txSeqN>>3)*SAMPLE_PER_PACKAGE;
+                                 dpdkrf_gen_snapshot(sample,tags);
+-                                txp[num_tx]=dpdk_dataPack(host,pBufTx,0,txSeqN);
++                                txp[num_tx]=dpdk_dataPack(host,pBufTx,0,txSeqN,candidate);
+                                 dpdkrf_gen_observe(sample,tags);
+-                            } else txp[num_tx]=dpdk_dataPack(host,pBufTx,0,txSeqN);
++                            } else txp[num_tx]=dpdk_dataPack(host,pBufTx,0,txSeqN,candidate);
++                            rx_queued_for_tx = candidate != NULL;
+                         }
+ 						
+ 
+@@ -251,7 +262,9 @@
+ 						}
+ 					}
+ 
+-					rte_pktmbuf_free(rxp[i]);
++                    /* Reused DATA ownership is now in txp: unsent tail frees it,
++                     * or accepted TX completion returns it to its original RX pool. */
++					if (!rx_queued_for_tx) rte_pktmbuf_free(rxp[i]);
+ 
+ 					if (sockIdx == 0)
+ 					{
+@@ -264,7 +277,7 @@
+ 				{
+ 					pBufTx[0] = txCtrlAddr;
+ 					pBufTx[1] = txCtrlAddr;
+-					txp[num_tx] = dpdk_dataPack(host, pBufTx, 1, 0);
++					txp[num_tx] = dpdk_dataPack(host, pBufTx, 1, 0, NULL);
+ 					num_tx++;
+ 				}
+ 
+@@ -356,6 +369,8 @@
+ 
+ 		struct rte_eth_dev *dev = &rte_eth_devices[idx];
+ 		struct rte_eth_conf *conf = &dev->data->dev_conf;
++        if (dpdkrf_rx_reuse_requested() && (conf->txmode.offloads & DEV_TX_OFFLOAD_MBUF_FAST_FREE))
++            rte_exit(EXIT_FAILURE, "RX mbuf reuse requires mixed-pool-safe TX freeing\n");
+ 
+ 		struct rte_eth_rxconf rxq_conf;
+ 		rxq_conf = dev_info.default_rxconf;
+--- /dev/null
++++ b/vendor_rf_rx_mbuf_reuse.h
+@@ -0,0 +1,63 @@
++/* Experimental gNB DATA-only RX->TX ownership transfer. Default off.
++ * Include after vendor_rf_siso_copy.h. No data is retained by the RX path:
++ * the caller must finish its ring copy before accepting a reusable mbuf. */
++#ifndef VENDOR_RF_RX_MBUF_REUSE_H
++#define VENDOR_RF_RX_MBUF_REUSE_H
++#include <stdlib.h>
++#include <string.h>
++#include <stdio.h>
++
++static inline int dpdkrf_rx_reuse_requested(void)
++{
++    const char *value = getenv("DPDKRF_GNB_REUSE_RX_MBUF");
++    if (!value || !*value || !strcmp(value, "0")) return 0;
++    if (strcmp(value, "1"))
++        rte_exit(EXIT_FAILURE, "DPDKRF_GNB_REUSE_RX_MBUF must be 0 or 1\n");
++    return 1;
++}
++
++static inline int dpdkrf_rx_reuse_configure(void)
++{
++    const int enabled = dpdkrf_rx_reuse_requested();
++    /* Nonzero copy mode is published only after existing tx=rx=1,
++     * dataRate=1 and attl=0 validation; its OAI cc guards remain active. */
++    if (enabled && !dpdkrf_gnb_copy_mode_get())
++        rte_exit(EXIT_FAILURE, "RX mbuf reuse requires a validated gNB SISO copy mode\n");
++    if (enabled)
++        printf("DPDKRF_GNB_REUSE_RX_MBUF enabled DATA-only SISO rate1; CTRL uses TX pool\n");
++    return enabled;
++}
++
++static inline int dpdkrf_rx_reuse_eligible(const struct rte_mbuf *mbuf,
++                                          const struct rte_mempool *rx_pool)
++{
++    const uint32_t bytes = SAMPLE_PER_PACKAGE * 4 + 64;
++    return mbuf && mbuf->pool == rx_pool && mbuf->nb_segs == 1 &&
++           mbuf->next == NULL && rte_mbuf_refcnt_read(mbuf) == 1 &&
++           RTE_MBUF_DIRECT(mbuf) && !RTE_MBUF_HAS_EXTBUF(mbuf) &&
++           mbuf->data_off == RTE_PKTMBUF_HEADROOM &&
++           mbuf->pkt_len == bytes && mbuf->data_len == bytes &&
++           mbuf->buf_len >= RTE_PKTMBUF_HEADROOM + bytes;
++}
++
++/* The sole poll producer calls this once, only when enabled, on its first
++ * DATA candidate before resetting or overwriting that RX mbuf. This proves
++ * first-packet eligibility only; it does not claim that later fallback is0. */
++static inline void dpdkrf_rx_reuse_report_first(int *reported,
++                                               const struct rte_mbuf *mbuf,
++                                               const struct rte_mempool *rx_pool,
++                                               int eligible)
++{
++    if (*reported) return;
++    *reported = 1;
++    printf("DPDKRF_GNB_REUSE_RX_MBUF_FIRST_DATA eligible=%d pool_same=%u nb_segs=%u "
++           "refcnt=%u data_off=%u pkt_len=%u data_len=%u direct=%u extbuf=%u "
++           "next_null=%u buf_len=%u evidence=first_DATA_only\n",
++           eligible, (unsigned)(mbuf->pool == rx_pool), (unsigned)mbuf->nb_segs,
++           (unsigned)rte_mbuf_refcnt_read(mbuf), (unsigned)mbuf->data_off,
++           (unsigned)mbuf->pkt_len, (unsigned)mbuf->data_len,
++           (unsigned)!!RTE_MBUF_DIRECT(mbuf), (unsigned)!!RTE_MBUF_HAS_EXTBUF(mbuf),
++           (unsigned)(mbuf->next == NULL), (unsigned)mbuf->buf_len);
++    fflush(stdout); /* Once at startup, never on subsequent DATA packets. */
++}
++#endif

@@ -1,0 +1,11 @@
+--- a/audit_validity_20261114/deploy_rfplan_helpers.py
++++ b/audit_validity_20261114/deploy_rfplan_helpers.py
+@@ -10,7 +10,7 @@
+ sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+ from remote_ops import connect
+ 
+-COMMON=['rf_channel_plan.py','continuity_monitor.py','radio_session.py','prach_capture.py','ul_mcs_table_guard.py']
++COMMON=['rf_channel_plan.py','continuity_monitor.py','radio_session.py','prach_capture.py','ul_mcs_table_guard.py','nr_tdd_profile.py']
+ UE=['private_llr_runtime.py','ue_fo_phase_continuous.py','ue_software_fo.py','verify_ue_control.py','ue_sync_iq_gain.py','ue_prach_linear_amp.py','audit_validity_20261114/ue_security_observation.py']
+ GNB=['verify_gnb_rx_burst.py','gnb_ul_outcome_diag.py']
+ IDLE=r'''

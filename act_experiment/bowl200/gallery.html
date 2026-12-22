@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-Hans">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>双臂交接 · 玩偶入碗</title>
+<style>
+:root{color-scheme:light;--ink:#152e37;--hint:#526b71;--line:#d7e3e3;--accent:#066a6a}
+*{box-sizing:border-box}
+body{margin:0;background:#f1f5f4;color:var(--ink);font:15px/1.65 system-ui,"Noto Sans CJK SC",sans-serif}
+main{max-width:1350px;margin:auto;padding:36px 3vw}
+header,nav,.row,.tags,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,footer{justify-content:space-between}
+h1,h2,p{margin:0}h1{font-size:clamp(26px,3.2vw,40px);letter-spacing:-.03em;line-height:1.4}
+h2{font-size:20px;line-height:1.4}
+a{color:var(--accent);text-underline-offset:4px}
+nav a{padding:4px}
+small,p,footer{color:var(--hint)}small{font-size:13px}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.12em;color:var(--accent)}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin:24px 0}
+.metrics div{border-top:2px solid var(--line);padding-top:12px}
+strong{display:block;font-weight:640;font-size:clamp(22px,2.4vw,32px);font-variant-numeric:tabular-nums;line-height:1.3}
+.grid{display:grid;grid-template-columns:1fr 1.34fr;gap:18px}
+article{min-width:0;padding:22px;border:1px solid var(--line);background:#fff;border-radius:14px}
+button,select{color:inherit;font:inherit;font-size:14px;background:white;border:1px solid #cddcdc;border-radius:7px;padding:4px 10px;cursor:pointer}
+button:focus-visible,select:focus-visible{outline:2px solid var(--accent)}
+button:hover{background:#eaf6f4}
+button[aria-pressed=true]{background:#163b41;color:#fff;border-color:#163b41}
+button i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.tags{gap:6px;margin-top:16px}
+.row h2{margin-right:auto}
+svg{width:100%;display:block;max-height:484px;margin:4px auto}
+svg text{font:12px system-ui;fill:#58737a}
+svg .pt{cursor:pointer;stroke:white;stroke-width:1.1}
+svg .pt:hover{stroke:#172d32;stroke-width:2}
+#numbers{margin:10px 0 16px;color:var(--hint);font-variant-numeric:tabular-nums;min-height:46px;font-size:14px}
+.cameras{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;font-size:13px;color:var(--hint);padding:0 0 6px}
+#strip{position:relative;overflow:hidden;border-radius:8px;line-height:1.3}
+img{display:block;width:100%;height:auto}
+#labels{position:absolute;inset:0;pointer-events:none;display:grid;grid-template-rows:repeat(4,1fr)}
+#labels div{border-bottom:2px solid white;padding:6px}
+#labels div:last-child{border:0}
+#labels span{display:inline-block;border-radius:4px;background:#0c262fd9;color:white;font-size:clamp(10px,.95vw,13px);padding:3px 6px}
+.hint{font-size:13px;margin-top:14px}
+#rings{display:flex;gap:10px;margin:14px 0 6px}
+#rings span{flex:1;text-align:center;font-size:12px;color:var(--hint);background:#f1f6f5;border-radius:6px;padding:5px 0}
+#rings b{display:block;font-size:18px;color:var(--ink)}
+footer{margin-top:20px;font-size:13px}
+@media(max-width:930px){.grid{grid-template-columns:1fr}.metrics{gap:10px}.metrics div{min-width:0}article{padding:16px}main{padding:24px 4vw}}
+@media(max-width:570px){.metrics{grid-template-columns:1fr 1fr}.row h2{width:100%}select,button{font-size:13px}.eyebrow{font-size:11px}}
+</style>
+<main>
+<header>
+<div><div class="eyebrow">CGXi &nbsp; / &nbsp; DUAL G6 &nbsp; / &nbsp; ISAAC SIM</div>
+<h1>双臂交接 · 玩偶入碗</h1>
+<p>左臂抓取，空中交给右臂，松爪后玩偶稳定留在碗里。落下时不限姿态。</p></div>
+<nav><a href="replay_008/fixed.mp4">固定机位视频</a><a href="index.csv">明细表</a><a href="summary.json">统计</a></nav>
+</header>
+<section class="metrics" id="summary"></section>
+<section class="grid">
+<article>
+<div class="row"><h2>实测起点</h2><select id="split" aria-label="数据划分"><option value="">全部示范</option><option value="train">训练集</option><option value="validation">验证集</option></select></div>
+<div class="tags" id="kinds"></div>
+<svg id="plot" viewBox="-253 -235 493 474" role="group" aria-label="相对圆心的起点坐标，单位毫米"></svg>
+<p>选择圆内任一点查看示范。坐标以原起点 (−148, −272) mm 为圆心，圆环间距 50 mm。碗心在圆心右方 353 mm。</p>
+<div id="rings"></div>
+<small>按距圆心的距离分组，单位为毫米。采样会避开碗、台架和不可达位置。</small>
+</article>
+<article>
+<div class="row">
+<h2 id="title">示范</h2>
+<button id="prev" aria-label="上一条">←</button><select id="ids" aria-label="示范编号"></select><button id="next" aria-label="下一条">→</button>
+</div>
+<div id="numbers"></div>
+<div class="cameras"><span>顶部相机</span><span>左腕相机</span><span>右腕相机</span></div>
+<div id="strip"><img id="photo" width="768" height="640" alt="四个阶段的三路实拍仿真画面"><div id="labels"></div></div>
+<p class="hint" id="final"></p>
+</article>
+</section>
+<footer><div>关节与夹爪同步 20 Hz　·　物理步进 240 Hz　·　夹持力度 20%</div><div>图中为通过实测检查的仿真示范，不代表模型测试成功率。</div></footer>
+</main>
+<script>
+const data=__ROWS__, stats=__STATS__;
+const names={standing:"站立",left_side:"左侧躺",right_side:"右侧躺",face_up:"仰躺",face_down:"俯卧",crown_right:"头朝右侧躺"};
+const colors={standing:"#00796b",left_side:"#4872ce",right_side:"#8758bd",face_up:"#bc7414",face_down:"#be4755",crown_right:"#435668"};
+const el=id=>document.getElementById(id),fmt=n=>n.toLocaleString("zh-CN");
+let kind="",visible=[],current=8;
+el("summary").innerHTML=[[stats.episodes+" 条","通过验收的示范"],[(stats.range_mm[1]/10).toFixed(2)+" cm","最远起点半径"],[fmt(stats.steps),"同步采样点"],[fmt(stats.images),"三路 RGB 图像"]].map(([num,text])=>"<div><strong>"+num+"</strong><small>"+text+"</small></div>").join("");
+function draw(){
+ const pool=data.filter(r=>!el("split").value||r.split===el("split").value);
+ if(!pool.some(r=>r.kind===kind))kind="";
+ visible=pool.filter(r=>!kind||r.kind===kind);
+ if(!visible.some(r=>r.episode===current))current=visible[0].episode;
+ el("kinds").replaceChildren();
+ for(const [k,n] of Object.entries({"":"全部",...names})){
+  const b=document.createElement("button"),count=pool.filter(r=>!k||k===r.kind).length;
+  b.innerHTML=(k?'<i style="background:'+colors[k]+'"></i>':"")+n+" "+count;
+  b.disabled=!count;b.setAttribute("aria-pressed",kind===k);b.onclick=()=>{kind=k;draw()};el("kinds").append(b);
+ }
+ el("ids").replaceChildren(...visible.map(r=>new Option("#"+String(r.episode).padStart(3,"0"),r.episode)));
+ let svg='<circle r="200" fill="#f5f9f9" stroke="#93b2b3"/>';
+ for(const r of [50,100,150])svg+='<circle r="'+r+'" stroke="#c7d9d9" fill="none" stroke-dasharray="4 3"/>';
+ svg+='<path d="M -215 0 H 215 M 0 -215 V 215" stroke="#acc2c3"/><text x="198" y="-9">+X</text><text x="9" y="-209">+Y</text><text x="-215" y="-9" text-anchor="end">−200</text><text x="-9" y="222" text-anchor="end">−200</text>';
+ for(const r of visible){
+  const x=r.x_mm+148,y=-(r.y_mm+272);
+  svg+='<circle class="pt" data-id="'+r.episode+'" cx="'+x+'" cy="'+y+'" r="5" fill="'+colors[r.kind]+'"><title>#'+r.episode+'　'+names[r.kind]+'　'+r.radius_mm.toFixed(1)+' mm</title></circle>';
+ }
+ svg+='<circle id="pick" r="9.5" fill="none" stroke="#152e37" stroke-width="2" pointer-events="none"/>';
+ el("plot").innerHTML=svg;
+ el("rings").innerHTML=[0,50,100,150].map(n=>'<span><b>'+visible.filter(r=>r.radius_mm>=n&&r.radius_mm<n+50).length+'</b>'+n+'–'+(n+50)+'</span>').join("");
+ select(current);
+}
+function select(id){
+ const r=visible.find(r=>r.episode===id);if(!r)return;
+ current=id;el("ids").value=id;
+ el("pick").setAttribute("cx",r.x_mm+148);el("pick").setAttribute("cy",-r.y_mm-272);
+ el("title").textContent=names[r.kind]+" · "+(r.split==="train"?"训练":"验证");
+ el("numbers").innerHTML="起点 ("+r.x_mm.toFixed(1)+", "+r.y_mm.toFixed(1)+") mm　距圆心 "+r.radius_mm.toFixed(1)+" mm<br>初始旋转 XYZ　"+[r.roll_deg,r.pitch_deg,r.yaw_deg].join("° / ")+"°　时长 "+(r.steps/20).toFixed(2)+" 秒";
+ el("photo").src="previews/"+r.directory+".jpg";
+ el("labels").innerHTML=["起点","提起","交接","落碗"].map((s,i)=>"<div><span>"+s+"　"+r.times[i].toFixed(2)+" s</span></div>").join("");
+ el("final").textContent="双臂同时夹持 "+r.shared_steps+" 帧，松爪后身体中心距碗心 "+r.distance_mm.toFixed(1)+" mm，身体长轴与竖直向上方向夹角 "+r.final_tilt_deg.toFixed(1)+"°。";
+}
+function step(d){select(visible[(visible.findIndex(r=>r.episode===current)+d+visible.length)%visible.length].episode)}
+el("plot").onclick=e=>{if(e.target.dataset.id)select(+e.target.dataset.id)};
+el("split").onchange=draw;el("ids").onchange=e=>select(+e.target.value);
+el("prev").onclick=()=>step(-1);el("next").onclick=()=>step(1);draw();
+</script>
+</html>

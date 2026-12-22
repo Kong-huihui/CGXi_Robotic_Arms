@@ -1,0 +1,85 @@
+{
+  "case": "ulcap_k6_296_20261123",
+  "profile": "k6",
+  "direction": "ul",
+  "congestion": "bbr",
+  "requested_seconds": 120,
+  "manifest_verified": true,
+  "full_window": true,
+  "receiver": {
+    "start": 0,
+    "end": 120.173694,
+    "seconds": 120.173694,
+    "bytes": 395575296,
+    "bits_per_second": 26333569.874285467,
+    "sender": false
+  },
+  "receiver_mbps": 26.333569874285466,
+  "error": null,
+  "sender_retransmissions": 57,
+  "cleanup": "owned_supervisors_exited",
+  "tdd_received": {
+    "verified": true,
+    "records": 1,
+    "profile": {
+      "name": "dl5ul4",
+      "period_ms": 5,
+      "scs_khz": 30,
+      "downlink_slots": 5,
+      "uplink_slots": 4,
+      "special_downlink_symbols": 6,
+      "special_flexible_symbols": 4,
+      "special_uplink_symbols": 4,
+      "uplink_symbol_fraction": 0.42857142857142855,
+      "downlink_symbol_fraction": 0.5428571428571428,
+      "helper_sha256": "f437b44016d2769e80e2016b4951ae777be61d5a0f85b77347135904d5198718"
+    },
+    "scope": "Actual UE received common TDD pattern; scheduled utilization checked separately"
+  },
+  "ue_specific_searchspaces": [
+    [
+      0,
+      0,
+      0,
+      2,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      2,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      2,
+      0
+    ]
+  ],
+  "gnb_resource_and_timing_profile": {
+    "profile": "k6",
+    "min_rxtxtime": 6,
+    "tdd": "dl5ul4",
+    "ul_mcs": [
+      6,
+      18
+    ],
+    "al8_candidates": 2,
+    "max_low_prbs": 135,
+    "parent_sha256": "7482ebc486959f0b9857c65d0a0ed3b2eaf1406fbd4008102a8e953c1d4238bb",
+    "config_sha256": "74ebcf74e1f7d5ad445e44c458154769821e807362f13f197779c686f55cb54a"
+  },
+  "scope": "Independent full-window single-flow actual receiver accounting over NR user plane.",
+  "worst60": {
+    "start": 60.03605,
+    "end": 120.173694,
+    "seconds": 60.137643999999995,
+    "bytes": 181927936,
+    "receiver_mbps": 24.201538191286645
+  },
+  "zero_receiver_intervals": 0,
+  "all_receiver_bytes_in_intervals": true
+}

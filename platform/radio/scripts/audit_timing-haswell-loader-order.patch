@@ -1,0 +1,11 @@
+--- a/radio_session.py
++++ b/radio_session.py
+@@ -60,7 +60,7 @@
+ if a.dpdk_haswell:
+  new_dpdk=root/'deps-haswell/lib'
+  assert (new_dpdk/'librte_eal.so.21').exists()
+- env['LD_LIBRARY_PATH']=str(build)+':'+str(driverdir)+':'+str(new_dpdk)+':'+str(root/'deps/lib')
++ env['LD_LIBRARY_PATH']=str(build)+':'+str(new_dpdk)+':'+str(driverdir)+':'+str(root/'deps/lib')
+ if a.role=='gnb':
+  env['DPDKRF_RX_BURST_LIMIT']=str(a.rx_burst_limit)
+  if a.poll_diag: env['DPDKRF_POLL_DIAG']='1'

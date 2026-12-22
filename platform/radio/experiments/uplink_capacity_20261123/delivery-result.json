@@ -1,0 +1,479 @@
+{
+  "conclusion": {
+    "peak_completed_UL_case": 327,
+    "best_completed_15min_UL_case": 324,
+    "latest_UL_cold_repeat_case": 333,
+    "target_100_Mbps_achieved": false,
+    "stable_across_cold_starts_demonstrated": false,
+    "hardware_moved": false,
+    "robot_actuation": false
+  },
+  "cases": {
+    "295": {
+      "case": "ulcap_base295_20261123",
+      "profile": "baseline",
+      "direction": "ul",
+      "receiver": {
+        "start": 0,
+        "end": 120.05207,
+        "seconds": 120.05207,
+        "bytes": 217055232,
+        "bits_per_second": 14464072.597831924,
+        "sender": false
+      },
+      "receiver_mbps": 14.464072597831924,
+      "sender_retransmissions": 116,
+      "manifest_verified": true,
+      "full_window": true,
+      "UE_traffic_interior_events": null
+    },
+    "324": {
+      "case": "ulcap_longsplit200_324_20261123",
+      "profile": "ul5-al8x3-prb200-bler11-ra70",
+      "direction": "ul",
+      "receiver": {
+        "start": 0,
+        "end": 900.056664,
+        "seconds": 900.056664,
+        "bytes": 7339900928,
+        "bits_per_second": 65239456.32827402,
+        "sender": false
+      },
+      "receiver_mbps": 65.23945632827402,
+      "sender_retransmissions": 0,
+      "manifest_verified": true,
+      "full_window": true,
+      "UE_traffic_interior_events": {
+        "verified": true,
+        "samples": 89173,
+        "observed_seconds": 898.6451969146729,
+        "interior_bound_margin_seconds": [
+          0.22510671615600586,
+          0.17458343505859375
+        ],
+        "counts": {
+          "initial_sync": 0,
+          "T310_expired": 0,
+          "RF_write_failures": 0,
+          "TX_timestamp_rejections": 0,
+          "PBCH_decode_failures": 4,
+          "rrc_idle": 0,
+          "targeted_resync": 0,
+          "rx_realignment": 0,
+          "rrc_setup_fallback": 0,
+          "fatal_assertions": 0
+        },
+        "scope": "Between timestamped UE HARQ rows within the conservative receiver interval; startup and operator teardown can appear in whole-process counts."
+      },
+      "continuity_passed": true,
+      "worst_exact60_lower_bound": {
+        "start_seconds": 0,
+        "end_seconds": 60,
+        "complete_interval_bytes": 467927040,
+        "lower_bound_mbps": 62.390272
+      }
+    },
+    "325": {
+      "case": "ulcap_split220_325_20261123",
+      "profile": "ul5-al8x3-prb220-bler11-ra70",
+      "direction": "ul",
+      "receiver": {
+        "start": 0,
+        "end": 120.046969,
+        "seconds": 120.046969,
+        "bytes": 1074790400,
+        "bits_per_second": 71624658.84498924,
+        "sender": false
+      },
+      "receiver_mbps": 71.62465884498924,
+      "sender_retransmissions": 0,
+      "manifest_verified": true,
+      "full_window": true,
+      "UE_traffic_interior_events": {
+        "verified": true,
+        "samples": 11286,
+        "observed_seconds": 118.847647190094,
+        "interior_bound_margin_seconds": [
+          0.01425623893737793,
+          0.1722705364227295
+        ],
+        "counts": {
+          "initial_sync": 0,
+          "T310_expired": 0,
+          "RF_write_failures": 3,
+          "TX_timestamp_rejections": 3,
+          "PBCH_decode_failures": 5,
+          "rrc_idle": 0,
+          "targeted_resync": 0,
+          "rx_realignment": 0,
+          "rrc_setup_fallback": 0,
+          "fatal_assertions": 0
+        },
+        "scope": "Between timestamped UE HARQ rows within the conservative receiver interval; startup and operator teardown can appear in whole-process counts."
+      },
+      "worst_exact60_lower_bound": {
+        "start_seconds": 57,
+        "end_seconds": 117,
+        "complete_interval_bytes": 519569408,
+        "lower_bound_mbps": 69.27592106666667
+      }
+    },
+    "327": {
+      "case": "ulcap_split240_327_20261123",
+      "profile": "ul5-al8x3-prb240-bler11-ra70",
+      "direction": "ul",
+      "receiver": {
+        "start": 0,
+        "end": 120.060229,
+        "seconds": 120.060229,
+        "bytes": 1143603200,
+        "bits_per_second": 76201966.9311142,
+        "sender": false
+      },
+      "receiver_mbps": 76.2019669311142,
+      "sender_retransmissions": 0,
+      "manifest_verified": true,
+      "full_window": true,
+      "UE_traffic_interior_events": {
+        "verified": true,
+        "samples": 10749,
+        "observed_seconds": 118.53811001777649,
+        "interior_bound_margin_seconds": [
+          0.25737953186035156,
+          0.25240421295166016
+        ],
+        "counts": {
+          "initial_sync": 0,
+          "T310_expired": 0,
+          "RF_write_failures": 0,
+          "TX_timestamp_rejections": 0,
+          "PBCH_decode_failures": 2,
+          "rrc_idle": 0,
+          "targeted_resync": 0,
+          "rx_realignment": 0,
+          "rrc_setup_fallback": 0,
+          "fatal_assertions": 0
+        },
+        "scope": "Between timestamped UE HARQ rows within the conservative receiver interval; startup and operator teardown can appear in whole-process counts."
+      },
+      "worst_exact60_lower_bound": {
+        "start_seconds": 0,
+        "end_seconds": 60,
+        "complete_interval_bytes": 552468480,
+        "lower_bound_mbps": 73.662464
+      }
+    },
+    "328": {
+      "case": "ulcap_split6u200dcifix_328_20261123",
+      "profile": "ul6-al8x3-prb200-bler11-ra70",
+      "direction": "ul",
+      "receiver": {
+        "start": 0,
+        "end": 150.090408,
+        "seconds": 150.090408,
+        "bytes": 998375424,
+        "bits_per_second": 53214615.76678505,
+        "sender": false
+      },
+      "receiver_mbps": 53.214615766785045,
+      "sender_retransmissions": 0,
+      "manifest_verified": true,
+      "full_window": true,
+      "UE_traffic_interior_events": {
+        "verified": true,
+        "samples": 11846,
+        "observed_seconds": 148.63738441467285,
+        "interior_bound_margin_seconds": [
+          0.25879502296447754,
+          0.18179893493652344
+        ],
+        "counts": {
+          "initial_sync": 0,
+          "T310_expired": 0,
+          "RF_write_failures": 0,
+          "TX_timestamp_rejections": 0,
+          "PBCH_decode_failures": 38,
+          "rrc_idle": 0,
+          "targeted_resync": 0,
+          "rx_realignment": 0,
+          "rrc_setup_fallback": 0,
+          "fatal_assertions": 0
+        },
+        "scope": "Between timestamped UE HARQ rows within the conservative receiver interval; startup and operator teardown can appear in whole-process counts."
+      },
+      "worst_exact60_lower_bound": {
+        "start_seconds": 90.090408,
+        "end_seconds": 150.090408,
+        "complete_interval_bytes": 195559424,
+        "lower_bound_mbps": 26.074589866666667
+      }
+    },
+    "329": {
+      "case": "ulcap_split260_329_20261123",
+      "profile": "ul5-al8x3-prb260-bler11-ra70",
+      "direction": "ul",
+      "receiver": {
+        "start": 0,
+        "end": 120.064033,
+        "seconds": 120.064033,
+        "bytes": 133562368,
+        "bits_per_second": 8899409.06782633,
+        "sender": false
+      },
+      "receiver_mbps": 8.89940906782633,
+      "sender_retransmissions": 0,
+      "manifest_verified": true,
+      "full_window": true,
+      "UE_traffic_interior_events": {
+        "verified": true,
+        "samples": 7485,
+        "observed_seconds": 118.848140001297,
+        "interior_bound_margin_seconds": [
+          0.01979827880859375,
+          0.18328022956848145
+        ],
+        "counts": {
+          "initial_sync": 0,
+          "T310_expired": 0,
+          "RF_write_failures": 0,
+          "TX_timestamp_rejections": 0,
+          "PBCH_decode_failures": 0,
+          "rrc_idle": 0,
+          "targeted_resync": 0,
+          "rx_realignment": 0,
+          "rrc_setup_fallback": 0,
+          "fatal_assertions": 0
+        },
+        "scope": "Between timestamped UE HARQ rows within the conservative receiver interval; startup and operator teardown can appear in whole-process counts."
+      },
+      "worst_exact60_lower_bound": {
+        "start_seconds": 34,
+        "end_seconds": 94,
+        "complete_interval_bytes": 64356352,
+        "lower_bound_mbps": 8.580846933333333
+      }
+    },
+    "330": {
+      "case": "ulcap_split255_330_20261123",
+      "profile": "ul5-al8x3-prb255-bler11-ra70",
+      "direction": "ul",
+      "receiver": {
+        "start": 0,
+        "end": 90.249775,
+        "seconds": 90.249775,
+        "bytes": 78643200,
+        "bits_per_second": 6971159.761894143,
+        "sender": false
+      },
+      "receiver_mbps": 6.971159761894143,
+      "sender_retransmissions": 2,
+      "manifest_verified": true,
+      "full_window": true,
+      "UE_traffic_interior_events": {
+        "verified": true,
+        "samples": 4402,
+        "observed_seconds": 89.05552506446838,
+        "interior_bound_margin_seconds": [
+          0.021678924560546875,
+          0.1594693660736084
+        ],
+        "counts": {
+          "initial_sync": 0,
+          "T310_expired": 0,
+          "RF_write_failures": 0,
+          "TX_timestamp_rejections": 0,
+          "PBCH_decode_failures": 0,
+          "rrc_idle": 0,
+          "targeted_resync": 0,
+          "rx_realignment": 0,
+          "rrc_setup_fallback": 0,
+          "fatal_assertions": 0
+        },
+        "scope": "Between timestamped UE HARQ rows within the conservative receiver interval; startup and operator teardown can appear in whole-process counts."
+      },
+      "worst_exact60_lower_bound": {
+        "start_seconds": 0,
+        "end_seconds": 60,
+        "complete_interval_bytes": 51642368,
+        "lower_bound_mbps": 6.885649066666667
+      }
+    },
+    "331": {
+      "case": "ulcap_longsplit240_331_20261123",
+      "profile": "ul5-al8x3-prb240-bler11-ra70",
+      "direction": "ul",
+      "receiver": {
+        "start": 0,
+        "end": 900.14592,
+        "seconds": 900.14592,
+        "bytes": 783417344,
+        "bits_per_second": 6962580.858001334,
+        "sender": false
+      },
+      "receiver_mbps": 6.962580858001334,
+      "sender_retransmissions": 2,
+      "manifest_verified": true,
+      "full_window": true,
+      "UE_traffic_interior_events": {
+        "verified": true,
+        "samples": 42851,
+        "observed_seconds": 898.640168428421,
+        "interior_bound_margin_seconds": [
+          0.2628769874572754,
+          0.23096656799316406
+        ],
+        "counts": {
+          "initial_sync": 0,
+          "T310_expired": 0,
+          "RF_write_failures": 0,
+          "TX_timestamp_rejections": 0,
+          "PBCH_decode_failures": 11,
+          "rrc_idle": 0,
+          "targeted_resync": 0,
+          "rx_realignment": 0,
+          "rrc_setup_fallback": 0,
+          "fatal_assertions": 0
+        },
+        "scope": "Between timestamped UE HARQ rows within the conservative receiver interval; startup and operator teardown can appear in whole-process counts."
+      },
+      "continuity_passed": true,
+      "worst_exact60_lower_bound": {
+        "start_seconds": 647,
+        "end_seconds": 707,
+        "complete_interval_bytes": 46006272,
+        "lower_bound_mbps": 6.1341696
+      }
+    },
+    "332": {
+      "case": "ulcap_recover200_332_20261123",
+      "profile": "ul5-al8x3-prb200-bler11-ra70",
+      "direction": "dl",
+      "receiver": {
+        "start": 0,
+        "end": 60.00076,
+        "seconds": 60.00076,
+        "bytes": 520749056,
+        "bits_per_second": 69432327.9905121,
+        "sender": false
+      },
+      "receiver_mbps": 69.4323279905121,
+      "sender_retransmissions": 9,
+      "manifest_verified": true,
+      "full_window": true,
+      "UE_traffic_interior_events": {
+        "verified": true,
+        "samples": 8324,
+        "observed_seconds": 58.965683460235596,
+        "interior_bound_margin_seconds": [
+          0.022716283798217773,
+          0.00038695335388183594
+        ],
+        "counts": {
+          "initial_sync": 0,
+          "T310_expired": 0,
+          "RF_write_failures": 0,
+          "TX_timestamp_rejections": 0,
+          "PBCH_decode_failures": 0,
+          "rrc_idle": 0,
+          "targeted_resync": 0,
+          "rx_realignment": 0,
+          "rrc_setup_fallback": 0,
+          "fatal_assertions": 0
+        },
+        "scope": "Between timestamped UE HARQ rows within the conservative receiver interval; startup and operator teardown can appear in whole-process counts."
+      },
+      "worst_exact60_lower_bound": {
+        "start_seconds": 0,
+        "end_seconds": 60,
+        "complete_interval_bytes": 511967232,
+        "lower_bound_mbps": 68.2622976
+      }
+    },
+    "333": {
+      "case": "ulcap_repeat200_333_20261123",
+      "profile": "ul5-al8x3-prb200-bler11-ra70",
+      "direction": "ul",
+      "receiver": {
+        "start": 0,
+        "end": 180.050662,
+        "seconds": 180.050662,
+        "bytes": 174194688,
+        "bits_per_second": 7739807.7214512,
+        "sender": false
+      },
+      "receiver_mbps": 7.7398077214512,
+      "sender_retransmissions": 0,
+      "manifest_verified": true,
+      "full_window": true,
+      "UE_traffic_interior_events": {
+        "verified": true,
+        "samples": 10587,
+        "observed_seconds": 178.73774003982544,
+        "interior_bound_margin_seconds": [
+          0.27222418785095215,
+          0.02805018424987793
+        ],
+        "counts": {
+          "initial_sync": 0,
+          "T310_expired": 0,
+          "RF_write_failures": 0,
+          "TX_timestamp_rejections": 0,
+          "PBCH_decode_failures": 0,
+          "rrc_idle": 0,
+          "targeted_resync": 0,
+          "rx_realignment": 0,
+          "rrc_setup_fallback": 0,
+          "fatal_assertions": 0
+        },
+        "scope": "Between timestamped UE HARQ rows within the conservative receiver interval; startup and operator teardown can appear in whole-process counts."
+      },
+      "worst_exact60_lower_bound": {
+        "start_seconds": 1,
+        "end_seconds": 61,
+        "complete_interval_bytes": 54394880,
+        "lower_bound_mbps": 7.252650666666667
+      }
+    }
+  },
+  "recovery": {
+    "passed": true,
+    "actual_off_seconds": 30.000411900007748,
+    "recovery_wall_seconds": 11.192901500005974
+  },
+  "baseline_github": "99b927b2e4966093f94a82b522fc3e47468ac732",
+  "restoration": {
+    "checked_utc": "2026-11-23T09:30:15.385582+00:00",
+    "profile": "so101_targeted_twoal8",
+    "profile_sha256": "51aa535de6fb06cb542c97cca7b174fad382520df84e0f7f2053da7aa597a46c",
+    "hosts": {
+      "gnb": {
+        "verified_files": 11,
+        "expected_files": 11,
+        "mismatches": [],
+        "processes_absent": {
+          "nr-softmodem": true,
+          "nr-uesoftmodem": true,
+          "iperf3": true
+        },
+        "radio_supervisors": [],
+        "default_tcp_congestion": "cubic"
+      },
+      "ue": {
+        "verified_files": 19,
+        "expected_files": 19,
+        "mismatches": [],
+        "processes_absent": {
+          "nr-softmodem": true,
+          "nr-uesoftmodem": true,
+          "iperf3": true
+        },
+        "radio_supervisors": [],
+        "default_tcp_congestion": "cubic"
+      }
+    },
+    "workspace_tdd_restored": true,
+    "passed": true,
+    "scope": "File identity and stopped processes after the bounded experiment"
+  },
+  "reactivation_and_rollback_verified_RF_off": true
+}

@@ -1,0 +1,20 @@
+--- C:\Users\11563\Desktop\ORAN_Robotics\owned_thread_snapshot.py
++++ owned_thread_snapshot.py
+@@ -1,3 +1,4 @@
++# REFERENCE_RELIABLE_V2_REGISTERED
+ """One read-only snapshot of threads in a verified owned radio session.
+ 
+ No observer loop, scheduling changes, file writes, or RF launch. Prints JSON.
+@@ -34,6 +35,12 @@
+ 
+ def executable_identity(root,role,manifest):
+     name='nr-softmodem' if role=='gnb' else 'nr-uesoftmodem'
++    if manifest.get('reference_reliable_v2'):
++        assert role=='ue','Reference v2 only applies to UE'
++        from reference_reliable_v2 import verify_live
++        binding=manifest['reference_reliable_v2']
++        verify_live(root,root/'private'/binding['case'],manifest)
++        return Path(binding['executable']),binding['executable_sha256'],manifest['command'][3:]
+     record=manifest.get('ue_pipeline_variant')
+     if record:
+         assert role=='ue' and record.get('runtime_verified') is True,'Unverified pipeline variant'

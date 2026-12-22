@@ -221,7 +221,7 @@ class Panel(QWidget):
         self.hint.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
         left.addWidget(self.hint)
         left.addStretch(1)
-        line(left, label("右臂地址", 14, MUTED), None, label("192.0.2.6", 15, mono=True))
+        line(left, label("右臂地址", 14, MUTED), None, label("192.168.6.7", 15, mono=True))
         self.parameters = []
         for key in ("平移倍率", "转腕倍率", "规划频率", "水平方向"):
             value = label("", 15, mono=key != "水平方向")

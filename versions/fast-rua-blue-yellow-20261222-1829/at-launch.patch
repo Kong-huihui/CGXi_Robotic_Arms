@@ -1,0 +1,26 @@
+--- a/fast_rua_c6/general_task.py
++++ b/fast_rua_c6/general_task.py
+@@ -1312,9 +1312,9 @@
+         else:
+             tool = "place_block" if self.cube_trial else "lower_to_support"
+             lines.append("Already holding without a post-close reference. pick_at and pick_angles are missing. "
+-                         f"{tool} needs the original grasp height. You can inspect the current scene, "
+-                         "but new images and state reads cannot restore the previous task's grasp record. "
+-                         "If this prevents placement, explain the missing reference instead of repeating measurements.")
++                         f"{tool} needs the original grasp height. New images, measurements and state "
++                         "reads cannot recover it. If the task needs this placement, call finish with "
++                         "status stuck now and explain the missing grasp reference in the user's language.")
+         if self.last_contact:
+             lines.append(contact_note(self.last_contact))
+             if self.cube_trial and self._has_placement_force():
+@@ -1822,8 +1822,8 @@
+     """Correct a rejected keyword without retrying any part of a model cell."""
+     if "Robot.measure() got an unexpected keyword argument 'box'" not in (result.error or ""):
+         return None
+-    return ("The measurement failed. For a named object use robot.measure('blue cube', view='wrist') "
+-            "with the requested color, or omit view for both views. For a rectangle alone use "
++    return ("The measurement failed. For a named object use robot.measure(label, view='wrist') "
++            "or robot.measure(label) for both views. For a rectangle alone use "
+             "masks = robot.find('wrist', box=(x0, y0, x1, y1)) and inspect robot.look(masks). "
+             "A box does not identify the object's color. Keep earlier successful actions.")
+ 

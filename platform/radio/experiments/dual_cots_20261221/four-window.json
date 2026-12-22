@@ -1,0 +1,33 @@
+{
+  "tag": "four-window",
+  "start": "2026-12-21T12:39:20+08:00",
+  "protocol": "TCP",
+  "duration": 35,
+  "failure": "Traceback (most recent call last):\n  File \"<string>\", line 83, in <module>\n  File \"<string>\", line 11, in run_rx\n  File \"/usr/lib/python3.10/socket.py\", line 293, in accept\n    fd, addr = self._accept()\nTimeoutError: timed out\n",
+  "counters": {
+    "UE3": [
+      1498,
+      11460,
+      0,
+      0,
+      0,
+      0
+    ],
+    "UE4": [
+      216,
+      164,
+      0,
+      0,
+      0,
+      0
+    ],
+    "UPF": [
+      11568,
+      517868,
+      0,
+      0,
+      0,
+      0
+    ]
+  }
+}

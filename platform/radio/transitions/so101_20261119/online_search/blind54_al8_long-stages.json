@@ -1,0 +1,122 @@
+{
+  "case": "blind54_al8_long",
+  "scope": "Match main upload TCP stream by byte interval across captures. The prefix starts at the first large segment and has the same byte count as the JPEG pair. This includes encapsulation bytes and does not identify the exact last JPEG byte. Require 97% receiver coverage and report the full TCP stream interval separately including DDS retransmission and framing. Arrival span excludes travel of the first packet. gNB intervals use its own clock.",
+  "accepted_total": 234,
+  "covered": 234,
+  "stages_ms": {
+    "capture_to_first_UE_upload_ms": {
+      "n": 234,
+      "mean": 4.028984624096471,
+      "p95": 4.839777946472168,
+      "max": 6.057262420654297
+    },
+    "UE_prefix_emission_span_ms": {
+      "n": 234,
+      "mean": 77.37770753029065,
+      "p95": 94.78540420532227,
+      "max": 142.8220272064209
+    },
+    "gNB_prefix_arrival_span_ms": {
+      "n": 234,
+      "mean": 94.2927721219185,
+      "p95": 120.56646347045898,
+      "max": 150.53200721740723
+    },
+    "gNB_prefix_end_to_logged_reply_ms": {
+      "n": 234,
+      "mean": 17.042390301696255,
+      "p95": 18.879055976867676,
+      "max": 30.022621154785156
+    },
+    "decode_ms": {
+      "n": 234,
+      "mean": 4.740181961538462,
+      "p95": 5.793196799999998,
+      "max": 16.160636
+    },
+    "inference_ms": {
+      "n": 234,
+      "mean": 7.732384978632479,
+      "p95": 8.10808855,
+      "max": 8.736484
+    }
+  },
+  "slowest": [
+    {
+      "id": 134,
+      "e2e_ms": 223.111482,
+      "inference_ms": 7.645808,
+      "decode_ms": 4.404766,
+      "UE_prefix_emission_span_ms": 142.8220272064209,
+      "UE_payload_bytes_first_ms": 14480,
+      "capture_to_first_UE_upload_ms": 3.8797855377197266,
+      "gNB_prefix_arrival_span_ms": 149.9030590057373,
+      "gNB_prefix_end_to_logged_reply_ms": 16.379117965698242,
+      "UE_tcp_stream_bytes_in_window": 186686
+    },
+    {
+      "id": 140,
+      "e2e_ms": 205.096619,
+      "inference_ms": 7.689032,
+      "decode_ms": 4.351413,
+      "UE_prefix_emission_span_ms": 104.7360897064209,
+      "UE_payload_bytes_first_ms": 14480,
+      "capture_to_first_UE_upload_ms": 4.039287567138672,
+      "gNB_prefix_arrival_span_ms": 149.9640941619873,
+      "gNB_prefix_end_to_logged_reply_ms": 17.153263092041016,
+      "UE_tcp_stream_bytes_in_window": 186686
+    },
+    {
+      "id": 7,
+      "e2e_ms": 204.799615,
+      "inference_ms": 7.707198,
+      "decode_ms": 4.334185,
+      "UE_prefix_emission_span_ms": 129.6830177307129,
+      "UE_payload_bytes_first_ms": 14480,
+      "capture_to_first_UE_upload_ms": 3.852367401123047,
+      "gNB_prefix_arrival_span_ms": 150.53200721740723,
+      "gNB_prefix_end_to_logged_reply_ms": 16.19243621826172,
+      "UE_tcp_stream_bytes_in_window": 186686
+    },
+    {
+      "id": 135,
+      "e2e_ms": 200.223555,
+      "inference_ms": 7.626428,
+      "decode_ms": 4.402317,
+      "UE_prefix_emission_span_ms": 104.46715354919434,
+      "UE_payload_bytes_first_ms": 14480,
+      "capture_to_first_UE_upload_ms": 3.930330276489258,
+      "gNB_prefix_arrival_span_ms": 144.98090744018555,
+      "gNB_prefix_end_to_logged_reply_ms": 16.504764556884766,
+      "UE_tcp_stream_bytes_in_window": 186686
+    },
+    {
+      "id": 139,
+      "e2e_ms": 189.699346,
+      "inference_ms": 7.666469,
+      "decode_ms": 4.364134,
+      "UE_prefix_emission_span_ms": 93.40286254882812,
+      "UE_payload_bytes_first_ms": 14480,
+      "capture_to_first_UE_upload_ms": 4.971981048583984,
+      "gNB_prefix_arrival_span_ms": 139.95003700256348,
+      "gNB_prefix_end_to_logged_reply_ms": 16.476869583129883,
+      "UE_tcp_stream_bytes_in_window": 186686
+    }
+  ],
+  "UE_payload_bytes_first_ms": {
+    "n": 234,
+    "mean": 14492.376068376068,
+    "p95": 14480.0,
+    "max": 20272
+  },
+  "UE_tcp_stream_bytes_in_window": {
+    "n": 234,
+    "mean": 186707.12820512822,
+    "p95": 186686.0,
+    "max": 187218
+  },
+  "pcap_sha256": {
+    "ue": "d604205b8361d48dc231d69a2ffde4adcea7188b7b75f5d8356104051653757c",
+    "gnb": "507cc915b0546f84034284fe0a95e6d03bce711b17bea947da363d58ef9b0667"
+  }
+}

@@ -1,0 +1,106 @@
+[
+  {
+    "case": "lat20_x310match",
+    "initial_sync": 1,
+    "searches": 1,
+    "rxgain": [
+      30,
+      30,
+      30,
+      30
+    ],
+    "median_sync_input_peak": 930,
+    "sha256": "935142ab6b84b6ef722f5e6ba413ef0171ce700cabfcef8598844f430c5601a0"
+  },
+  {
+    "case": "lat21_robot25_long",
+    "initial_sync": 1,
+    "searches": 1,
+    "rxgain": [
+      30,
+      30,
+      30,
+      30
+    ],
+    "median_sync_input_peak": 932,
+    "sha256": "3bf96aa2cd171990c75ebf20c731012b6fbfba277ea0d03e5dfe21e586eb9a42"
+  },
+  {
+    "case": "lat22_range",
+    "initial_sync": 0,
+    "searches": 63,
+    "rxgain": [
+      30,
+      30,
+      30,
+      30
+    ],
+    "median_sync_input_peak": 840,
+    "sha256": "5f0b882aed46d1349e590248a7cbc0a5047e2c93331ddb221952d40ff9d4ffe8"
+  },
+  {
+    "case": "lat23_range_dual",
+    "initial_sync": 0,
+    "searches": 63,
+    "rxgain": [
+      30,
+      30,
+      30,
+      30
+    ],
+    "median_sync_input_peak": 792,
+    "sha256": "3d3d51b9282bde7abc769e1e39b218786baefaf0bccc7fb74a253acffea47e97"
+  },
+  {
+    "case": "lat24_parent_cpu",
+    "initial_sync": 0,
+    "searches": 62,
+    "rxgain": [
+      30,
+      30,
+      30,
+      30
+    ],
+    "median_sync_input_peak": 801.0,
+    "sha256": "62f7725b6b036a99871d2ecdea152d9818b83ff6d95b5655e17e1a1f785f05eb"
+  },
+  {
+    "case": "lat27_default_cpu",
+    "initial_sync": 0,
+    "searches": 64,
+    "rxgain": [
+      30,
+      30,
+      30,
+      30
+    ],
+    "median_sync_input_peak": 841.0,
+    "sha256": "4b1a186429955fef7883c0a6c8fe44aa1aa002fb46fd0e036b7ed66fd1e3ad62"
+  },
+  {
+    "case": "lat28_rx18",
+    "initial_sync": 0,
+    "searches": 63,
+    "rxgain": [
+      18,
+      18,
+      18,
+      18
+    ],
+    "median_sync_input_peak": 240,
+    "sha256": "7cc4b47e372906aecdf4673a0e64ba3442a59ed0aaeba2c09987d3d5ae40eee4"
+  },
+  {
+    "case": "lat29_rxrestore60",
+    "initial_sync": 0,
+    "searches": 63,
+    "rxgain": [
+      30,
+      30,
+      30,
+      30
+    ],
+    "median_sync_input_peak": 822,
+    "sha256": "1e3eade786960c4003beb37aed260887d9eeb476da4b726ff34c354c9391087a"
+  }
+]

@@ -1,0 +1,13 @@
+--- before/nr_ue_scheduler.c
++++ after/nr_ue_scheduler.c
+@@ -247,7 +247,9 @@
+ 
+ void remove_ul_config_last_item(fapi_nr_ul_config_request_pdu_t *pdu)
+ {
+-  pdu->privateNBpdus--;
++  AssertFatal(pdu && pdu->privateNBpdus && *pdu->privateNBpdus > 0, "Invalid UL config removal\n");
++  // Remove the rejected PDU from the count, without moving the shared-count pointer.
++  (*pdu->privateNBpdus)--;
+ }
+ 
+ void release_ul_config(fapi_nr_ul_config_request_pdu_t *configPerSlot, bool clearIt)

@@ -1,0 +1,18 @@
+{
+  "before": "d1d05482892a0a68d652f3bf95df4354981214331e1af28ba1d60923a6288e79",
+  "after": "d55e78d32ef08d6fec4a3dc83f216698272cbef9e349b05887bd8a67bf73c118",
+  "config_digests": {
+    "2ea5ef4e63ed62ba13e3bc7b8d672a8ed1e0de61dc4a653179bc8946d39816d7": "12876bec055a7dd54c277ca43c01c11edb4a4dc501fe8a85cb6c7662f3d323b7",
+    "c94a4d48ebdab8c0490632393d472be526f59e49a97523a36040baa1be0ad538": "11d79e7b568fb4f69dd841d16effa012ed1ab9244bfe93006e49e50b4d0b95ec"
+  },
+  "explicit_uess": [
+    0,
+    0,
+    4,
+    0,
+    0
+  ],
+  "conservative_monitored_candidates_with_type0": 29,
+  "conservative_nonoverlapping_CCE_with_type0": 52,
+  "per_UE_UL_DCI_budget": 2
+}

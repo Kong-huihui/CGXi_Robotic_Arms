@@ -1,0 +1,61 @@
+--- a/common/utils/nr/nr_harq_link_diag.h
++++ b/common/utils/nr/nr_harq_link_diag.h
+@@ -58,8 +58,16 @@
+   pthread_t collector;
+   nr_hq_slot_t slots[NR_HQ_QUEUE_SLOTS];
+ } nr_harq_link_state_t;
+ static nr_harq_link_state_t nr_hq_state;
++/* Set before modem worker threads are created; immutable after constructor. */
++static int nr_hq_sample_stride = 128;
++static inline int nr_hq_parse_stride(const char *text)
++{
++  if (!text || !strcmp(text, "128")) return 128;
++  if (!strcmp(text, "31")) return 31;
++  return 0;
++}
+ 
+ static inline uint64_t nr_hq_now(clockid_t clock_id)
+ {
+   struct timespec t;
+@@ -70,9 +78,11 @@
+ 
+ static inline bool nr_harq_link_selected(int feedback_frame)
+ {
+   return __builtin_expect(__atomic_load_n(&nr_hq_state.enabled, __ATOMIC_RELAXED), 0)
+-      && feedback_frame >= 0 && feedback_frame < 1024 && !(feedback_frame & 127);
++      && feedback_frame >= 0 && feedback_frame < 1024
++      && (nr_hq_sample_stride == 128 ? !(feedback_frame & 127)
++                                    : feedback_frame % nr_hq_sample_stride == 0);
+ }
+ 
+ static inline nr_harq_link_event_t nr_harq_link_event(int tag, int frame, int slot, int rnti)
+ {
+@@ -145,12 +155,12 @@
+ static void nr_hq_print_status(const char *state, int cpu, int affinity_rc, int nice_rc)
+ {
+   char row[2048];
+   int n = snprintf(row, sizeof(row),
+-      "HARQ_LINK_STATUS site=%s state=%s cpu=%d policy=%d affinity_rc=%d nice_rc=%d"
++      "HARQ_LINK_STATUS site=%s state=%s sample_stride=%d sample_offset=0 cpu=%d policy=%d affinity_rc=%d nice_rc=%d"
+       " nice=%d attempted=%"PRIu64" accepted=%"PRIu64" dropped=%"PRIu64
+       " read=%"PRIu64" output_errors=%"PRIu64" mono_base_ns=%"PRIu64" real_base_ns=%"PRIu64"\n",
+-      OAI_HARQ_DIAG_SITE, state, cpu, sched_getscheduler(0), affinity_rc, nice_rc,
++      OAI_HARQ_DIAG_SITE, state, nr_hq_sample_stride, cpu, sched_getscheduler(0), affinity_rc, nice_rc,
+       getpriority(PRIO_PROCESS, 0),
+       __atomic_load_n(&nr_hq_state.attempted, __ATOMIC_RELAXED),
+       __atomic_load_n(&nr_hq_state.accepted, __ATOMIC_RELAXED),
+       __atomic_load_n(&nr_hq_state.dropped, __ATOMIC_RELAXED),
+@@ -198,8 +208,13 @@
+ {
+   const char *enabled = getenv("OAI_HARQ_LINK_DIAG");
+   if (!enabled || strcmp(enabled, "1"))
+     return; /* No thread, fd, clock, or allocation when disabled. */
++  nr_hq_sample_stride = nr_hq_parse_stride(getenv("OAI_HARQ_LINK_STRIDE"));
++  if (!nr_hq_sample_stride) {
++    nr_hq_print_status("disabled_invalid_stride", OAI_HARQ_DIAG_CPU, -1, -1);
++    return;
++  }
+   nr_hq_state.mono_base_ns = nr_hq_now(CLOCK_MONOTONIC_RAW);
+   nr_hq_state.real_base_ns = nr_hq_now(CLOCK_REALTIME);
+   pthread_attr_t attr;
+   struct sched_param scheduling = {.sched_priority = 0};

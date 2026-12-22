@@ -22,10 +22,10 @@ esac
 case "$*" in
   mock|test|park-preview) ;;
   check|move|status|park-read|park-ready|park-open)
-    [[ "$(ip -4 route get 192.0.2.6)" == "192.0.2.6 dev enp5s0 src 192.0.2.10 "* ]]
+    [[ "$(ip -4 route get 192.168.6.7)" == "192.168.6.7 dev enp5s0 src 192.168.6.10 "* ]]
     exec 9<>.isaacsim-local/check/c6-session.lock
     flock -n 9
-    [[ -z "$(ss -Hnt dst 192.0.2.6)" ]]
+    [[ -z "$(ss -Hnt dst 192.168.6.7)" ]]
     net=()
     export LD_LIBRARY_PATH="$LD_LIBRARY_PATH:$PWD/ROS2-humble-v1.3b/v1.3b/cgx_ros/src/robot_arm_control/lib"
     ;;
@@ -58,7 +58,7 @@ fi
 # same isolated tree. Drop all privileges before loading the project.
 uid=$(/usr/bin/id -u)
 gid=$(/usr/bin/id -g)
-[[ "$uid" != 0 && "$PWD" == /home/workcell/Desktop/CGxi && "$job" == "$PWD"/.isaacsim-local/check/* ]]
+[[ "$uid" != 0 && "$PWD" == /home/kong/Desktop/CGxi && "$job" == "$PWD"/.isaacsim-local/check/* ]]
 [[ "$(stat -c %u "$job")" == "$uid" && ! -L "$OUT" && ! -L "$job/ipc" ]]
 env_args=()
 for name in HOME PATH PYTHONPATH LD_LIBRARY_PATH TMPDIR OUT ROS_HOME ROS_LOG_DIR ROS_DISTRO ROS_LOCALHOST_ONLY RMW_IMPLEMENTATION ROS_DOMAIN_ID PYTHONDONTWRITEBYTECODE PYTHONNOUSERSITE OPENBLAS_NUM_THREADS OMP_NUM_THREADS MKL_NUM_THREADS; do

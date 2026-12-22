@@ -1,0 +1,162 @@
+{
+  "method": "Candidate timing for each of three primary sequences chosen by a pair 20 ms apart with up to 12 samples relative drift. All 1008 identities ranked on the two secondary symbols, either binwise or using a 15-bin smoothed PSS channel estimate. Width chosen during exploratory analysis. No PBCH decode or RF power calibration.",
+  "cases": [
+    {
+      "case": "so101_iq04",
+      "channel": 0,
+      "complex_rms_adc_units": 52.43156692120012,
+      "fresh_packets": 5120,
+      "nid2_zero_pair_ms": [
+        19.220011393229168,
+        39.2199951171875
+      ],
+      "width_1": {
+        "pci_by_period": [
+          0,
+          0
+        ],
+        "joint_pci": 0,
+        "pci0_rank": 1,
+        "pci0_score": 0.22985144747333225,
+        "top_joint_score": 0.22985144747333225
+      },
+      "width_15": {
+        "pci_by_period": [
+          0,
+          0
+        ],
+        "joint_pci": 0,
+        "pci0_rank": 1,
+        "pci0_score": 0.4865995463127466,
+        "top_joint_score": 0.4865995463127466
+      }
+    },
+    {
+      "case": "lat25_sync_iq",
+      "channel": 0,
+      "complex_rms_adc_units": 60.17820631616489,
+      "fresh_packets": 5120,
+      "nid2_zero_pair_ms": [
+        19.3976806640625,
+        39.3977294921875
+      ],
+      "width_1": {
+        "pci_by_period": [
+          785,
+          823
+        ],
+        "joint_pci": 785,
+        "pci0_rank": 108,
+        "pci0_score": 0.020763548284081678,
+        "top_joint_score": 0.049619824557137523
+      },
+      "width_15": {
+        "pci_by_period": [
+          994,
+          500
+        ],
+        "joint_pci": 0,
+        "pci0_rank": 1,
+        "pci0_score": 0.05817633503673245,
+        "top_joint_score": 0.05817633503673245
+      }
+    },
+    {
+      "case": "lat30_background",
+      "channel": 0,
+      "complex_rms_adc_units": 0.0,
+      "fresh_packets": 5120,
+      "constant_input": true
+    },
+    {
+      "case": "lat31_broadcast",
+      "channel": 0,
+      "complex_rms_adc_units": 59.44979602200488,
+      "fresh_packets": 5120,
+      "nid2_zero_pair_ms": [
+        17.9114501953125,
+        37.91146647135417
+      ],
+      "width_1": {
+        "pci_by_period": [
+          310,
+          797
+        ],
+        "joint_pci": 797,
+        "pci0_rank": 102,
+        "pci0_score": 0.022325923359099224,
+        "top_joint_score": 0.04990632298702731
+      },
+      "width_15": {
+        "pci_by_period": [
+          0,
+          251
+        ],
+        "joint_pci": 0,
+        "pci0_rank": 1,
+        "pci0_score": 0.08947201575780829,
+        "top_joint_score": 0.08947201575780829
+      }
+    },
+    {
+      "case": "lat32_post_background",
+      "channel": 0,
+      "complex_rms_adc_units": 59.23264126329724,
+      "fresh_packets": 5120,
+      "nid2_zero_pair_ms": [
+        18.962345377604166,
+        38.9623046875
+      ],
+      "width_1": {
+        "pci_by_period": [
+          529,
+          644
+        ],
+        "joint_pci": 644,
+        "pci0_rank": 485,
+        "pci0_score": 0.013411002255069103,
+        "top_joint_score": 0.07503698707208706
+      },
+      "width_15": {
+        "pci_by_period": [
+          272,
+          612
+        ],
+        "joint_pci": 97,
+        "pci0_rank": 37,
+        "pci0_score": 0.023696120828487665,
+        "top_joint_score": 0.043263409218730106
+      }
+    },
+    {
+      "case": "lat33_vendor_backoff",
+      "channel": 0,
+      "complex_rms_adc_units": 61.761484972467194,
+      "fresh_packets": 5120,
+      "nid2_zero_pair_ms": [
+        17.094921875,
+        37.0948486328125
+      ],
+      "width_1": {
+        "pci_by_period": [
+          175,
+          449
+        ],
+        "joint_pci": 565,
+        "pci0_rank": 624,
+        "pci0_score": 0.006819699490166321,
+        "top_joint_score": 0.042884539681639994
+      },
+      "width_15": {
+        "pci_by_period": [
+          676,
+          276
+        ],
+        "joint_pci": 676,
+        "pci0_rank": 774,
+        "pci0_score": 0.0052484842469408205,
+        "top_joint_score": 0.04484573477330021
+      }
+    }
+  ]
+}

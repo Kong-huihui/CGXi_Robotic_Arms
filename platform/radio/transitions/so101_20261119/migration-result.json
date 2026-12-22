@@ -1,0 +1,3549 @@
+{
+  "date": "2026-11-19",
+  "status": "matched_short_shadow_passed_long_gate_and_later_initial_sync_failed",
+  "latest_long_shadow_case": "so101_shadow20_09",
+  "base_app": "af40b82775170a03970c51f7e925f9c3096c98d5",
+  "radio_profile": "sync4_headroom",
+  "radio_profile_sha256": "1897951d01323e56eb62afb6a76c716809b1ff7f31ef9e9e8d6554cbf647bb0d",
+  "ue_main_sha256": "9ecef4a8b5270c5cc242cbd660aa76df5aeffb31296fcdddf6b8cadb6b4d50be",
+  "baseline_radio_checkpoint": "78c8e432f9e6904a0c225e5e1e53518018a865db",
+  "installed_change": "Headroom-limited common private sync gain; second reversible 16-file transaction; business/RF/CRC and robot guards unchanged",
+  "camera_lights_check": {
+    "case": "sensor03_lights",
+    "samples": 30,
+    "motor_commands_sent": 0,
+    "capture_max_ms": 4.071109,
+    "skew_max_ms": 43.590512,
+    "camera_age_max_ms": 46.042344,
+    "JPEG90_bytes": {
+      "fixed": {
+        "minimum": 59495,
+        "maximum": 60161
+      },
+      "handeye": {
+        "minimum": 65616,
+        "maximum": 66072
+      }
+    },
+    "visual_review": "Clear arm and yellow/blue tape after lights restored; not motion/5G acceptance"
+  },
+  "runs": {
+    "so101_replay04": {
+      "status": "failed",
+      "mode": "replay",
+      "requested_seconds": 30,
+      "controller": {
+        "status": "complete",
+        "error": "",
+        "mode": "replay",
+        "completed_steps": 572,
+        "started_monotonic_ns": 675628065305108,
+        "finished_monotonic_ns": 675658099385677,
+        "elapsed_seconds": 30.034080569,
+        "requests": 12,
+        "responses": 12,
+        "model_id": "6911bfd034ac9a3a1bc9aa86bfd9e1867a242a931733bc6bf821dbc46244edf2",
+        "motor_commands_sent": 0,
+        "note": "Replay/shadow are not grasp-success tests. Torque is NOT automatically disabled on disconnect."
+      },
+      "execution_readiness": false,
+      "user_plane_and_deadline_verified": false,
+      "acceptance_error": "Incomplete owned cleanup",
+      "cleanup": {
+        "ue": "stopped",
+        "gnb": "stopped",
+        "ue_capture": "ERROR ue: Traceback (most recent call last):\n  File \"<string>\", line 1, in <module>\n  File \"/home/kong/so101/on_dpdkrf_20261119/scripts/audit_capture.py\", line 16, in inspect\n    if head[:4] not in (b'\\xd4\\xc3\\xb2\\xa1',b'\\xa1\\xb2\\xc3\\xd4'):raise ValueError('Unsupported pcap')\n                                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nValueError: Unsupported pcap\n"
+      },
+      "capture": {
+        "gnb": {
+          "userplane_packets": 1878,
+          "management_packets": 0
+        }
+      },
+      "source_sha256": "b33af4682238f2b2a519512eb2de173bc74d70dfd95650feceef1147722a5f9b",
+      "successful_response_statistics": {
+        "count": 12,
+        "mean_ms": 165.21982691666668,
+        "max_ms": 230.021004,
+        "unanswered_or_rejected": 0,
+        "scope": "Only successful responses; failures are retained in controller totals and acceptance status"
+      }
+    },
+    "so101_replay05": {
+      "status": "failed",
+      "mode": "replay",
+      "requested_seconds": 30,
+      "controller": {
+        "status": "complete",
+        "error": "",
+        "mode": "replay",
+        "completed_steps": 575,
+        "started_monotonic_ns": 675890716743857,
+        "finished_monotonic_ns": 675920761919509,
+        "elapsed_seconds": 30.045175652,
+        "requests": 12,
+        "responses": 12,
+        "model_id": "6911bfd034ac9a3a1bc9aa86bfd9e1867a242a931733bc6bf821dbc46244edf2",
+        "motor_commands_sent": 0,
+        "note": "Replay/shadow are not grasp-success tests. Torque is NOT automatically disabled on disconnect."
+      },
+      "response_statistics": {
+        "count": 12,
+        "mean_ms": 153.59329608333334,
+        "p95_nearest_rank_ms": 179.503301,
+        "max_ms": 179.503301,
+        "failed_requests": 0
+      },
+      "execution_readiness": false,
+      "application_git": {
+        "gnb": "54fa3e8bdbf883b88e594c5668aa576a0773482f",
+        "ue": "54fa3e8bdbf883b88e594c5668aa576a0773482f"
+      },
+      "user_plane_and_deadline_verified": false,
+      "acceptance_error": "Expecting value: line 1 column 1 (char 0)",
+      "cleanup": {
+        "ue": "stopped",
+        "gnb": "stopped"
+      },
+      "capture": {
+        "gnb": {
+          "userplane_packets": 1736,
+          "management_packets": 0
+        },
+        "ue": {
+          "userplane_packets": 1736,
+          "management_packets": 0
+        }
+      },
+      "source_sha256": "8ad22ecec9c311fe47241abf714d08e2cf55319c9c225460055e1e158ad14354",
+      "supplemental_audit": {
+        "case": "so101_replay05",
+        "status": "communication_replay_verified",
+        "original_report_preserved": true,
+        "reporter_bug": "A terminal blank JSONL line added by SSH print was parsed as a record; ignore blank lines only. Malformed nonempty records still fail.",
+        "elapsed_seconds": 30.045175652,
+        "requests": 12,
+        "responses": 12,
+        "statistics": {
+          "count": 12,
+          "mean_ms": 153.59329608333334,
+          "p95_nearest_rank_ms": 179.503301,
+          "max_ms": 179.503301,
+          "failed_requests": 0
+        },
+        "max_output_gap_ms": 179.8263,
+        "userplane_packets": {
+          "gnb": 1736,
+          "ue": 1736
+        },
+        "management_application_packets": 0,
+        "capture_kernel_drops": 0,
+        "motor_commands_sent": 0,
+        "execution_readiness": false,
+        "evidence_sha256": {
+          "application-result.json": "8ad22ecec9c311fe47241abf714d08e2cf55319c9c225460055e1e158ad14354",
+          "ue-controller-control.jsonl": "d129c1a979bc6422012957dad42e06b7e129cbf3c89a67c89f093b4571f1cf97",
+          "ue-controller-responses.json": "7bc6f09ed84e7e6939855552a315003529f12502efb27d900e554b15f1258c44",
+          "ue-controller-attempts.json": "8ef068fad4133d1e07ee26d55c3eec4aa011fbd722f70fa8bf644effea85b6e1"
+        }
+      }
+    },
+    "so101_shadow06": {
+      "status": "complete",
+      "mode": "shadow",
+      "requested_seconds": 30,
+      "controller": {
+        "status": "complete",
+        "error": "",
+        "mode": "shadow",
+        "completed_steps": 579,
+        "started_monotonic_ns": 676018841416716,
+        "finished_monotonic_ns": 676048883450473,
+        "elapsed_seconds": 30.042033757,
+        "requests": 12,
+        "responses": 12,
+        "model_id": "6911bfd034ac9a3a1bc9aa86bfd9e1867a242a931733bc6bf821dbc46244edf2",
+        "motor_commands_sent": 0,
+        "note": "Replay/shadow are not grasp-success tests. Torque is NOT automatically disabled on disconnect."
+      },
+      "response_statistics": {
+        "count": 12,
+        "mean_ms": 136.64884725,
+        "p95_nearest_rank_ms": 180.276289,
+        "max_ms": 180.276289,
+        "failed_requests": 0
+      },
+      "max_output_gap_ms": 180.605477,
+      "execution_readiness": true,
+      "application_git": {
+        "gnb": "54fa3e8bdbf883b88e594c5668aa576a0773482f",
+        "ue": "54fa3e8bdbf883b88e594c5668aa576a0773482f"
+      },
+      "user_plane_and_deadline_verified": true,
+      "cleanup": {
+        "ue": "stopped",
+        "gnb": "stopped"
+      },
+      "capture": {
+        "gnb": {
+          "userplane_packets": 2607,
+          "management_packets": 0
+        },
+        "ue": {
+          "userplane_packets": 2607,
+          "management_packets": 0
+        }
+      },
+      "source_sha256": "f43dd2be24c6482d79649fac718abaa7fd159c2226b8d8d83e1e870079e80cac"
+    },
+    "so101_execute07": {
+      "status": "complete",
+      "mode": "execute",
+      "requested_seconds": 30,
+      "controller": {
+        "status": "complete",
+        "error": "",
+        "mode": "execute",
+        "completed_steps": 570,
+        "started_monotonic_ns": 676212929340813,
+        "finished_monotonic_ns": 676242953078095,
+        "elapsed_seconds": 30.023737282,
+        "requests": 12,
+        "responses": 12,
+        "model_id": "6911bfd034ac9a3a1bc9aa86bfd9e1867a242a931733bc6bf821dbc46244edf2",
+        "motor_commands_sent": 570,
+        "note": "Replay/shadow are not grasp-success tests. Torque is NOT automatically disabled on disconnect."
+      },
+      "response_statistics": {
+        "count": 12,
+        "mean_ms": 162.99388241666668,
+        "p95_nearest_rank_ms": 235.796298,
+        "max_ms": 235.796298,
+        "failed_requests": 0
+      },
+      "max_output_gap_ms": 236.313584,
+      "execution_readiness": false,
+      "application_git": {
+        "gnb": "cfbc1675621e719835427caff5c6fe326b464d81",
+        "ue": "cfbc1675621e719835427caff5c6fe326b464d81"
+      },
+      "user_plane_and_deadline_verified": true,
+      "cleanup": {
+        "ue": "stopped",
+        "gnb": "stopped"
+      },
+      "capture": {
+        "gnb": {
+          "userplane_packets": 2304,
+          "management_packets": 0
+        },
+        "ue": {
+          "userplane_packets": 2304,
+          "management_packets": 0
+        }
+      },
+      "source_sha256": "c5478a4a75e83608fb6a1885077934084f46f338aa795fe88519d9f8a0eddbf1"
+    },
+    "so101_shadow20_08": {
+      "status": "failed",
+      "mode": "shadow",
+      "requested_seconds": 1200,
+      "controller": {
+        "status": "failed",
+        "error": "TimeoutError: timed out",
+        "mode": "shadow",
+        "completed_steps": 7500,
+        "started_monotonic_ns": 676366438438230,
+        "finished_monotonic_ns": 676754486074031,
+        "elapsed_seconds": 388.047635801,
+        "requests": 151,
+        "responses": 150,
+        "model_id": "6911bfd034ac9a3a1bc9aa86bfd9e1867a242a931733bc6bf821dbc46244edf2",
+        "motor_commands_sent": 0,
+        "note": "Replay/shadow are not grasp-success tests. Torque is NOT automatically disabled on disconnect."
+      },
+      "execution_readiness": false,
+      "cleanup": {
+        "ue": "stopped",
+        "gnb": "stopped"
+      },
+      "capture": {
+        "gnb": {
+          "userplane_packets": 26748,
+          "management_packets": 0
+        },
+        "ue": {
+          "userplane_packets": 26758,
+          "management_packets": 0
+        }
+      },
+      "source_sha256": "dbdac82b93aeaf92db55143d3048438b84931d7fe23e29a579b7a04f0b107865",
+      "successful_response_statistics": {
+        "count": 150,
+        "mean_ms": 129.13940720666668,
+        "max_ms": 215.071372,
+        "unanswered_or_rejected": 1,
+        "scope": "Only successful responses; failures are retained in controller totals and acceptance status"
+      }
+    },
+    "so101_shadow20_09": {
+      "status": "complete",
+      "mode": "shadow",
+      "requested_seconds": 1200,
+      "controller": {
+        "status": "complete",
+        "error": "",
+        "mode": "shadow",
+        "completed_steps": 23207,
+        "started_monotonic_ns": 677301139415356,
+        "finished_monotonic_ns": 678501152982953,
+        "elapsed_seconds": 1200.013567597,
+        "requests": 465,
+        "responses": 465,
+        "model_id": "6911bfd034ac9a3a1bc9aa86bfd9e1867a242a931733bc6bf821dbc46244edf2",
+        "motor_commands_sent": 0,
+        "note": "Replay/shadow are not grasp-success tests. Torque is NOT automatically disabled on disconnect."
+      },
+      "response_statistics": {
+        "count": 465,
+        "mean_ms": 130.83578811397848,
+        "p95_nearest_rank_ms": 180.926595,
+        "max_ms": 401.1525,
+        "failed_requests": 0
+      },
+      "max_output_gap_ms": 401.462188,
+      "execution_readiness": false,
+      "application_git": {
+        "gnb": "83cae82479cb7c37512fc9ac80a077a77e6c6703",
+        "ue": "83cae82479cb7c37512fc9ac80a077a77e6c6703"
+      },
+      "user_plane_and_deadline_verified": true,
+      "cleanup": {
+        "ue": "stopped",
+        "gnb": "stopped"
+      },
+      "capture": {
+        "gnb": {
+          "userplane_packets": 82829,
+          "management_packets": 0
+        },
+        "ue": {
+          "userplane_packets": 82830,
+          "management_packets": 0
+        }
+      },
+      "source_sha256": "97310ae3abef2834aa47f88f7cbbe20ef4d1d7692fb35e9e25d4cac6e8c3a474"
+    },
+    "so101_guard10": {
+      "status": "complete",
+      "mode": "shadow",
+      "requested_seconds": 30,
+      "controller": {
+        "status": "complete",
+        "error": "",
+        "mode": "shadow",
+        "completed_steps": 582,
+        "started_monotonic_ns": 678625385377160,
+        "finished_monotonic_ns": 678655392089305,
+        "elapsed_seconds": 30.006712145,
+        "requests": 12,
+        "responses": 12,
+        "model_id": "6911bfd034ac9a3a1bc9aa86bfd9e1867a242a931733bc6bf821dbc46244edf2",
+        "motor_commands_sent": 0,
+        "note": "Replay/shadow are not grasp-success tests. Torque is NOT automatically disabled on disconnect."
+      },
+      "response_statistics": {
+        "count": 12,
+        "mean_ms": 120.77047858333333,
+        "p95_nearest_rank_ms": 165.421661,
+        "max_ms": 165.421661,
+        "failed_requests": 0
+      },
+      "max_output_gap_ms": 165.762294,
+      "execution_readiness": true,
+      "application_git": {
+        "gnb": "ecde6ab23dc5377c4f9be916850302688232313d",
+        "ue": "ecde6ab23dc5377c4f9be916850302688232313d"
+      },
+      "user_plane_and_deadline_verified": true,
+      "cleanup": {
+        "ue": "stopped",
+        "gnb": "stopped"
+      },
+      "capture": {
+        "gnb": {
+          "userplane_packets": 2262,
+          "management_packets": 0
+        },
+        "ue": {
+          "userplane_packets": 2262,
+          "management_packets": 0
+        }
+      },
+      "source_sha256": "6b1d911081fb6bc2c9f6b88f2b7f53fddb0e0c2ec2e02257c1ba848984852a0d"
+    },
+    "so101_execute11": {
+      "case": "so101_execute11",
+      "requested_seconds": 30,
+      "status": "failed",
+      "controller": {
+        "status": "failed",
+        "error": "TimeoutError: Action deadline gap exceeded; stopping new targets",
+        "mode": "execute",
+        "completed_steps": 200,
+        "started_monotonic_ns": 679252984572119,
+        "finished_monotonic_ns": 679263679538082,
+        "elapsed_seconds": 10.694965963,
+        "requests": 5,
+        "responses": 5,
+        "model_id": "6911bfd034ac9a3a1bc9aa86bfd9e1867a242a931733bc6bf821dbc46244edf2",
+        "motor_commands_sent": 200,
+        "note": "Replay/shadow are not grasp-success tests. Torque is NOT automatically disabled on disconnect."
+      },
+      "operator_observation": {
+        "statement": "\u6ca1\u6210\u529f\u6211\u5df2\u7ecf\u624b\u52a8\u505c\u6b62\u4e86",
+        "full_task_success": false,
+        "operator_reports_manual_stop": true,
+        "phase": "not_reported"
+      },
+      "response_statistics": {
+        "count": 5,
+        "mean_ms": 165.5794836,
+        "max_ms": 264.367638
+      },
+      "last_response": {
+        "request_id": 4,
+        "e2e_ms": 264.367638,
+        "decode_ms": 4.365939,
+        "inference_ms": 8.280159
+      },
+      "gap_from_last_target_to_last_response_ms": 264.430401,
+      "last_response_actions_executed": false,
+      "thresholds_unchanged": true,
+      "automatic_retry": false,
+      "automatic_standby": false,
+      "application_git": {
+        "gnb": "7579b5ec59fba9944bd1ae99a7cdbd6eb940fdc9",
+        "ue": "7579b5ec59fba9944bd1ae99a7cdbd6eb940fdc9"
+      },
+      "capture": {
+        "gnb": {
+          "userplane_packets": 1129,
+          "management_packets": 0
+        },
+        "ue": {
+          "userplane_packets": 1129,
+          "management_packets": 0
+        }
+      },
+      "cleanup": {
+        "ue": "stopped",
+        "gnb": "stopped"
+      },
+      "source_sha256": "62b39a7c031ab3b83c9e7a2b1955d1285156d8f0ab8229aaf158f3644d3bc9e3",
+      "interpretation": "Software log records action-gap deadline stop; operator independently reports manual stop. Ordering between manual action and software protection is not established. No further execution."
+    },
+    "so101_select12": {
+      "status": "complete",
+      "mode": "replay",
+      "selection": {
+        "checkpoint": "080000",
+        "model_id": "cdc1c9b6a6e4b68b4c48659f655f4f0a6cd3a20960ba1b6b63c3e939f75acf42",
+        "action_steps": 25
+      },
+      "controller": {
+        "status": "complete",
+        "error": "",
+        "mode": "replay",
+        "completed_steps": 31,
+        "started_monotonic_ns": 680059733233448,
+        "finished_monotonic_ns": 680061491437588,
+        "elapsed_seconds": 1.75820414,
+        "requests": 2,
+        "responses": 2,
+        "model_id": "cdc1c9b6a6e4b68b4c48659f655f4f0a6cd3a20960ba1b6b63c3e939f75acf42",
+        "motor_commands_sent": 0,
+        "note": "Replay/shadow are not grasp-success tests. Torque is NOT automatically disabled on disconnect."
+      },
+      "response_statistics": {
+        "count": 2,
+        "mean_ms": 151.09824700000001,
+        "p95_nearest_rank_ms": 231.924903,
+        "max_ms": 231.924903,
+        "failed_requests": 0
+      },
+      "application_git": {
+        "gnb": "9d57e3eaef363023d6edb883c9b5fde9547640ce",
+        "ue": "9d57e3eaef363023d6edb883c9b5fde9547640ce"
+      },
+      "execution_readiness": false,
+      "cleanup": {
+        "ue": "stopped",
+        "gnb": "stopped"
+      }
+    },
+    "so101_ueentry13": {
+      "status": "failed",
+      "selection": {
+        "checkpoint": "080000",
+        "model_id": "cdc1c9b6a6e4b68b4c48659f655f4f0a6cd3a20960ba1b6b63c3e939f75acf42",
+        "action_steps": 25
+      },
+      "controller": {
+        "status": "failed",
+        "error": "TimeoutError: timed out",
+        "mode": "replay",
+        "completed_steps": 25,
+        "started_monotonic_ns": 681186795395215,
+        "finished_monotonic_ns": 681189000839301,
+        "elapsed_seconds": 2.205444086,
+        "requests": 2,
+        "responses": 1,
+        "model_id": "cdc1c9b6a6e4b68b4c48659f655f4f0a6cd3a20960ba1b6b63c3e939f75acf42",
+        "motor_commands_sent": 0,
+        "note": "Replay/shadow are not grasp-success tests. Torque is NOT automatically disabled on disconnect."
+      },
+      "cleanup": {
+        "ue": "stopped",
+        "gnb": "stopped"
+      },
+      "error": "RuntimeError: UE application failed; inspect preserved evidence",
+      "source_sha256": "c6409f29a2bf53fd430cc8aac1dab2cdfdd49faf0a8f1f4f8ee4551a5f3e83bf",
+      "management_packets": {
+        "gnb": 0,
+        "ue": 0
+      }
+    },
+    "so101_ueentry14": {
+      "status": "complete",
+      "selection": {
+        "checkpoint": "080000",
+        "model_id": "cdc1c9b6a6e4b68b4c48659f655f4f0a6cd3a20960ba1b6b63c3e939f75acf42",
+        "action_steps": 25
+      },
+      "controller": {
+        "status": "complete",
+        "error": "",
+        "mode": "replay",
+        "completed_steps": 31,
+        "started_monotonic_ns": 681369518814912,
+        "finished_monotonic_ns": 681371197113863,
+        "elapsed_seconds": 1.678298951,
+        "requests": 2,
+        "responses": 2,
+        "model_id": "cdc1c9b6a6e4b68b4c48659f655f4f0a6cd3a20960ba1b6b63c3e939f75acf42",
+        "motor_commands_sent": 0,
+        "note": "Replay/shadow are not grasp-success tests. Torque is NOT automatically disabled on disconnect."
+      },
+      "response_statistics": {
+        "count": 2,
+        "mean_ms": 112.493911,
+        "p95_nearest_rank_ms": 122.645516,
+        "max_ms": 122.645516,
+        "failed_requests": 0
+      },
+      "cleanup": {
+        "ue": "stopped",
+        "gnb": "stopped"
+      },
+      "application_git": {
+        "gnb": "f0e9cc9ca2f24e1c240743b15c372e299207dbf0",
+        "ue": "f0e9cc9ca2f24e1c240743b15c372e299207dbf0"
+      },
+      "source_sha256": "9a58e2cfa505209942f2e85c810375298881bef56c75a9f2d751a707283ca891",
+      "management_packets": {
+        "gnb": 0,
+        "ue": 0
+      }
+    },
+    "so101_headroom15": {
+      "case": "so101_headroom15",
+      "mode": "replay",
+      "requested_seconds": 18,
+      "requested_steps": 31,
+      "selection": {
+        "checkpoint": "080000",
+        "model_id": "cdc1c9b6a6e4b68b4c48659f655f4f0a6cd3a20960ba1b6b63c3e939f75acf42",
+        "action_steps": 25
+      },
+      "iperf": false,
+      "radio_profile_sha256": "1897951d01323e56eb62afb6a76c716809b1ff7f31ef9e9e8d6554cbf647bb0d",
+      "status": "complete",
+      "hosts": {
+        "gnb": {
+          "radio_identity": {
+            "pid": 3868477,
+            "start_ticks": 68290721,
+            "boot_id": "b63ed587-dde9-4515-9522-f07fb7fa9412"
+          },
+          "interface": "ogstun",
+          "ip": "10.45.0.1",
+          "manifest_verified": true,
+          "exe_sha256": "6190e36c59956c472e56f4e9b9c7b01c0dd3bae3e7e0327cf8a4302f5c4e56d7",
+          "peer": "10.45.0.44",
+          "route": {
+            "dst": "10.45.0.44",
+            "from": "10.45.0.1",
+            "dev": "ogstun",
+            "flags": [],
+            "uid": 1001,
+            "cache": []
+          }
+        },
+        "ue": {
+          "radio_identity": {
+            "pid": 672249,
+            "start_ticks": 68248228,
+            "boot_id": "dfcb031e-225a-461a-a740-74d2a123daba"
+          },
+          "interface": "oaitun_ue1",
+          "ip": "10.45.0.44",
+          "manifest_verified": true,
+          "exe_sha256": "9ecef4a8b5270c5cc242cbd660aa76df5aeffb31296fcdddf6b8cadb6b4d50be",
+          "peer": "10.45.0.1",
+          "route": {
+            "dst": "10.45.0.1",
+            "from": "10.45.0.44",
+            "dev": "oaitun_ue1",
+            "table": "9999",
+            "flags": [],
+            "uid": 1001,
+            "cache": []
+          }
+        }
+      },
+      "execution_readiness": false,
+      "ue_session": {
+        "case": "so101_headroom15",
+        "role": "ue",
+        "started_unix": 1795093936.3100643,
+        "mode": "replay",
+        "automatic_restart": false,
+        "selection": {
+          "checkpoint": "080000",
+          "model_id": "cdc1c9b6a6e4b68b4c48659f655f4f0a6cd3a20960ba1b6b63c3e939f75acf42",
+          "action_steps": 25
+        },
+        "requested_steps": 31,
+        "exit": 0,
+        "ended_unix": 1795093943.522872
+      },
+      "controller": {
+        "status": "complete",
+        "error": "",
+        "mode": "replay",
+        "completed_steps": 31,
+        "started_monotonic_ns": 682519738393273,
+        "finished_monotonic_ns": 682522007143020,
+        "elapsed_seconds": 2.268749747,
+        "requests": 2,
+        "responses": 2,
+        "model_id": "cdc1c9b6a6e4b68b4c48659f655f4f0a6cd3a20960ba1b6b63c3e939f75acf42",
+        "motor_commands_sent": 0,
+        "note": "Replay/shadow are not grasp-success tests. Torque is NOT automatically disabled on disconnect."
+      },
+      "cleanup": {
+        "ue": "stopped",
+        "gnb": "stopped"
+      },
+      "capture_audit": {
+        "gnb": [
+          {
+            "source": "/home/yuzhuo/fix_oran/so101_on_dpdkrf_20261119/runtime/so101_headroom15/userplane.pcap",
+            "counts": {
+              "packets": 481,
+              "tcp_packets": 481,
+              "udp_packets": 0,
+              "ip_fragment_packets": 0,
+              "tcp_payload_bytes": 281546
+            },
+            "directions": {
+              "10.45.0.44 -> 10.45.0.1": 276,
+              "10.45.0.1 -> 10.45.0.44": 205
+            },
+            "first_epoch": 1795093780.667891,
+            "last_epoch": 1795093786.923851,
+            "duplicate_tcp_seq_and_length_packets": 0,
+            "scope": "Header counts, not image/frame counts. TCP byte total includes retransmissions and DDS overhead. Exact sequence/length duplicates are a diagnostic, not a full TCP retransmission analysis."
+          },
+          {
+            "source": "/home/yuzhuo/fix_oran/so101_on_dpdkrf_20261119/runtime/so101_headroom15/management.pcap",
+            "counts": {
+              "packets": 0,
+              "tcp_packets": 0,
+              "udp_packets": 0,
+              "ip_fragment_packets": 0,
+              "tcp_payload_bytes": 0
+            },
+            "directions": {},
+            "first_epoch": null,
+            "last_epoch": null,
+            "duplicate_tcp_seq_and_length_packets": 0,
+            "scope": "Header counts, not image/frame counts. TCP byte total includes retransmissions and DDS overhead. Exact sequence/length duplicates are a diagnostic, not a full TCP retransmission analysis."
+          }
+        ],
+        "ue": [
+          {
+            "source": "/home/kong/so101/on_dpdkrf_20261119/runtime/so101_headroom15/userplane.pcap",
+            "counts": {
+              "packets": 481,
+              "tcp_packets": 481,
+              "udp_packets": 0,
+              "ip_fragment_packets": 0,
+              "tcp_payload_bytes": 281546
+            },
+            "directions": {
+              "10.45.0.44 -> 10.45.0.1": 276,
+              "10.45.0.1 -> 10.45.0.44": 205
+            },
+            "first_epoch": 1795093937.116278,
+            "last_epoch": 1795093943.378927,
+            "duplicate_tcp_seq_and_length_packets": 0,
+            "scope": "Header counts, not image/frame counts. TCP byte total includes retransmissions and DDS overhead. Exact sequence/length duplicates are a diagnostic, not a full TCP retransmission analysis."
+          },
+          {
+            "source": "/home/kong/so101/on_dpdkrf_20261119/runtime/so101_headroom15/management.pcap",
+            "counts": {
+              "packets": 0,
+              "tcp_packets": 0,
+              "udp_packets": 0,
+              "ip_fragment_packets": 0,
+              "tcp_payload_bytes": 0
+            },
+            "directions": {},
+            "first_epoch": null,
+            "last_epoch": null,
+            "duplicate_tcp_seq_and_length_packets": 0,
+            "scope": "Header counts, not image/frame counts. TCP byte total includes retransmissions and DDS overhead. Exact sequence/length duplicates are a diagnostic, not a full TCP retransmission analysis."
+          }
+        ]
+      },
+      "application_git": {
+        "gnb": "9e0d606d55186aa1c8ac790b66fc5f19cded7c53",
+        "ue": "9e0d606d55186aa1c8ac790b66fc5f19cded7c53"
+      },
+      "runtime_launcher_sha256": {
+        "gnb": {
+          "return_standby.py": "0b5a2ab9aa643db45e5f181b5d48c859c944972e4db5be7d20a85abdca76ee57",
+          "verify_equivalence.py": "60a1a4dbb18a8a5e64896357b26a9d0c5aae40c1154ccc68b3513bb1c489a34b",
+          "session_process.py": "7959882bdc5712d645a35d1e43b29fff7da1caac8b0c53ebe388985f9388d8be",
+          "audit_capture.py": "1769fe07189453820d4898077190bae28f87d8444d8ab53fd438e3ca8118653f",
+          "bridge.sh": "67b3923b5a9e260dbcd28427618d7f069eac9639d65a395441c1c50882bd673c",
+          "plot_stability.py": "5e4207f5ff566315a49f4a75f6af60f166efd15d5e143dc00749ba3010e66212",
+          "start_radio.py": "dbf1073d9350996f4f4a6dfc006279ffc88e2c7f3b03819af42e827553db561d",
+          "demo_options.py": "8a1a0e578d6d86578202e4fadd9d76c311f4ae168cbe44baebf274156395ac3b",
+          "fault_trial.py": "bb170b824a43f255fcc0710f55936304f7aa371ee9ee7e94cc6637706f5230cd",
+          "inspect_capture.py": "c87f7cb438ae9288f4e50ed249a5fe619ee0ff592c5aa8530ad12c83106af155",
+          "collect_results.py": "af8a89026c48806ec93b47d0fba4a40e3a4e98f809321b9d816a8fc1e551978a",
+          "radio_observer.py": "f303c9aa6c3d175bd47f72083a753bff93d6ffd1bda67c0b2b199372517f6da7",
+          "controller.sh": "107d61de126af7a187f63ec4deed1b95df5e92c9d094eaaa600791cfc506db29",
+          "stability_trial.py": "93d28f994c60d842ec899d451ad2397417b3100b57cdaeb6a0b9b3d81b6c34ee",
+          "capture_session.py": "f2e41c5f0be57b0f4e5a221cb0b019d98484106ff63b9815570398e4bd423dbb",
+          "start_ue.py": "29c2c9c0aba3cb7870758cdbb6168410982f7dc9307f4197e1110eff95866928",
+          "analyze_stability.py": "a35434dded06a2bb0d68f2c40ea457dbd1b85ba1f3cd1edbe2410b08a72396d3",
+          "build_interfaces.sh": "f5cda1d65bb10b921a353ed156b9539d5182258dbf88252e19310646c572c77c",
+          "start_gnb.py": "55a02fc22b3b37259ac174de802cf90a03fab15c03d0154add4152259e3fe8a9",
+          "demo_stack.py": "dbf1073d9350996f4f4a6dfc006279ffc88e2c7f3b03819af42e827553db561d",
+          "stop_demo_stack.py": "dbf1073d9350996f4f4a6dfc006279ffc88e2c7f3b03819af42e827553db561d",
+          "camera_profile.py": "ec2de04ce3b3558217140d67ffcbc06e3bb06a5f8bb47bf9aac1d23945d3caf0",
+          "model.sh": "604f029d92dca80ce212769b939e51dad50752325b0f134304c3e9cc48f8ac75",
+          "radio_guard.py": "416a8d749fe7bf6c012a90a48969719ebb9819c1d0130bcfddb6193f12591e1d"
+        },
+        "ue": {
+          "controller.sh": "107d61de126af7a187f63ec4deed1b95df5e92c9d094eaaa600791cfc506db29",
+          "return_standby.py": "0b5a2ab9aa643db45e5f181b5d48c859c944972e4db5be7d20a85abdca76ee57",
+          "inspect_capture.py": "c87f7cb438ae9288f4e50ed249a5fe619ee0ff592c5aa8530ad12c83106af155",
+          "model.sh": "604f029d92dca80ce212769b939e51dad50752325b0f134304c3e9cc48f8ac75",
+          "capture_session.py": "f2e41c5f0be57b0f4e5a221cb0b019d98484106ff63b9815570398e4bd423dbb",
+          "stop_demo_stack.py": "dbf1073d9350996f4f4a6dfc006279ffc88e2c7f3b03819af42e827553db561d",
+          "plot_stability.py": "5e4207f5ff566315a49f4a75f6af60f166efd15d5e143dc00749ba3010e66212",
+          "radio_guard.py": "416a8d749fe7bf6c012a90a48969719ebb9819c1d0130bcfddb6193f12591e1d",
+          "start_gnb.py": "55a02fc22b3b37259ac174de802cf90a03fab15c03d0154add4152259e3fe8a9",
+          "camera_profile.py": "ec2de04ce3b3558217140d67ffcbc06e3bb06a5f8bb47bf9aac1d23945d3caf0",
+          "radio_observer.py": "f303c9aa6c3d175bd47f72083a753bff93d6ffd1bda67c0b2b199372517f6da7",
+          "bridge.sh": "67b3923b5a9e260dbcd28427618d7f069eac9639d65a395441c1c50882bd673c",
+          "collect_results.py": "af8a89026c48806ec93b47d0fba4a40e3a4e98f809321b9d816a8fc1e551978a",
+          "session_process.py": "7959882bdc5712d645a35d1e43b29fff7da1caac8b0c53ebe388985f9388d8be",
+          "start_ue.py": "29c2c9c0aba3cb7870758cdbb6168410982f7dc9307f4197e1110eff95866928",
+          "analyze_stability.py": "a35434dded06a2bb0d68f2c40ea457dbd1b85ba1f3cd1edbe2410b08a72396d3",
+          "build_interfaces.sh": "f5cda1d65bb10b921a353ed156b9539d5182258dbf88252e19310646c572c77c",
+          "demo_stack.py": "dbf1073d9350996f4f4a6dfc006279ffc88e2c7f3b03819af42e827553db561d",
+          "stability_trial.py": "93d28f994c60d842ec899d451ad2397417b3100b57cdaeb6a0b9b3d81b6c34ee",
+          "demo_options.py": "8a1a0e578d6d86578202e4fadd9d76c311f4ae168cbe44baebf274156395ac3b",
+          "start_radio.py": "dbf1073d9350996f4f4a6dfc006279ffc88e2c7f3b03819af42e827553db561d",
+          "fault_trial.py": "bb170b824a43f255fcc0710f55936304f7aa371ee9ee7e94cc6637706f5230cd",
+          "audit_capture.py": "1769fe07189453820d4898077190bae28f87d8444d8ab53fd438e3ca8118653f",
+          "verify_equivalence.py": "60a1a4dbb18a8a5e64896357b26a9d0c5aae40c1154ccc68b3513bb1c489a34b"
+        }
+      },
+      "response_statistics": {
+        "count": 2,
+        "mean_ms": 407.6933975,
+        "p95_nearest_rank_ms": 462.423677,
+        "max_ms": 462.423677,
+        "failed_requests": 0
+      },
+      "max_output_gap_ms": 462.7024,
+      "received_image_luminance": {
+        "fixed": {
+          "mean_luma": 77.18801106770833,
+          "std_luma": 91.45330274067175
+        },
+        "handeye": {
+          "mean_luma": 82.77945963541667,
+          "std_luma": 67.26938692999344
+        }
+      },
+      "image_visibility_sanity_passed": true,
+      "readiness_scope": "Shadow timing and non-black image sanity only; operator must verify scene and reset before motion. Not grasp success.",
+      "user_plane_and_deadline_verified": true,
+      "ended_unix": 1795093947.3320615
+    },
+    "so101_headroom16": {
+      "case": "so101_headroom16",
+      "mode": "shadow",
+      "requested_seconds": 30,
+      "requested_steps": null,
+      "selection": {
+        "checkpoint": "080000",
+        "model_id": "cdc1c9b6a6e4b68b4c48659f655f4f0a6cd3a20960ba1b6b63c3e939f75acf42",
+        "action_steps": 25
+      },
+      "iperf": false,
+      "radio_profile_sha256": "1897951d01323e56eb62afb6a76c716809b1ff7f31ef9e9e8d6554cbf647bb0d",
+      "status": "failed",
+      "hosts": {
+        "gnb": {
+          "radio_identity": {
+            "pid": 3869549,
+            "start_ticks": 68299856,
+            "boot_id": "b63ed587-dde9-4515-9522-f07fb7fa9412"
+          },
+          "interface": "ogstun",
+          "ip": "10.45.0.1",
+          "manifest_verified": true,
+          "exe_sha256": "6190e36c59956c472e56f4e9b9c7b01c0dd3bae3e7e0327cf8a4302f5c4e56d7",
+          "peer": "10.45.0.44",
+          "route": {
+            "dst": "10.45.0.44",
+            "from": "10.45.0.1",
+            "dev": "ogstun",
+            "flags": [],
+            "uid": 1001,
+            "cache": []
+          }
+        },
+        "ue": {
+          "radio_identity": {
+            "pid": 672890,
+            "start_ticks": 68257362,
+            "boot_id": "dfcb031e-225a-461a-a740-74d2a123daba"
+          },
+          "interface": "oaitun_ue1",
+          "ip": "10.45.0.44",
+          "manifest_verified": true,
+          "exe_sha256": "9ecef4a8b5270c5cc242cbd660aa76df5aeffb31296fcdddf6b8cadb6b4d50be",
+          "peer": "10.45.0.1",
+          "route": {
+            "dst": "10.45.0.1",
+            "from": "10.45.0.44",
+            "dev": "oaitun_ue1",
+            "table": "9999",
+            "flags": [],
+            "uid": 1001,
+            "cache": []
+          }
+        }
+      },
+      "execution_readiness": false,
+      "ue_session": {
+        "case": "so101_headroom16",
+        "role": "ue",
+        "started_unix": 1795094034.8523445,
+        "mode": "shadow",
+        "automatic_restart": false,
+        "selection": {
+          "checkpoint": "080000",
+          "model_id": "cdc1c9b6a6e4b68b4c48659f655f4f0a6cd3a20960ba1b6b63c3e939f75acf42",
+          "action_steps": 25
+        },
+        "requested_steps": null,
+        "camera_profile": {
+          "fixed": {
+            "auto": 1,
+            "exposure": 200
+          },
+          "handeye": {
+            "auto": 1,
+            "exposure": 200
+          }
+        },
+        "exit": 1,
+        "camera_restored": {
+          "fixed": {
+            "auto": 3,
+            "exposure": 313
+          },
+          "handeye": {
+            "auto": 3,
+            "exposure": 313
+          }
+        },
+        "ended_unix": 1795094050.7993872
+      },
+      "controller": {
+        "status": "failed",
+        "error": "TimeoutError: timed out",
+        "mode": "shadow",
+        "completed_steps": 125,
+        "started_monotonic_ns": 682619415449560,
+        "finished_monotonic_ns": 682628345661353,
+        "elapsed_seconds": 8.930211793,
+        "requests": 6,
+        "responses": 5,
+        "model_id": "cdc1c9b6a6e4b68b4c48659f655f4f0a6cd3a20960ba1b6b63c3e939f75acf42",
+        "motor_commands_sent": 0,
+        "note": "Replay/shadow are not grasp-success tests. Torque is NOT automatically disabled on disconnect."
+      },
+      "error": "RuntimeError: UE application failed; inspect preserved evidence",
+      "cleanup": {
+        "ue": "stopped",
+        "gnb": "stopped"
+      },
+      "capture_audit": {
+        "gnb": [
+          {
+            "source": "/home/yuzhuo/fix_oran/so101_on_dpdkrf_20261119/runtime/so101_headroom16/userplane.pcap",
+            "counts": {
+              "packets": 1368,
+              "tcp_packets": 1368,
+              "udp_packets": 0,
+              "ip_fragment_packets": 0,
+              "tcp_payload_bytes": 1155000
+            },
+            "directions": {
+              "10.45.0.44 -> 10.45.0.1": 890,
+              "10.45.0.1 -> 10.45.0.44": 478
+            },
+            "first_epoch": 1795093879.477132,
+            "last_epoch": 1795093894.013525,
+            "duplicate_tcp_seq_and_length_packets": 1,
+            "scope": "Header counts, not image/frame counts. TCP byte total includes retransmissions and DDS overhead. Exact sequence/length duplicates are a diagnostic, not a full TCP retransmission analysis."
+          },
+          {
+            "source": "/home/yuzhuo/fix_oran/so101_on_dpdkrf_20261119/runtime/so101_headroom16/management.pcap",
+            "counts": {
+              "packets": 0,
+              "tcp_packets": 0,
+              "udp_packets": 0,
+              "ip_fragment_packets": 0,
+              "tcp_payload_bytes": 0
+            },
+            "directions": {},
+            "first_epoch": null,
+            "last_epoch": null,
+            "duplicate_tcp_seq_and_length_packets": 0,
+            "scope": "Header counts, not image/frame counts. TCP byte total includes retransmissions and DDS overhead. Exact sequence/length duplicates are a diagnostic, not a full TCP retransmission analysis."
+          }
+        ],
+        "ue": [
+          {
+            "source": "/home/kong/so101/on_dpdkrf_20261119/runtime/so101_headroom16/userplane.pcap",
+            "counts": {
+              "packets": 1368,
+              "tcp_packets": 1368,
+              "udp_packets": 0,
+              "ip_fragment_packets": 0,
+              "tcp_payload_bytes": 1155000
+            },
+            "directions": {
+              "10.45.0.44 -> 10.45.0.1": 890,
+              "10.45.0.1 -> 10.45.0.44": 478
+            },
+            "first_epoch": 1795094035.923967,
+            "last_epoch": 1795094050.4639,
+            "duplicate_tcp_seq_and_length_packets": 1,
+            "scope": "Header counts, not image/frame counts. TCP byte total includes retransmissions and DDS overhead. Exact sequence/length duplicates are a diagnostic, not a full TCP retransmission analysis."
+          },
+          {
+            "source": "/home/kong/so101/on_dpdkrf_20261119/runtime/so101_headroom16/management.pcap",
+            "counts": {
+              "packets": 0,
+              "tcp_packets": 0,
+              "udp_packets": 0,
+              "ip_fragment_packets": 0,
+              "tcp_payload_bytes": 0
+            },
+            "directions": {},
+            "first_epoch": null,
+            "last_epoch": null,
+            "duplicate_tcp_seq_and_length_packets": 0,
+            "scope": "Header counts, not image/frame counts. TCP byte total includes retransmissions and DDS overhead. Exact sequence/length duplicates are a diagnostic, not a full TCP retransmission analysis."
+          }
+        ]
+      },
+      "ended_unix": 1795094053.714484
+    },
+    "demo_1119_211703_4312_s": {
+      "case": "demo_1119_211703_4312_s",
+      "mode": "shadow",
+      "requested_seconds": 30,
+      "requested_steps": null,
+      "selection": {
+        "checkpoint": "080000",
+        "model_id": "cdc1c9b6a6e4b68b4c48659f655f4f0a6cd3a20960ba1b6b63c3e939f75acf42",
+        "action_steps": 25
+      },
+      "iperf": false,
+      "radio_profile_sha256": "1897951d01323e56eb62afb6a76c716809b1ff7f31ef9e9e8d6554cbf647bb0d",
+      "status": "failed",
+      "hosts": {
+        "gnb": {
+          "radio_identity": {
+            "pid": 3872593,
+            "start_ticks": 68324307,
+            "boot_id": "b63ed587-dde9-4515-9522-f07fb7fa9412"
+          },
+          "interface": "ogstun",
+          "ip": "10.45.0.1",
+          "manifest_verified": true,
+          "exe_sha256": "6190e36c59956c472e56f4e9b9c7b01c0dd3bae3e7e0327cf8a4302f5c4e56d7",
+          "peer": "10.45.0.44",
+          "route": {
+            "dst": "10.45.0.44",
+            "from": "10.45.0.1",
+            "dev": "ogstun",
+            "flags": [],
+            "uid": 1001,
+            "cache": []
+          }
+        },
+        "ue": {
+          "radio_identity": {
+            "pid": 673861,
+            "start_ticks": 68281812,
+            "boot_id": "dfcb031e-225a-461a-a740-74d2a123daba"
+          },
+          "interface": "oaitun_ue1",
+          "ip": "10.45.0.44",
+          "manifest_verified": true,
+          "exe_sha256": "9ecef4a8b5270c5cc242cbd660aa76df5aeffb31296fcdddf6b8cadb6b4d50be",
+          "peer": "10.45.0.1",
+          "route": {
+            "dst": "10.45.0.1",
+            "from": "10.45.0.44",
+            "dev": "oaitun_ue1",
+            "table": "9999",
+            "flags": [],
+            "uid": 1001,
+            "cache": []
+          }
+        }
+      },
+      "execution_readiness": false,
+      "ue_session": {
+        "case": "demo_1119_211703_4312_s",
+        "role": "ue",
+        "started_unix": 1795094256.964677,
+        "mode": "shadow",
+        "automatic_restart": false,
+        "selection": {
+          "checkpoint": "080000",
+          "model_id": "cdc1c9b6a6e4b68b4c48659f655f4f0a6cd3a20960ba1b6b63c3e939f75acf42",
+          "action_steps": 25
+        },
+        "requested_steps": null,
+        "camera_profile": {
+          "fixed": {
+            "auto": 1,
+            "exposure": 200
+          },
+          "handeye": {
+            "auto": 1,
+            "exposure": 200
+          }
+        },
+        "exit": 1,
+        "camera_restored": {
+          "fixed": {
+            "auto": 3,
+            "exposure": 313
+          },
+          "handeye": {
+            "auto": 3,
+            "exposure": 313
+          }
+        },
+        "ended_unix": 1795094264.7082427
+      },
+      "controller": {
+        "status": "failed",
+        "error": "TimeoutError: timed out",
+        "mode": "shadow",
+        "completed_steps": 0,
+        "started_monotonic_ns": 682841339514997,
+        "finished_monotonic_ns": 682841847690906,
+        "elapsed_seconds": 0.508175909,
+        "requests": 1,
+        "responses": 0,
+        "model_id": "cdc1c9b6a6e4b68b4c48659f655f4f0a6cd3a20960ba1b6b63c3e939f75acf42",
+        "motor_commands_sent": 0,
+        "note": "Replay/shadow are not grasp-success tests. Torque is NOT automatically disabled on disconnect."
+      },
+      "error": "RuntimeError: UE application failed; inspect preserved evidence",
+      "cleanup": {
+        "ue": "stopped",
+        "gnb": "stopped"
+      },
+      "capture_audit": {
+        "gnb": [
+          {
+            "source": "/home/yuzhuo/fix_oran/so101_on_dpdkrf_20261119/runtime/demo_1119_211703_4312_s/userplane.pcap",
+            "counts": {
+              "packets": 433,
+              "tcp_packets": 433,
+              "udp_packets": 0,
+              "ip_fragment_packets": 0,
+              "tcp_payload_bytes": 219392
+            },
+            "directions": {
+              "10.45.0.44 -> 10.45.0.1": 268,
+              "10.45.0.1 -> 10.45.0.44": 165
+            },
+            "first_epoch": 1795094101.588461,
+            "last_epoch": 1795094108.052544,
+            "duplicate_tcp_seq_and_length_packets": 2,
+            "scope": "Header counts, not image/frame counts. TCP byte total includes retransmissions and DDS overhead. Exact sequence/length duplicates are a diagnostic, not a full TCP retransmission analysis."
+          },
+          {
+            "source": "/home/yuzhuo/fix_oran/so101_on_dpdkrf_20261119/runtime/demo_1119_211703_4312_s/management.pcap",
+            "counts": {
+              "packets": 0,
+              "tcp_packets": 0,
+              "udp_packets": 0,
+              "ip_fragment_packets": 0,
+              "tcp_payload_bytes": 0
+            },
+            "directions": {},
+            "first_epoch": null,
+            "last_epoch": null,
+            "duplicate_tcp_seq_and_length_packets": 0,
+            "scope": "Header counts, not image/frame counts. TCP byte total includes retransmissions and DDS overhead. Exact sequence/length duplicates are a diagnostic, not a full TCP retransmission analysis."
+          }
+        ],
+        "ue": [
+          {
+            "source": "/home/kong/so101/on_dpdkrf_20261119/runtime/demo_1119_211703_4312_s/userplane.pcap",
+            "counts": {
+              "packets": 433,
+              "tcp_packets": 433,
+              "udp_packets": 0,
+              "ip_fragment_packets": 0,
+              "tcp_payload_bytes": 219392
+            },
+            "directions": {
+              "10.45.0.44 -> 10.45.0.1": 268,
+              "10.45.0.1 -> 10.45.0.44": 165
+            },
+            "first_epoch": 1795094258.037587,
+            "last_epoch": 1795094264.501256,
+            "duplicate_tcp_seq_and_length_packets": 2,
+            "scope": "Header counts, not image/frame counts. TCP byte total includes retransmissions and DDS overhead. Exact sequence/length duplicates are a diagnostic, not a full TCP retransmission analysis."
+          },
+          {
+            "source": "/home/kong/so101/on_dpdkrf_20261119/runtime/demo_1119_211703_4312_s/management.pcap",
+            "counts": {
+              "packets": 0,
+              "tcp_packets": 0,
+              "udp_packets": 0,
+              "ip_fragment_packets": 0,
+              "tcp_payload_bytes": 0
+            },
+            "directions": {},
+            "first_epoch": null,
+            "last_epoch": null,
+            "duplicate_tcp_seq_and_length_packets": 0,
+            "scope": "Header counts, not image/frame counts. TCP byte total includes retransmissions and DDS overhead. Exact sequence/length duplicates are a diagnostic, not a full TCP retransmission analysis."
+          }
+        ]
+      },
+      "ended_unix": 1795094267.1485345
+    },
+    "so101_k6_17": {
+      "case": "so101_k6_17",
+      "mode": "shadow",
+      "requested_seconds": 30,
+      "requested_steps": null,
+      "selection": {
+        "checkpoint": "080000",
+        "model_id": "cdc1c9b6a6e4b68b4c48659f655f4f0a6cd3a20960ba1b6b63c3e939f75acf42",
+        "action_steps": 25
+      },
+      "iperf": false,
+      "radio_profile_sha256": "4651fd996f53f3a05f154c4626d395aa56dfe3796c8f0d95b9193fa2582c7eba",
+      "status": "complete",
+      "hosts": {
+        "gnb": {
+          "radio_identity": {
+            "pid": 3876256,
+            "start_ticks": 68391258,
+            "boot_id": "b63ed587-dde9-4515-9522-f07fb7fa9412"
+          },
+          "interface": "ogstun",
+          "ip": "10.45.0.1",
+          "manifest_verified": true,
+          "exe_sha256": "6190e36c59956c472e56f4e9b9c7b01c0dd3bae3e7e0327cf8a4302f5c4e56d7",
+          "peer": "10.45.0.44",
+          "route": {
+            "dst": "10.45.0.44",
+            "from": "10.45.0.1",
+            "dev": "ogstun",
+            "flags": [],
+            "uid": 1001,
+            "cache": []
+          }
+        },
+        "ue": {
+          "radio_identity": {
+            "pid": 674823,
+            "start_ticks": 68348764,
+            "boot_id": "dfcb031e-225a-461a-a740-74d2a123daba"
+          },
+          "interface": "oaitun_ue1",
+          "ip": "10.45.0.44",
+          "manifest_verified": true,
+          "exe_sha256": "9ecef4a8b5270c5cc242cbd660aa76df5aeffb31296fcdddf6b8cadb6b4d50be",
+          "peer": "10.45.0.1",
+          "route": {
+            "dst": "10.45.0.1",
+            "from": "10.45.0.44",
+            "dev": "oaitun_ue1",
+            "table": "9999",
+            "flags": [],
+            "uid": 1001,
+            "cache": []
+          }
+        }
+      },
+      "execution_readiness": true,
+      "ue_session": {
+        "case": "so101_k6_17",
+        "role": "ue",
+        "started_unix": 1795094923.3830388,
+        "mode": "shadow",
+        "automatic_restart": false,
+        "selection": {
+          "checkpoint": "080000",
+          "model_id": "cdc1c9b6a6e4b68b4c48659f655f4f0a6cd3a20960ba1b6b63c3e939f75acf42",
+          "action_steps": 25
+        },
+        "requested_steps": null,
+        "camera_profile": {
+          "fixed": {
+            "auto": 1,
+            "exposure": 200
+          },
+          "handeye": {
+            "auto": 1,
+            "exposure": 200
+          }
+        },
+        "exit": 0,
+        "camera_restored": {
+          "fixed": {
+            "auto": 3,
+            "exposure": 313
+          },
+          "handeye": {
+            "auto": 3,
+            "exposure": 313
+          }
+        },
+        "ended_unix": 1795094962.9658983
+      },
+      "controller": {
+        "status": "complete",
+        "error": "",
+        "mode": "shadow",
+        "completed_steps": 552,
+        "started_monotonic_ns": 683510722042029,
+        "finished_monotonic_ns": 683540745545701,
+        "elapsed_seconds": 30.023503672,
+        "requests": 23,
+        "responses": 23,
+        "model_id": "cdc1c9b6a6e4b68b4c48659f655f4f0a6cd3a20960ba1b6b63c3e939f75acf42",
+        "motor_commands_sent": 0,
+        "note": "Replay/shadow are not grasp-success tests. Torque is NOT automatically disabled on disconnect."
+      },
+      "cleanup": {
+        "ue": "stopped",
+        "gnb": "stopped"
+      },
+      "capture_audit": {
+        "gnb": [
+          {
+            "source": "/home/yuzhuo/fix_oran/so101_on_dpdkrf_20261119/runtime/so101_k6_17/userplane.pcap",
+            "counts": {
+              "packets": 4820,
+              "tcp_packets": 4820,
+              "udp_packets": 0,
+              "ip_fragment_packets": 0,
+              "tcp_payload_bytes": 4338172
+            },
+            "directions": {
+              "10.45.0.44 -> 10.45.0.1": 3193,
+              "10.45.0.1 -> 10.45.0.44": 1627
+            },
+            "first_epoch": 1795094767.99786,
+            "last_epoch": 1795094806.356817,
+            "duplicate_tcp_seq_and_length_packets": 4,
+            "scope": "Header counts, not image/frame counts. TCP byte total includes retransmissions and DDS overhead. Exact sequence/length duplicates are a diagnostic, not a full TCP retransmission analysis."
+          },
+          {
+            "source": "/home/yuzhuo/fix_oran/so101_on_dpdkrf_20261119/runtime/so101_k6_17/management.pcap",
+            "counts": {
+              "packets": 0,
+              "tcp_packets": 0,
+              "udp_packets": 0,
+              "ip_fragment_packets": 0,
+              "tcp_payload_bytes": 0
+            },
+            "directions": {},
+            "first_epoch": null,
+            "last_epoch": null,
+            "duplicate_tcp_seq_and_length_packets": 0,
+            "scope": "Header counts, not image/frame counts. TCP byte total includes retransmissions and DDS overhead. Exact sequence/length duplicates are a diagnostic, not a full TCP retransmission analysis."
+          }
+        ],
+        "ue": [
+          {
+            "source": "/home/kong/so101/on_dpdkrf_20261119/runtime/so101_k6_17/userplane.pcap",
+            "counts": {
+              "packets": 4820,
+              "tcp_packets": 4820,
+              "udp_packets": 0,
+              "ip_fragment_packets": 0,
+              "tcp_payload_bytes": 4338172
+            },
+            "directions": {
+              "10.45.0.44 -> 10.45.0.1": 3193,
+              "10.45.0.1 -> 10.45.0.44": 1627
+            },
+            "first_epoch": 1795094924.45765,
+            "last_epoch": 1795094962.811412,
+            "duplicate_tcp_seq_and_length_packets": 4,
+            "scope": "Header counts, not image/frame counts. TCP byte total includes retransmissions and DDS overhead. Exact sequence/length duplicates are a diagnostic, not a full TCP retransmission analysis."
+          },
+          {
+            "source": "/home/kong/so101/on_dpdkrf_20261119/runtime/so101_k6_17/management.pcap",
+            "counts": {
+              "packets": 0,
+              "tcp_packets": 0,
+              "udp_packets": 0,
+              "ip_fragment_packets": 0,
+              "tcp_payload_bytes": 0
+            },
+            "directions": {},
+            "first_epoch": null,
+            "last_epoch": null,
+            "duplicate_tcp_seq_and_length_packets": 0,
+            "scope": "Header counts, not image/frame counts. TCP byte total includes retransmissions and DDS overhead. Exact sequence/length duplicates are a diagnostic, not a full TCP retransmission analysis."
+          }
+        ]
+      },
+      "application_git": {
+        "gnb": "274b2bdce4bfefc55f26442a76c4a5cc1b586184",
+        "ue": "274b2bdce4bfefc55f26442a76c4a5cc1b586184"
+      },
+      "runtime_launcher_sha256": {
+        "gnb": {
+          "return_standby.py": "0b5a2ab9aa643db45e5f181b5d48c859c944972e4db5be7d20a85abdca76ee57",
+          "verify_equivalence.py": "60a1a4dbb18a8a5e64896357b26a9d0c5aae40c1154ccc68b3513bb1c489a34b",
+          "session_process.py": "7959882bdc5712d645a35d1e43b29fff7da1caac8b0c53ebe388985f9388d8be",
+          "audit_capture.py": "1769fe07189453820d4898077190bae28f87d8444d8ab53fd438e3ca8118653f",
+          "bridge.sh": "67b3923b5a9e260dbcd28427618d7f069eac9639d65a395441c1c50882bd673c",
+          "plot_stability.py": "5e4207f5ff566315a49f4a75f6af60f166efd15d5e143dc00749ba3010e66212",
+          "start_radio.py": "dbf1073d9350996f4f4a6dfc006279ffc88e2c7f3b03819af42e827553db561d",
+          "demo_options.py": "8a1a0e578d6d86578202e4fadd9d76c311f4ae168cbe44baebf274156395ac3b",
+          "fault_trial.py": "bb170b824a43f255fcc0710f55936304f7aa371ee9ee7e94cc6637706f5230cd",
+          "inspect_capture.py": "c87f7cb438ae9288f4e50ed249a5fe619ee0ff592c5aa8530ad12c83106af155",
+          "collect_results.py": "af8a89026c48806ec93b47d0fba4a40e3a4e98f809321b9d816a8fc1e551978a",
+          "radio_observer.py": "f303c9aa6c3d175bd47f72083a753bff93d6ffd1bda67c0b2b199372517f6da7",
+          "controller.sh": "107d61de126af7a187f63ec4deed1b95df5e92c9d094eaaa600791cfc506db29",
+          "stability_trial.py": "93d28f994c60d842ec899d451ad2397417b3100b57cdaeb6a0b9b3d81b6c34ee",
+          "capture_session.py": "f2e41c5f0be57b0f4e5a221cb0b019d98484106ff63b9815570398e4bd423dbb",
+          "start_ue.py": "29c2c9c0aba3cb7870758cdbb6168410982f7dc9307f4197e1110eff95866928",
+          "analyze_stability.py": "a35434dded06a2bb0d68f2c40ea457dbd1b85ba1f3cd1edbe2410b08a72396d3",
+          "build_interfaces.sh": "f5cda1d65bb10b921a353ed156b9539d5182258dbf88252e19310646c572c77c",
+          "start_gnb.py": "55a02fc22b3b37259ac174de802cf90a03fab15c03d0154add4152259e3fe8a9",
+          "demo_stack.py": "dbf1073d9350996f4f4a6dfc006279ffc88e2c7f3b03819af42e827553db561d",
+          "stop_demo_stack.py": "dbf1073d9350996f4f4a6dfc006279ffc88e2c7f3b03819af42e827553db561d",
+          "camera_profile.py": "ec2de04ce3b3558217140d67ffcbc06e3bb06a5f8bb47bf9aac1d23945d3caf0",
+          "model.sh": "604f029d92dca80ce212769b939e51dad50752325b0f134304c3e9cc48f8ac75",
+          "radio_guard.py": "416a8d749fe7bf6c012a90a48969719ebb9819c1d0130bcfddb6193f12591e1d"
+        },
+        "ue": {
+          "controller.sh": "107d61de126af7a187f63ec4deed1b95df5e92c9d094eaaa600791cfc506db29",
+          "return_standby.py": "0b5a2ab9aa643db45e5f181b5d48c859c944972e4db5be7d20a85abdca76ee57",
+          "inspect_capture.py": "c87f7cb438ae9288f4e50ed249a5fe619ee0ff592c5aa8530ad12c83106af155",
+          "model.sh": "604f029d92dca80ce212769b939e51dad50752325b0f134304c3e9cc48f8ac75",
+          "capture_session.py": "f2e41c5f0be57b0f4e5a221cb0b019d98484106ff63b9815570398e4bd423dbb",
+          "stop_demo_stack.py": "dbf1073d9350996f4f4a6dfc006279ffc88e2c7f3b03819af42e827553db561d",
+          "plot_stability.py": "5e4207f5ff566315a49f4a75f6af60f166efd15d5e143dc00749ba3010e66212",
+          "radio_guard.py": "416a8d749fe7bf6c012a90a48969719ebb9819c1d0130bcfddb6193f12591e1d",
+          "start_gnb.py": "55a02fc22b3b37259ac174de802cf90a03fab15c03d0154add4152259e3fe8a9",
+          "camera_profile.py": "ec2de04ce3b3558217140d67ffcbc06e3bb06a5f8bb47bf9aac1d23945d3caf0",
+          "radio_observer.py": "f303c9aa6c3d175bd47f72083a753bff93d6ffd1bda67c0b2b199372517f6da7",
+          "bridge.sh": "67b3923b5a9e260dbcd28427618d7f069eac9639d65a395441c1c50882bd673c",
+          "collect_results.py": "af8a89026c48806ec93b47d0fba4a40e3a4e98f809321b9d816a8fc1e551978a",
+          "session_process.py": "7959882bdc5712d645a35d1e43b29fff7da1caac8b0c53ebe388985f9388d8be",
+          "start_ue.py": "29c2c9c0aba3cb7870758cdbb6168410982f7dc9307f4197e1110eff95866928",
+          "analyze_stability.py": "a35434dded06a2bb0d68f2c40ea457dbd1b85ba1f3cd1edbe2410b08a72396d3",
+          "build_interfaces.sh": "f5cda1d65bb10b921a353ed156b9539d5182258dbf88252e19310646c572c77c",
+          "demo_stack.py": "dbf1073d9350996f4f4a6dfc006279ffc88e2c7f3b03819af42e827553db561d",
+          "stability_trial.py": "93d28f994c60d842ec899d451ad2397417b3100b57cdaeb6a0b9b3d81b6c34ee",
+          "demo_options.py": "8a1a0e578d6d86578202e4fadd9d76c311f4ae168cbe44baebf274156395ac3b",
+          "start_radio.py": "dbf1073d9350996f4f4a6dfc006279ffc88e2c7f3b03819af42e827553db561d",
+          "fault_trial.py": "bb170b824a43f255fcc0710f55936304f7aa371ee9ee7e94cc6637706f5230cd",
+          "audit_capture.py": "1769fe07189453820d4898077190bae28f87d8444d8ab53fd438e3ca8118653f",
+          "verify_equivalence.py": "60a1a4dbb18a8a5e64896357b26a9d0c5aae40c1154ccc68b3513bb1c489a34b"
+        }
+      },
+      "response_statistics": {
+        "count": 23,
+        "mean_ms": 152.6163223478261,
+        "p95_nearest_rank_ms": 187.456285,
+        "max_ms": 217.700275,
+        "failed_requests": 0
+      },
+      "max_output_gap_ms": 217.95747,
+      "received_image_luminance": {
+        "fixed": {
+          "mean_luma": 74.493828125,
+          "std_luma": 93.10286716674398
+        },
+        "handeye": {
+          "mean_luma": 76.40888346354167,
+          "std_luma": 61.25859595179372
+        }
+      },
+      "image_visibility_sanity_passed": true,
+      "readiness_scope": "Shadow timing and non-black image sanity only; operator must verify scene and reset before motion. Not grasp success.",
+      "user_plane_and_deadline_verified": true,
+      "ended_unix": 1795094966.172808
+    },
+    "so101_k6_18": {
+      "case": "so101_k6_18",
+      "mode": "shadow",
+      "requested_seconds": 30,
+      "requested_steps": null,
+      "selection": {
+        "checkpoint": "080000",
+        "model_id": "cdc1c9b6a6e4b68b4c48659f655f4f0a6cd3a20960ba1b6b63c3e939f75acf42",
+        "action_steps": 25
+      },
+      "iperf": false,
+      "radio_profile_sha256": "4651fd996f53f3a05f154c4626d395aa56dfe3796c8f0d95b9193fa2582c7eba",
+      "status": "complete",
+      "hosts": {
+        "gnb": {
+          "radio_identity": {
+            "pid": 3877451,
+            "start_ticks": 68401993,
+            "boot_id": "b63ed587-dde9-4515-9522-f07fb7fa9412"
+          },
+          "interface": "ogstun",
+          "ip": "10.45.0.1",
+          "manifest_verified": true,
+          "exe_sha256": "6190e36c59956c472e56f4e9b9c7b01c0dd3bae3e7e0327cf8a4302f5c4e56d7",
+          "peer": "10.45.0.44",
+          "route": {
+            "dst": "10.45.0.44",
+            "from": "10.45.0.1",
+            "dev": "ogstun",
+            "flags": [],
+            "uid": 1001,
+            "cache": []
+          }
+        },
+        "ue": {
+          "radio_identity": {
+            "pid": 675514,
+            "start_ticks": 68359502,
+            "boot_id": "dfcb031e-225a-461a-a740-74d2a123daba"
+          },
+          "interface": "oaitun_ue1",
+          "ip": "10.45.0.44",
+          "manifest_verified": true,
+          "exe_sha256": "9ecef4a8b5270c5cc242cbd660aa76df5aeffb31296fcdddf6b8cadb6b4d50be",
+          "peer": "10.45.0.1",
+          "route": {
+            "dst": "10.45.0.1",
+            "from": "10.45.0.44",
+            "dev": "oaitun_ue1",
+            "table": "9999",
+            "flags": [],
+            "uid": 1001,
+            "cache": []
+          }
+        }
+      },
+      "execution_readiness": false,
+      "ue_session": {
+        "case": "so101_k6_18",
+        "role": "ue",
+        "started_unix": 1795095030.4426813,
+        "mode": "shadow",
+        "automatic_restart": false,
+        "selection": {
+          "checkpoint": "080000",
+          "model_id": "cdc1c9b6a6e4b68b4c48659f655f4f0a6cd3a20960ba1b6b63c3e939f75acf42",
+          "action_steps": 25
+        },
+        "requested_steps": null,
+        "camera_profile": {
+          "fixed": {
+            "auto": 1,
+            "exposure": 200
+          },
+          "handeye": {
+            "auto": 1,
+            "exposure": 200
+          }
+        },
+        "exit": 0,
+        "camera_restored": {
+          "fixed": {
+            "auto": 3,
+            "exposure": 313
+          },
+          "handeye": {
+            "auto": 3,
+            "exposure": 313
+          }
+        },
+        "ended_unix": 1795095067.026293
+      },
+      "controller": {
+        "status": "complete",
+        "error": "",
+        "mode": "shadow",
+        "completed_steps": 544,
+        "started_monotonic_ns": 683615000527152,
+        "finished_monotonic_ns": 683645013440095,
+        "elapsed_seconds": 30.012912943,
+        "requests": 22,
+        "responses": 22,
+        "model_id": "cdc1c9b6a6e4b68b4c48659f655f4f0a6cd3a20960ba1b6b63c3e939f75acf42",
+        "motor_commands_sent": 0,
+        "note": "Replay/shadow are not grasp-success tests. Torque is NOT automatically disabled on disconnect."
+      },
+      "cleanup": {
+        "ue": "stopped",
+        "gnb": "stopped"
+      },
+      "capture_audit": {
+        "gnb": [
+          {
+            "source": "/home/yuzhuo/fix_oran/so101_on_dpdkrf_20261119/runtime/so101_k6_18/userplane.pcap",
+            "counts": {
+              "packets": 4526,
+              "tcp_packets": 4526,
+              "udp_packets": 0,
+              "ip_fragment_packets": 0,
+              "tcp_payload_bytes": 4136576
+            },
+            "directions": {
+              "10.45.0.44 -> 10.45.0.1": 3034,
+              "10.45.0.1 -> 10.45.0.44": 1492
+            },
+            "first_epoch": 1795094875.066966,
+            "last_epoch": 1795094910.27241,
+            "duplicate_tcp_seq_and_length_packets": 2,
+            "scope": "Header counts, not image/frame counts. TCP byte total includes retransmissions and DDS overhead. Exact sequence/length duplicates are a diagnostic, not a full TCP retransmission analysis."
+          },
+          {
+            "source": "/home/yuzhuo/fix_oran/so101_on_dpdkrf_20261119/runtime/so101_k6_18/management.pcap",
+            "counts": {
+              "packets": 0,
+              "tcp_packets": 0,
+              "udp_packets": 0,
+              "ip_fragment_packets": 0,
+              "tcp_payload_bytes": 0
+            },
+            "directions": {},
+            "first_epoch": null,
+            "last_epoch": null,
+            "duplicate_tcp_seq_and_length_packets": 0,
+            "scope": "Header counts, not image/frame counts. TCP byte total includes retransmissions and DDS overhead. Exact sequence/length duplicates are a diagnostic, not a full TCP retransmission analysis."
+          }
+        ],
+        "ue": [
+          {
+            "source": "/home/kong/so101/on_dpdkrf_20261119/runtime/so101_k6_18/userplane.pcap",
+            "counts": {
+              "packets": 4530,
+              "tcp_packets": 4530,
+              "udp_packets": 0,
+              "ip_fragment_packets": 0,
+              "tcp_payload_bytes": 4142368
+            },
+            "directions": {
+              "10.45.0.44 -> 10.45.0.1": 3038,
+              "10.45.0.1 -> 10.45.0.44": 1492
+            },
+            "first_epoch": 1795095031.513814,
+            "last_epoch": 1795095066.732389,
+            "duplicate_tcp_seq_and_length_packets": 6,
+            "scope": "Header counts, not image/frame counts. TCP byte total includes retransmissions and DDS overhead. Exact sequence/length duplicates are a diagnostic, not a full TCP retransmission analysis."
+          },
+          {
+            "source": "/home/kong/so101/on_dpdkrf_20261119/runtime/so101_k6_18/management.pcap",
+            "counts": {
+              "packets": 0,
+              "tcp_packets": 0,
+              "udp_packets": 0,
+              "ip_fragment_packets": 0,
+              "tcp_payload_bytes": 0
+            },
+            "directions": {},
+            "first_epoch": null,
+            "last_epoch": null,
+            "duplicate_tcp_seq_and_length_packets": 0,
+            "scope": "Header counts, not image/frame counts. TCP byte total includes retransmissions and DDS overhead. Exact sequence/length duplicates are a diagnostic, not a full TCP retransmission analysis."
+          }
+        ]
+      },
+      "application_git": {
+        "gnb": "274b2bdce4bfefc55f26442a76c4a5cc1b586184",
+        "ue": "274b2bdce4bfefc55f26442a76c4a5cc1b586184"
+      },
+      "runtime_launcher_sha256": {
+        "gnb": {
+          "return_standby.py": "0b5a2ab9aa643db45e5f181b5d48c859c944972e4db5be7d20a85abdca76ee57",
+          "verify_equivalence.py": "60a1a4dbb18a8a5e64896357b26a9d0c5aae40c1154ccc68b3513bb1c489a34b",
+          "session_process.py": "7959882bdc5712d645a35d1e43b29fff7da1caac8b0c53ebe388985f9388d8be",
+          "audit_capture.py": "1769fe07189453820d4898077190bae28f87d8444d8ab53fd438e3ca8118653f",
+          "bridge.sh": "67b3923b5a9e260dbcd28427618d7f069eac9639d65a395441c1c50882bd673c",
+          "plot_stability.py": "5e4207f5ff566315a49f4a75f6af60f166efd15d5e143dc00749ba3010e66212",
+          "start_radio.py": "dbf1073d9350996f4f4a6dfc006279ffc88e2c7f3b03819af42e827553db561d",
+          "demo_options.py": "8a1a0e578d6d86578202e4fadd9d76c311f4ae168cbe44baebf274156395ac3b",
+          "fault_trial.py": "bb170b824a43f255fcc0710f55936304f7aa371ee9ee7e94cc6637706f5230cd",
+          "inspect_capture.py": "c87f7cb438ae9288f4e50ed249a5fe619ee0ff592c5aa8530ad12c83106af155",
+          "collect_results.py": "af8a89026c48806ec93b47d0fba4a40e3a4e98f809321b9d816a8fc1e551978a",
+          "radio_observer.py": "f303c9aa6c3d175bd47f72083a753bff93d6ffd1bda67c0b2b199372517f6da7",
+          "controller.sh": "107d61de126af7a187f63ec4deed1b95df5e92c9d094eaaa600791cfc506db29",
+          "stability_trial.py": "93d28f994c60d842ec899d451ad2397417b3100b57cdaeb6a0b9b3d81b6c34ee",
+          "capture_session.py": "f2e41c5f0be57b0f4e5a221cb0b019d98484106ff63b9815570398e4bd423dbb",
+          "start_ue.py": "29c2c9c0aba3cb7870758cdbb6168410982f7dc9307f4197e1110eff95866928",
+          "analyze_stability.py": "a35434dded06a2bb0d68f2c40ea457dbd1b85ba1f3cd1edbe2410b08a72396d3",
+          "build_interfaces.sh": "f5cda1d65bb10b921a353ed156b9539d5182258dbf88252e19310646c572c77c",
+          "start_gnb.py": "55a02fc22b3b37259ac174de802cf90a03fab15c03d0154add4152259e3fe8a9",
+          "demo_stack.py": "dbf1073d9350996f4f4a6dfc006279ffc88e2c7f3b03819af42e827553db561d",
+          "stop_demo_stack.py": "dbf1073d9350996f4f4a6dfc006279ffc88e2c7f3b03819af42e827553db561d",
+          "camera_profile.py": "ec2de04ce3b3558217140d67ffcbc06e3bb06a5f8bb47bf9aac1d23945d3caf0",
+          "model.sh": "604f029d92dca80ce212769b939e51dad50752325b0f134304c3e9cc48f8ac75",
+          "radio_guard.py": "416a8d749fe7bf6c012a90a48969719ebb9819c1d0130bcfddb6193f12591e1d"
+        },
+        "ue": {
+          "controller.sh": "107d61de126af7a187f63ec4deed1b95df5e92c9d094eaaa600791cfc506db29",
+          "return_standby.py": "0b5a2ab9aa643db45e5f181b5d48c859c944972e4db5be7d20a85abdca76ee57",
+          "inspect_capture.py": "c87f7cb438ae9288f4e50ed249a5fe619ee0ff592c5aa8530ad12c83106af155",
+          "model.sh": "604f029d92dca80ce212769b939e51dad50752325b0f134304c3e9cc48f8ac75",
+          "capture_session.py": "f2e41c5f0be57b0f4e5a221cb0b019d98484106ff63b9815570398e4bd423dbb",
+          "stop_demo_stack.py": "dbf1073d9350996f4f4a6dfc006279ffc88e2c7f3b03819af42e827553db561d",
+          "plot_stability.py": "5e4207f5ff566315a49f4a75f6af60f166efd15d5e143dc00749ba3010e66212",
+          "radio_guard.py": "416a8d749fe7bf6c012a90a48969719ebb9819c1d0130bcfddb6193f12591e1d",
+          "start_gnb.py": "55a02fc22b3b37259ac174de802cf90a03fab15c03d0154add4152259e3fe8a9",
+          "camera_profile.py": "ec2de04ce3b3558217140d67ffcbc06e3bb06a5f8bb47bf9aac1d23945d3caf0",
+          "radio_observer.py": "f303c9aa6c3d175bd47f72083a753bff93d6ffd1bda67c0b2b199372517f6da7",
+          "bridge.sh": "67b3923b5a9e260dbcd28427618d7f069eac9639d65a395441c1c50882bd673c",
+          "collect_results.py": "af8a89026c48806ec93b47d0fba4a40e3a4e98f809321b9d816a8fc1e551978a",
+          "session_process.py": "7959882bdc5712d645a35d1e43b29fff7da1caac8b0c53ebe388985f9388d8be",
+          "start_ue.py": "29c2c9c0aba3cb7870758cdbb6168410982f7dc9307f4197e1110eff95866928",
+          "analyze_stability.py": "a35434dded06a2bb0d68f2c40ea457dbd1b85ba1f3cd1edbe2410b08a72396d3",
+          "build_interfaces.sh": "f5cda1d65bb10b921a353ed156b9539d5182258dbf88252e19310646c572c77c",
+          "demo_stack.py": "dbf1073d9350996f4f4a6dfc006279ffc88e2c7f3b03819af42e827553db561d",
+          "stability_trial.py": "93d28f994c60d842ec899d451ad2397417b3100b57cdaeb6a0b9b3d81b6c34ee",
+          "demo_options.py": "8a1a0e578d6d86578202e4fadd9d76c311f4ae168cbe44baebf274156395ac3b",
+          "start_radio.py": "dbf1073d9350996f4f4a6dfc006279ffc88e2c7f3b03819af42e827553db561d",
+          "fault_trial.py": "bb170b824a43f255fcc0710f55936304f7aa371ee9ee7e94cc6637706f5230cd",
+          "audit_capture.py": "1769fe07189453820d4898077190bae28f87d8444d8ab53fd438e3ca8118653f",
+          "verify_equivalence.py": "60a1a4dbb18a8a5e64896357b26a9d0c5aae40c1154ccc68b3513bb1c489a34b"
+        }
+      },
+      "response_statistics": {
+        "count": 22,
+        "mean_ms": 175.02201909090908,
+        "p95_nearest_rank_ms": 262.881064,
+        "max_ms": 297.598993,
+        "failed_requests": 0
+      },
+      "max_output_gap_ms": 297.857133,
+      "received_image_luminance": {
+        "fixed": {
+          "mean_luma": 74.46450520833334,
+          "std_luma": 93.12008937284837
+        },
+        "handeye": {
+          "mean_luma": 76.39148763020833,
+          "std_luma": 61.239116346489965
+        }
+      },
+      "image_visibility_sanity_passed": true,
+      "readiness_scope": "Shadow timing and non-black image sanity only; operator must verify scene and reset before motion. Not grasp success.",
+      "user_plane_and_deadline_verified": true,
+      "ended_unix": 1795095071.065461
+    },
+    "so101_k4control19": {
+      "case": "so101_k4control19",
+      "mode": "shadow",
+      "requested_seconds": 30,
+      "requested_steps": null,
+      "selection": {
+        "checkpoint": "080000",
+        "model_id": "cdc1c9b6a6e4b68b4c48659f655f4f0a6cd3a20960ba1b6b63c3e939f75acf42",
+        "action_steps": 25
+      },
+      "iperf": false,
+      "radio_profile_sha256": "1897951d01323e56eb62afb6a76c716809b1ff7f31ef9e9e8d6554cbf647bb0d",
+      "status": "complete",
+      "hosts": {
+        "gnb": {
+          "radio_identity": {
+            "pid": 3878531,
+            "start_ticks": 68411702,
+            "boot_id": "b63ed587-dde9-4515-9522-f07fb7fa9412"
+          },
+          "interface": "ogstun",
+          "ip": "10.45.0.1",
+          "manifest_verified": true,
+          "exe_sha256": "6190e36c59956c472e56f4e9b9c7b01c0dd3bae3e7e0327cf8a4302f5c4e56d7",
+          "peer": "10.45.0.44",
+          "route": {
+            "dst": "10.45.0.44",
+            "from": "10.45.0.1",
+            "dev": "ogstun",
+            "flags": [],
+            "uid": 1001,
+            "cache": []
+          }
+        },
+        "ue": {
+          "radio_identity": {
+            "pid": 676249,
+            "start_ticks": 68369212,
+            "boot_id": "dfcb031e-225a-461a-a740-74d2a123daba"
+          },
+          "interface": "oaitun_ue1",
+          "ip": "10.45.0.44",
+          "manifest_verified": true,
+          "exe_sha256": "9ecef4a8b5270c5cc242cbd660aa76df5aeffb31296fcdddf6b8cadb6b4d50be",
+          "peer": "10.45.0.1",
+          "route": {
+            "dst": "10.45.0.1",
+            "from": "10.45.0.44",
+            "dev": "oaitun_ue1",
+            "table": "9999",
+            "flags": [],
+            "uid": 1001,
+            "cache": []
+          }
+        }
+      },
+      "execution_readiness": true,
+      "ue_session": {
+        "case": "so101_k4control19",
+        "role": "ue",
+        "started_unix": 1795095126.309158,
+        "mode": "shadow",
+        "automatic_restart": false,
+        "selection": {
+          "checkpoint": "080000",
+          "model_id": "cdc1c9b6a6e4b68b4c48659f655f4f0a6cd3a20960ba1b6b63c3e939f75acf42",
+          "action_steps": 25
+        },
+        "requested_steps": null,
+        "camera_profile": {
+          "fixed": {
+            "auto": 1,
+            "exposure": 200
+          },
+          "handeye": {
+            "auto": 1,
+            "exposure": 200
+          }
+        },
+        "exit": 0,
+        "camera_restored": {
+          "fixed": {
+            "auto": 3,
+            "exposure": 313
+          },
+          "handeye": {
+            "auto": 3,
+            "exposure": 313
+          }
+        },
+        "ended_unix": 1795095166.0946662
+      },
+      "controller": {
+        "status": "complete",
+        "error": "",
+        "mode": "shadow",
+        "completed_steps": 556,
+        "started_monotonic_ns": 683714084776511,
+        "finished_monotonic_ns": 683744093132201,
+        "elapsed_seconds": 30.00835569,
+        "requests": 23,
+        "responses": 23,
+        "model_id": "cdc1c9b6a6e4b68b4c48659f655f4f0a6cd3a20960ba1b6b63c3e939f75acf42",
+        "motor_commands_sent": 0,
+        "note": "Replay/shadow are not grasp-success tests. Torque is NOT automatically disabled on disconnect."
+      },
+      "cleanup": {
+        "ue": "stopped",
+        "gnb": "stopped"
+      },
+      "capture_audit": {
+        "gnb": [
+          {
+            "source": "/home/yuzhuo/fix_oran/so101_on_dpdkrf_20261119/runtime/so101_k4control19/userplane.pcap",
+            "counts": {
+              "packets": 4751,
+              "tcp_packets": 4751,
+              "udp_packets": 0,
+              "ip_fragment_packets": 0,
+              "tcp_payload_bytes": 4320158
+            },
+            "directions": {
+              "10.45.0.44 -> 10.45.0.1": 3174,
+              "10.45.0.1 -> 10.45.0.44": 1577
+            },
+            "first_epoch": 1795094970.918549,
+            "last_epoch": 1795095009.497041,
+            "duplicate_tcp_seq_and_length_packets": 0,
+            "scope": "Header counts, not image/frame counts. TCP byte total includes retransmissions and DDS overhead. Exact sequence/length duplicates are a diagnostic, not a full TCP retransmission analysis."
+          },
+          {
+            "source": "/home/yuzhuo/fix_oran/so101_on_dpdkrf_20261119/runtime/so101_k4control19/management.pcap",
+            "counts": {
+              "packets": 0,
+              "tcp_packets": 0,
+              "udp_packets": 0,
+              "ip_fragment_packets": 0,
+              "tcp_payload_bytes": 0
+            },
+            "directions": {},
+            "first_epoch": null,
+            "last_epoch": null,
+            "duplicate_tcp_seq_and_length_packets": 0,
+            "scope": "Header counts, not image/frame counts. TCP byte total includes retransmissions and DDS overhead. Exact sequence/length duplicates are a diagnostic, not a full TCP retransmission analysis."
+          }
+        ],
+        "ue": [
+          {
+            "source": "/home/kong/so101/on_dpdkrf_20261119/runtime/so101_k4control19/userplane.pcap",
+            "counts": {
+              "packets": 4751,
+              "tcp_packets": 4751,
+              "udp_packets": 0,
+              "ip_fragment_packets": 0,
+              "tcp_payload_bytes": 4320158
+            },
+            "directions": {
+              "10.45.0.44 -> 10.45.0.1": 3174,
+              "10.45.0.1 -> 10.45.0.44": 1577
+            },
+            "first_epoch": 1795095127.380246,
+            "last_epoch": 1795095165.95466,
+            "duplicate_tcp_seq_and_length_packets": 0,
+            "scope": "Header counts, not image/frame counts. TCP byte total includes retransmissions and DDS overhead. Exact sequence/length duplicates are a diagnostic, not a full TCP retransmission analysis."
+          },
+          {
+            "source": "/home/kong/so101/on_dpdkrf_20261119/runtime/so101_k4control19/management.pcap",
+            "counts": {
+              "packets": 0,
+              "tcp_packets": 0,
+              "udp_packets": 0,
+              "ip_fragment_packets": 0,
+              "tcp_payload_bytes": 0
+            },
+            "directions": {},
+            "first_epoch": null,
+            "last_epoch": null,
+            "duplicate_tcp_seq_and_length_packets": 0,
+            "scope": "Header counts, not image/frame counts. TCP byte total includes retransmissions and DDS overhead. Exact sequence/length duplicates are a diagnostic, not a full TCP retransmission analysis."
+          }
+        ]
+      },
+      "application_git": {
+        "gnb": "274b2bdce4bfefc55f26442a76c4a5cc1b586184",
+        "ue": "274b2bdce4bfefc55f26442a76c4a5cc1b586184"
+      },
+      "runtime_launcher_sha256": {
+        "gnb": {
+          "return_standby.py": "0b5a2ab9aa643db45e5f181b5d48c859c944972e4db5be7d20a85abdca76ee57",
+          "verify_equivalence.py": "60a1a4dbb18a8a5e64896357b26a9d0c5aae40c1154ccc68b3513bb1c489a34b",
+          "session_process.py": "7959882bdc5712d645a35d1e43b29fff7da1caac8b0c53ebe388985f9388d8be",
+          "audit_capture.py": "1769fe07189453820d4898077190bae28f87d8444d8ab53fd438e3ca8118653f",
+          "bridge.sh": "67b3923b5a9e260dbcd28427618d7f069eac9639d65a395441c1c50882bd673c",
+          "plot_stability.py": "5e4207f5ff566315a49f4a75f6af60f166efd15d5e143dc00749ba3010e66212",
+          "start_radio.py": "dbf1073d9350996f4f4a6dfc006279ffc88e2c7f3b03819af42e827553db561d",
+          "demo_options.py": "8a1a0e578d6d86578202e4fadd9d76c311f4ae168cbe44baebf274156395ac3b",
+          "fault_trial.py": "bb170b824a43f255fcc0710f55936304f7aa371ee9ee7e94cc6637706f5230cd",
+          "inspect_capture.py": "c87f7cb438ae9288f4e50ed249a5fe619ee0ff592c5aa8530ad12c83106af155",
+          "collect_results.py": "af8a89026c48806ec93b47d0fba4a40e3a4e98f809321b9d816a8fc1e551978a",
+          "radio_observer.py": "f303c9aa6c3d175bd47f72083a753bff93d6ffd1bda67c0b2b199372517f6da7",
+          "controller.sh": "107d61de126af7a187f63ec4deed1b95df5e92c9d094eaaa600791cfc506db29",
+          "stability_trial.py": "93d28f994c60d842ec899d451ad2397417b3100b57cdaeb6a0b9b3d81b6c34ee",
+          "capture_session.py": "f2e41c5f0be57b0f4e5a221cb0b019d98484106ff63b9815570398e4bd423dbb",
+          "start_ue.py": "29c2c9c0aba3cb7870758cdbb6168410982f7dc9307f4197e1110eff95866928",
+          "analyze_stability.py": "a35434dded06a2bb0d68f2c40ea457dbd1b85ba1f3cd1edbe2410b08a72396d3",
+          "build_interfaces.sh": "f5cda1d65bb10b921a353ed156b9539d5182258dbf88252e19310646c572c77c",
+          "start_gnb.py": "55a02fc22b3b37259ac174de802cf90a03fab15c03d0154add4152259e3fe8a9",
+          "demo_stack.py": "dbf1073d9350996f4f4a6dfc006279ffc88e2c7f3b03819af42e827553db561d",
+          "stop_demo_stack.py": "dbf1073d9350996f4f4a6dfc006279ffc88e2c7f3b03819af42e827553db561d",
+          "camera_profile.py": "ec2de04ce3b3558217140d67ffcbc06e3bb06a5f8bb47bf9aac1d23945d3caf0",
+          "model.sh": "604f029d92dca80ce212769b939e51dad50752325b0f134304c3e9cc48f8ac75",
+          "radio_guard.py": "416a8d749fe7bf6c012a90a48969719ebb9819c1d0130bcfddb6193f12591e1d"
+        },
+        "ue": {
+          "controller.sh": "107d61de126af7a187f63ec4deed1b95df5e92c9d094eaaa600791cfc506db29",
+          "return_standby.py": "0b5a2ab9aa643db45e5f181b5d48c859c944972e4db5be7d20a85abdca76ee57",
+          "inspect_capture.py": "c87f7cb438ae9288f4e50ed249a5fe619ee0ff592c5aa8530ad12c83106af155",
+          "model.sh": "604f029d92dca80ce212769b939e51dad50752325b0f134304c3e9cc48f8ac75",
+          "capture_session.py": "f2e41c5f0be57b0f4e5a221cb0b019d98484106ff63b9815570398e4bd423dbb",
+          "stop_demo_stack.py": "dbf1073d9350996f4f4a6dfc006279ffc88e2c7f3b03819af42e827553db561d",
+          "plot_stability.py": "5e4207f5ff566315a49f4a75f6af60f166efd15d5e143dc00749ba3010e66212",
+          "radio_guard.py": "416a8d749fe7bf6c012a90a48969719ebb9819c1d0130bcfddb6193f12591e1d",
+          "start_gnb.py": "55a02fc22b3b37259ac174de802cf90a03fab15c03d0154add4152259e3fe8a9",
+          "camera_profile.py": "ec2de04ce3b3558217140d67ffcbc06e3bb06a5f8bb47bf9aac1d23945d3caf0",
+          "radio_observer.py": "f303c9aa6c3d175bd47f72083a753bff93d6ffd1bda67c0b2b199372517f6da7",
+          "bridge.sh": "67b3923b5a9e260dbcd28427618d7f069eac9639d65a395441c1c50882bd673c",
+          "collect_results.py": "af8a89026c48806ec93b47d0fba4a40e3a4e98f809321b9d816a8fc1e551978a",
+          "session_process.py": "7959882bdc5712d645a35d1e43b29fff7da1caac8b0c53ebe388985f9388d8be",
+          "start_ue.py": "29c2c9c0aba3cb7870758cdbb6168410982f7dc9307f4197e1110eff95866928",
+          "analyze_stability.py": "a35434dded06a2bb0d68f2c40ea457dbd1b85ba1f3cd1edbe2410b08a72396d3",
+          "build_interfaces.sh": "f5cda1d65bb10b921a353ed156b9539d5182258dbf88252e19310646c572c77c",
+          "demo_stack.py": "dbf1073d9350996f4f4a6dfc006279ffc88e2c7f3b03819af42e827553db561d",
+          "stability_trial.py": "93d28f994c60d842ec899d451ad2397417b3100b57cdaeb6a0b9b3d81b6c34ee",
+          "demo_options.py": "8a1a0e578d6d86578202e4fadd9d76c311f4ae168cbe44baebf274156395ac3b",
+          "start_radio.py": "dbf1073d9350996f4f4a6dfc006279ffc88e2c7f3b03819af42e827553db561d",
+          "fault_trial.py": "bb170b824a43f255fcc0710f55936304f7aa371ee9ee7e94cc6637706f5230cd",
+          "audit_capture.py": "1769fe07189453820d4898077190bae28f87d8444d8ab53fd438e3ca8118653f",
+          "verify_equivalence.py": "60a1a4dbb18a8a5e64896357b26a9d0c5aae40c1154ccc68b3513bb1c489a34b"
+        }
+      },
+      "response_statistics": {
+        "count": 23,
+        "mean_ms": 143.52914326086957,
+        "p95_nearest_rank_ms": 182.398724,
+        "max_ms": 192.081557,
+        "failed_requests": 0
+      },
+      "max_output_gap_ms": 192.345031,
+      "received_image_luminance": {
+        "fixed": {
+          "mean_luma": 74.57801106770833,
+          "std_luma": 93.09160755592434
+        },
+        "handeye": {
+          "mean_luma": 76.41066080729166,
+          "std_luma": 61.23447364024802
+        }
+      },
+      "image_visibility_sanity_passed": true,
+      "readiness_scope": "Shadow timing and non-black image sanity only; operator must verify scene and reset before motion. Not grasp success.",
+      "user_plane_and_deadline_verified": true,
+      "ended_unix": 1795095168.7982316
+    },
+    "demo_1119_213915_d6c7_s": {
+      "case": "demo_1119_213915_d6c7_s",
+      "mode": "shadow",
+      "requested_seconds": 30,
+      "requested_steps": null,
+      "selection": {
+        "checkpoint": "080000",
+        "model_id": "cdc1c9b6a6e4b68b4c48659f655f4f0a6cd3a20960ba1b6b63c3e939f75acf42",
+        "action_steps": 25
+      },
+      "iperf": false,
+      "radio_profile_sha256": "1897951d01323e56eb62afb6a76c716809b1ff7f31ef9e9e8d6554cbf647bb0d",
+      "status": "failed",
+      "hosts": {
+        "gnb": {
+          "radio_identity": {
+            "pid": 3881019,
+            "start_ticks": 68457481,
+            "boot_id": "b63ed587-dde9-4515-9522-f07fb7fa9412"
+          },
+          "interface": "ogstun",
+          "ip": "10.45.0.1",
+          "manifest_verified": true,
+          "exe_sha256": "6190e36c59956c472e56f4e9b9c7b01c0dd3bae3e7e0327cf8a4302f5c4e56d7",
+          "peer": "10.45.0.44",
+          "route": {
+            "dst": "10.45.0.44",
+            "from": "10.45.0.1",
+            "dev": "ogstun",
+            "flags": [],
+            "uid": 1001,
+            "cache": []
+          }
+        },
+        "ue": {
+          "radio_identity": {
+            "pid": 677543,
+            "start_ticks": 68414992,
+            "boot_id": "dfcb031e-225a-461a-a740-74d2a123daba"
+          },
+          "interface": "oaitun_ue1",
+          "ip": "10.45.0.44",
+          "manifest_verified": true,
+          "exe_sha256": "9ecef4a8b5270c5cc242cbd660aa76df5aeffb31296fcdddf6b8cadb6b4d50be",
+          "peer": "10.45.0.1",
+          "route": {
+            "dst": "10.45.0.1",
+            "from": "10.45.0.44",
+            "dev": "oaitun_ue1",
+            "table": "9999",
+            "flags": [],
+            "uid": 1001,
+            "cache": []
+          }
+        }
+      },
+      "execution_readiness": false,
+      "ue_session": {
+        "case": "demo_1119_213915_d6c7_s",
+        "role": "ue",
+        "started_unix": 1795095602.1032743,
+        "mode": "shadow",
+        "automatic_restart": false,
+        "selection": {
+          "checkpoint": "080000",
+          "model_id": "cdc1c9b6a6e4b68b4c48659f655f4f0a6cd3a20960ba1b6b63c3e939f75acf42",
+          "action_steps": 25
+        },
+        "requested_steps": null,
+        "camera_profile": {
+          "fixed": {
+            "auto": 1,
+            "exposure": 200
+          },
+          "handeye": {
+            "auto": 1,
+            "exposure": 200
+          }
+        },
+        "exit": 1,
+        "camera_restored": {
+          "fixed": {
+            "auto": 3,
+            "exposure": 313
+          },
+          "handeye": {
+            "auto": 3,
+            "exposure": 313
+          }
+        },
+        "ended_unix": 1795095628.485282
+      },
+      "controller": {
+        "status": "failed",
+        "error": "TimeoutError: timed out",
+        "mode": "shadow",
+        "completed_steps": 275,
+        "started_monotonic_ns": 684189859472370,
+        "finished_monotonic_ns": 684206037885272,
+        "elapsed_seconds": 16.178412902,
+        "requests": 12,
+        "responses": 11,
+        "model_id": "cdc1c9b6a6e4b68b4c48659f655f4f0a6cd3a20960ba1b6b63c3e939f75acf42",
+        "motor_commands_sent": 0,
+        "note": "Replay/shadow are not grasp-success tests. Torque is NOT automatically disabled on disconnect."
+      },
+      "error": "RuntimeError: UE application failed: TimeoutError: timed out; evidence=/home/kong/so101/on_dpdkrf_20261119/control_ue/so101_migration_20261119/evidence/demo_1119_213915_d6c7_s/application-result.json",
+      "cleanup": {
+        "ue": "stopped",
+        "gnb": "stopped"
+      },
+      "capture_audit": {
+        "gnb": [
+          {
+            "source": "/home/yuzhuo/fix_oran/so101_on_dpdkrf_20261119/runtime/demo_1119_213915_d6c7_s/userplane.pcap",
+            "counts": {
+              "packets": 2569,
+              "tcp_packets": 2569,
+              "udp_packets": 0,
+              "ip_fragment_packets": 0,
+              "tcp_payload_bytes": 2276900
+            },
+            "directions": {
+              "10.45.0.44 -> 10.45.0.1": 1706,
+              "10.45.0.1 -> 10.45.0.44": 863
+            },
+            "first_epoch": 1795095446.737011,
+            "last_epoch": 1795095471.702521,
+            "duplicate_tcp_seq_and_length_packets": 2,
+            "scope": "Header counts, not image/frame counts. TCP byte total includes retransmissions and DDS overhead. Exact sequence/length duplicates are a diagnostic, not a full TCP retransmission analysis."
+          },
+          {
+            "source": "/home/yuzhuo/fix_oran/so101_on_dpdkrf_20261119/runtime/demo_1119_213915_d6c7_s/management.pcap",
+            "counts": {
+              "packets": 0,
+              "tcp_packets": 0,
+              "udp_packets": 0,
+              "ip_fragment_packets": 0,
+              "tcp_payload_bytes": 0
+            },
+            "directions": {},
+            "first_epoch": null,
+            "last_epoch": null,
+            "duplicate_tcp_seq_and_length_packets": 0,
+            "scope": "Header counts, not image/frame counts. TCP byte total includes retransmissions and DDS overhead. Exact sequence/length duplicates are a diagnostic, not a full TCP retransmission analysis."
+          }
+        ],
+        "ue": [
+          {
+            "source": "/home/kong/so101/on_dpdkrf_20261119/runtime/demo_1119_213915_d6c7_s/userplane.pcap",
+            "counts": {
+              "packets": 2569,
+              "tcp_packets": 2569,
+              "udp_packets": 0,
+              "ip_fragment_packets": 0,
+              "tcp_payload_bytes": 2276900
+            },
+            "directions": {
+              "10.45.0.44 -> 10.45.0.1": 1706,
+              "10.45.0.1 -> 10.45.0.44": 863
+            },
+            "first_epoch": 1795095603.172867,
+            "last_epoch": 1795095628.161966,
+            "duplicate_tcp_seq_and_length_packets": 2,
+            "scope": "Header counts, not image/frame counts. TCP byte total includes retransmissions and DDS overhead. Exact sequence/length duplicates are a diagnostic, not a full TCP retransmission analysis."
+          },
+          {
+            "source": "/home/kong/so101/on_dpdkrf_20261119/runtime/demo_1119_213915_d6c7_s/management.pcap",
+            "counts": {
+              "packets": 0,
+              "tcp_packets": 0,
+              "udp_packets": 0,
+              "ip_fragment_packets": 0,
+              "tcp_payload_bytes": 0
+            },
+            "directions": {},
+            "first_epoch": null,
+            "last_epoch": null,
+            "duplicate_tcp_seq_and_length_packets": 0,
+            "scope": "Header counts, not image/frame counts. TCP byte total includes retransmissions and DDS overhead. Exact sequence/length duplicates are a diagnostic, not a full TCP retransmission analysis."
+          }
+        ]
+      },
+      "ended_unix": 1795095631.481369
+    }
+  },
+  "preservation": {
+    "gnb": {
+      "files_checked": 6865,
+      "unexpected_changed_files": [],
+      "installed_transaction_files_verified": 0,
+      "intentional_existing_changes": [],
+      "old_application_clean": true,
+      "owned_active_processes": [],
+      "checked_unix": 1795091371.6642315,
+      "check_exit": 0
+    },
+    "ue": {
+      "files_checked": 5878,
+      "unexpected_changed_files": [],
+      "installed_transaction_files_verified": 16,
+      "intentional_existing_changes": [
+        "/home/kong/fix_oran/hardware_migration_20261113/ran/openair1/PHY/NR_UE_TRANSPORT/nr_initial_sync.c",
+        "/home/kong/fix_oran/hardware_migration_20261113/ran/openair1/PHY/NR_UE_TRANSPORT/oai_sync_private_iq.h",
+        "/home/kong/fix_oran/hardware_migration_20261113/configs/private-llr-registry.json",
+        "/home/kong/fix_oran/hardware_migration_20261113/configs/ue-fo-phase-continuous-registry.json",
+        "/home/kong/fix_oran/hardware_migration_20261113/configs/ue-prach-linear-amp-registry.json",
+        "/home/kong/fix_oran/hardware_migration_20261113/configs/ue-sync-iq-gain2-registry.json",
+        "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/nr-uesoftmodem",
+        "/home/kong/fix_oran/hardware_migration_20261113/scripts/private_llr_runtime.py",
+        "/home/kong/fix_oran/hardware_migration_20261113/scripts/radio_session.py",
+        "/home/kong/fix_oran/hardware_migration_20261113/scripts/ue_fo_phase_continuous.py",
+        "/home/kong/fix_oran/hardware_migration_20261113/scripts/ue_prach_linear_amp.py",
+        "/home/kong/fix_oran/hardware_migration_20261113/scripts/ue_sync_iq_gain.py",
+        "/home/kong/fix_oran/hardware_migration_20261113/scripts/ue_tx_observer.py",
+        "/home/kong/fix_oran/hardware_migration_20261113/scripts/ul_mcs_table_guard.py",
+        "/home/kong/fix_oran/hardware_migration_20261113/scripts/verify_ue_control.py"
+      ],
+      "old_application_clean": true,
+      "owned_active_processes": [],
+      "checked_unix": 1795091528.1541932,
+      "check_exit": 0
+    }
+  },
+  "onsite_task_result": {
+    "case": "so101_execute07",
+    "status": "partial_actions_full_task_unsuccessful",
+    "recorded_at": "2026-11-19T20:11:10.760307+08:00",
+    "source": "Operator report in this conversation after the single authorized30-second test",
+    "operator_statement": "\u53ea\u5b8c\u6210\u4e86\u90e8\u5206\u52a8\u4f5c\uff0c\u6293\u5230\u4e86\u9ec4\u8272\u7684\u80f6\u5e26\uff0c\u4f46\u662f\u6ca1\u6709\u6210\u529f\u653e\u5230\u4e0a\u9762\uff0c\u6211\u5df2\u7ecf\u590d\u4f4d\u4e86",
+    "yellow_tape_grasped": true,
+    "stacked_on_blue_tape": false,
+    "full_task_success": false,
+    "final_gripper_closure": "not_reported",
+    "scene_reset": "operator_reports_already_reset",
+    "automatic_standby_executed": false,
+    "additional_robot_motion_authorized": false,
+    "failure_cause": "undetermined; do not infer from motor commands or from a different shadow run",
+    "scope": "One operator-observed partial trial; not a success-rate estimate. Reset is separate human assistance, not autonomous policy performance."
+  },
+  "motor_commands_sent": 770,
+  "automatic_retry": false,
+  "automatic_standby": false,
+  "radio_epoch_guard": {
+    "deployment_scope": "Installed after long shadow09; guard10 is the separate no-motion integration check",
+    "integration_status": "complete",
+    "behavior": "Latch STOP for observed re-sync/new random access, radio process loss, log replacement, or stale monitoring; never automatically restart motion",
+    "limit": "Not a hardware emergency stop or proof of instant outage detection"
+  },
+  "not_completed": [
+    "continuous_real_execution_readiness_250ms_limit_exceeded_in_long_shadow",
+    "attended_repeated_real_robot_trials",
+    "independent_assisted_standby_assessment",
+    "new_profile_capacity_measurement",
+    "full_protocol_or_RF_conformance_certification"
+  ],
+  "historical_capacity_scope": "44.16Mbps/900s UL,37.72Mbps/300s UL,61.45Mbps/60s DL belong to original UL50_CURRENT main/profile; not measurements of this new profile or proof of robot long-duration motion",
+  "application_scope": "20Hz nominal actions within each50-action chunk; images/state uploaded only when the queue is empty. Long shadow does not move motors.",
+  "controller_sha256": {
+    "run_so101_on_dpdkrf.py": "0c7db25a7b8921117e83eff939a8ccefa9ee29043faedc36016f4fbb7b76fd59",
+    "so101_radio_profile.py": "e6ae1580acaa432f5e4fc2d3f983b89e8aefb0ea7bfcf158de30832f45347bae",
+    "so101_application_session.py": "8e27e0c6e48a17275c77c81832504d05a01f688f6ce08e6ce980215e266eb8cb",
+    "run_controlled_case.py": "2fd39f809a95c9e99b85f8cdc0e0713c36307b33feeba21e5c1370be964cc723"
+  },
+  "latest_real_trial": "so101_execute11",
+  "manual_script": {
+    "status": "passed_software_and_nonactuating_integration",
+    "entry": "so101_demo.py",
+    "entry_sha256": "1a9100d272d93d76176fe239f6125643f69f96ae70a1c708edbcde9585809b78",
+    "unit_tests_per_host": 38,
+    "manual_confirmation_boundary_tests": 4,
+    "cached_checkpoints": [
+      "020000",
+      "040000",
+      "060000",
+      "080000",
+      "100000"
+    ],
+    "offline_model_tests": {
+      "models": [
+        {
+          "checkpoint": "020000",
+          "model_id": "5f1daebd816e1eda6b8e08842c783d9742fde2ab0cae5d35d15359158b05821a",
+          "horizon": 1,
+          "returned_actions": 1,
+          "inference_ms": 6.766072,
+          "motor_commands_sent": 0,
+          "source": "offline fixture, not5G or physical-task validation"
+        },
+        {
+          "checkpoint": "040000",
+          "model_id": "480ca192e1d1fd6b679b28ab0061d627fb93cdb00e95e0ef1b8ca9fc76d87057",
+          "horizon": 10,
+          "returned_actions": 10,
+          "inference_ms": 7.103749,
+          "motor_commands_sent": 0,
+          "source": "offline fixture, not5G or physical-task validation"
+        },
+        {
+          "checkpoint": "060000",
+          "model_id": "6911bfd034ac9a3a1bc9aa86bfd9e1867a242a931733bc6bf821dbc46244edf2",
+          "horizon": 50,
+          "returned_actions": 50,
+          "inference_ms": 6.803304,
+          "motor_commands_sent": 0,
+          "source": "offline fixture, not5G or physical-task validation"
+        },
+        {
+          "checkpoint": "080000",
+          "model_id": "cdc1c9b6a6e4b68b4c48659f655f4f0a6cd3a20960ba1b6b63c3e939f75acf42",
+          "horizon": 25,
+          "returned_actions": 25,
+          "inference_ms": 7.075832,
+          "motor_commands_sent": 0,
+          "source": "offline fixture, not5G or physical-task validation"
+        },
+        {
+          "checkpoint": "100000",
+          "model_id": "808f9e8c1c1037e1f6743e8c91ff0bdb7c81a2f0516b0bcd43b5530c90a391c8",
+          "horizon": 40,
+          "returned_actions": 40,
+          "inference_ms": 6.835197,
+          "motor_commands_sent": 0,
+          "source": "offline fixture, not5G or physical-task validation"
+        }
+      ],
+      "step_termination_replay": {
+        "checkpoint": "080000",
+        "horizon": 25,
+        "replay": {
+          "status": "complete",
+          "error": "",
+          "mode": "replay",
+          "completed_steps": 31,
+          "started_monotonic_ns": 680414527705797,
+          "finished_monotonic_ns": 680416079464377,
+          "elapsed_seconds": 1.55175858,
+          "requests": 2,
+          "responses": 2,
+          "model_id": "cdc1c9b6a6e4b68b4c48659f655f4f0a6cd3a20960ba1b6b63c3e939f75acf42",
+          "motor_commands_sent": 0,
+          "note": "Replay/shadow are not grasp-success tests. Torque is NOT automatically disabled on disconnect."
+        },
+        "RF_started": false,
+        "serial_port_opened": false
+      },
+      "completed_unix": 1795091242.415393
+    },
+    "real_5G_replay": {
+      "case": "so101_select12",
+      "selection": {
+        "checkpoint": "080000",
+        "model_id": "cdc1c9b6a6e4b68b4c48659f655f4f0a6cd3a20960ba1b6b63c3e939f75acf42",
+        "action_steps": 25
+      },
+      "controller": {
+        "status": "complete",
+        "error": "",
+        "mode": "replay",
+        "completed_steps": 31,
+        "started_monotonic_ns": 680059733233448,
+        "finished_monotonic_ns": 680061491437588,
+        "elapsed_seconds": 1.75820414,
+        "requests": 2,
+        "responses": 2,
+        "model_id": "cdc1c9b6a6e4b68b4c48659f655f4f0a6cd3a20960ba1b6b63c3e939f75acf42",
+        "motor_commands_sent": 0,
+        "note": "Replay/shadow are not grasp-success tests. Torque is NOT automatically disabled on disconnect."
+      },
+      "response_statistics": {
+        "count": 2,
+        "mean_ms": 151.09824700000001,
+        "p95_nearest_rank_ms": 231.924903,
+        "max_ms": 231.924903,
+        "failed_requests": 0
+      },
+      "source_sha256": "39ce2ae004a285ee0cb9d9aff2c763d544ce123dd170bc4d76058fabc9b7d9ed"
+    },
+    "default_duration_seconds": 30,
+    "action_steps_range": [
+      1,
+      50
+    ],
+    "optional_total_steps": true,
+    "motor_commands_during_script_validation": 0,
+    "physical_model_success_not_validated": true,
+    "latency_problem_not_fixed": true,
+    "automatic_retry": false,
+    "automatic_standby": false,
+    "completed_unix": 1795091447.6644945
+  },
+  "historical_fixed60k_run_invariants_unchanged": true,
+  "selection_change": "User-requested checkpoint and1..50-step horizon selection; default50 schema unchanged; other horizons use distinct schema hashes. Model/controller/hardware source and original weights unchanged.",
+  "ue_native_entry": {
+    "status": "UE_native_entry_delivered_with_retained_timeout_evidence",
+    "entry": "/home/kong/so101/on_dpdkrf_20261119/so101_5g.sh",
+    "windows_pc_required": false,
+    "example": "bash /home/kong/so101/on_dpdkrf_20261119/so101_5g.sh 080000 25 --execute",
+    "controller_transport": "Local UE process bridge and one persistent pre-RF gNB SSH session",
+    "unit_tests_per_host": 41,
+    "preflight": {
+      "RF_started": false,
+      "motor_commands_sent": 0,
+      "results": [
+        {
+          "test": "check",
+          "exit": 0,
+          "stdout": "{\"UE_native_preflight\": \"passed\", \"hosts\": {\"ue\": {\"user\": \"kong\", \"app_head\": \"f0e9cc9ca2f24e1c240743b15c372e299207dbf0\", \"active\": []}, \"gnb\": {\"user\": \"yuzhuo\", \"app_head\": \"f0e9cc9ca2f24e1c240743b15c372e299207dbf0\", \"active\": []}}, \"RF_started\": false}\n",
+          "stderr": ""
+        },
+        {
+          "test": "models",
+          "exit": 0,
+          "stdout": "020000  model_id=5f1daebd816e1eda6b8e08842c783d9742fde2ab0cae5d35d15359158b05821a\n040000  model_id=480ca192e1d1fd6b679b28ab0061d627fb93cdb00e95e0ef1b8ca9fc76d87057\n060000  model_id=6911bfd034ac9a3a1bc9aa86bfd9e1867a242a931733bc6bf821dbc46244edf2\n080000  model_id=cdc1c9b6a6e4b68b4c48659f655f4f0a6cd3a20960ba1b6b63c3e939f75acf42\n100000  model_id=808f9e8c1c1037e1f6743e8c91ff0bdb7c81a2f0516b0bcd43b5530c90a391c8\n",
+          "stderr": ""
+        },
+        {
+          "test": "dry_run",
+          "exit": 0,
+          "stdout": "{\n  \"selection\": {\n    \"checkpoint\": \"080000\",\n    \"model_id\": \"cdc1c9b6a6e4b68b4c48659f655f4f0a6cd3a20960ba1b6b63c3e939f75acf42\",\n    \"action_steps\": 25\n  },\n  \"total_steps\": null,\n  \"nominal_motion_seconds\": 30,\n  \"session_deadline_seconds\": 30,\n  \"execute_requested\": true,\n  \"automatic_retry\": false,\n  \"automatic_standby\": false\n}\n{\n  \"shadow_command\": [\n    \"/usr/bin/python3\",\n    \"-u\",\n    \"-X\",\n    \"utf8\",\n    \"/home/kong/so101/on_dpdkrf_20261119/control_ue/run_so101_on_dpdkrf.py\",\n    \"demo_1119_204856_8ca0_s\",\n    \"--mode\",\n    \"shadow\",\n    \"--seconds\",\n    \"30\",\n    \"--checkpoint\",\n    \"080000\",\n    \"--action-steps\",\n    \"25\"\n  ],\n  \"execute_command\": [\n    \"/usr/bin/python3\",\n    \"-u\",\n    \"-X\",\n    \"utf8\",\n    \"/home/kong/so101/on_dpdkrf_20261119/control_ue/run_so101_on_dpdkrf.py\",\n    \"demo_1119_204856_8ca0_e\",\n    \"--mode\",\n    \"execute\",\n    \"--seconds\",\n    \"30\",\n    \"--checkpoint\",\n    \"080000\",\n    \"--action-steps\",\n    \"25\",\n    \"--readiness-case\",\n    \"demo_1119_204856_8ca0_s\",\n    \"--onsite-confirmed\"\n  ],\n  \"RF_started\": false\n}\n",
+          "stderr": ""
+        }
+      ],
+      "completed_unix": 1795092381.190088
+    },
+    "auth": {
+      "authorized_keys_before_sha256": "0005ae33aca633f76b528f31d627d0946593d1e0f51fe8842f4b588e2e64146d",
+      "dedicated_public_key_sha256": "d544648ebc38edc83f0de58630c593df19f2d78687e63606c07cc5147bb8967b",
+      "private_key_copied": false,
+      "UE_to_gNB_auth_verified": true
+    },
+    "replays": {
+      "so101_ueentry13": {
+        "status": "failed",
+        "selection": {
+          "checkpoint": "080000",
+          "model_id": "cdc1c9b6a6e4b68b4c48659f655f4f0a6cd3a20960ba1b6b63c3e939f75acf42",
+          "action_steps": 25
+        },
+        "controller": {
+          "status": "failed",
+          "error": "TimeoutError: timed out",
+          "mode": "replay",
+          "completed_steps": 25,
+          "started_monotonic_ns": 681186795395215,
+          "finished_monotonic_ns": 681189000839301,
+          "elapsed_seconds": 2.205444086,
+          "requests": 2,
+          "responses": 1,
+          "model_id": "cdc1c9b6a6e4b68b4c48659f655f4f0a6cd3a20960ba1b6b63c3e939f75acf42",
+          "motor_commands_sent": 0,
+          "note": "Replay/shadow are not grasp-success tests. Torque is NOT automatically disabled on disconnect."
+        },
+        "cleanup": {
+          "ue": "stopped",
+          "gnb": "stopped"
+        },
+        "error": "RuntimeError: UE application failed; inspect preserved evidence",
+        "source_sha256": "c6409f29a2bf53fd430cc8aac1dab2cdfdd49faf0a8f1f4f8ee4551a5f3e83bf",
+        "management_packets": {
+          "gnb": 0,
+          "ue": 0
+        }
+      },
+      "so101_ueentry14": {
+        "status": "complete",
+        "selection": {
+          "checkpoint": "080000",
+          "model_id": "cdc1c9b6a6e4b68b4c48659f655f4f0a6cd3a20960ba1b6b63c3e939f75acf42",
+          "action_steps": 25
+        },
+        "controller": {
+          "status": "complete",
+          "error": "",
+          "mode": "replay",
+          "completed_steps": 31,
+          "started_monotonic_ns": 681369518814912,
+          "finished_monotonic_ns": 681371197113863,
+          "elapsed_seconds": 1.678298951,
+          "requests": 2,
+          "responses": 2,
+          "model_id": "cdc1c9b6a6e4b68b4c48659f655f4f0a6cd3a20960ba1b6b63c3e939f75acf42",
+          "motor_commands_sent": 0,
+          "note": "Replay/shadow are not grasp-success tests. Torque is NOT automatically disabled on disconnect."
+        },
+        "response_statistics": {
+          "count": 2,
+          "mean_ms": 112.493911,
+          "p95_nearest_rank_ms": 122.645516,
+          "max_ms": 122.645516,
+          "failed_requests": 0
+        },
+        "cleanup": {
+          "ue": "stopped",
+          "gnb": "stopped"
+        },
+        "application_git": {
+          "gnb": "f0e9cc9ca2f24e1c240743b15c372e299207dbf0",
+          "ue": "f0e9cc9ca2f24e1c240743b15c372e299207dbf0"
+        },
+        "source_sha256": "9a58e2cfa505209942f2e85c810375298881bef56c75a9f2d751a707283ca891",
+        "management_packets": {
+          "gnb": 0,
+          "ue": 0
+        }
+      }
+    },
+    "physical_tests_this_change": 0,
+    "latency_problem_not_fixed": true,
+    "no_automatic_retry_or_standby": true,
+    "completed_unix": 1795092727.7013154
+  },
+  "previous_radio_profiles": [
+    {
+      "radio_profile": "sync4",
+      "radio_profile_sha256": "cf844df8cc10fa2375ac08ab10e91c6fb1d1ff971f8c8e0a1fd082b942b5084f",
+      "ue_main_sha256": "0a16dc645804ef8110d4095828bd23d43db6c1623c6f6f9a8d414aebf81da0b9",
+      "installed_change": "Sync-private numeric x4 with business RX1 unchanged; exact16-file transaction, no detection threshold/CRC/RF-power changes"
+    }
+  ],
+  "startup_overflow_fix": {
+    "scope": "Startup overflow fix; zero motor commands. Not full robot or long-term acceptance.",
+    "previous_failure_case": "demo_1119_210025_1366_s",
+    "profile": "sync4_headroom",
+    "profile_sha256": "1897951d01323e56eb62afb6a76c716809b1ff7f31ef9e9e8d6554cbf647bb0d",
+    "ue_main_sha256": "9ecef4a8b5270c5cc242cbd660aa76df5aeffb31296fcdddf6b8cadb6b4d50be",
+    "install_plan_sha256": "83a7226a42020099e9ee662793df4aad1c9a00fc2d926108b49edc21c501a2c6",
+    "sync_log_checks": {
+      "so101_headroom15": {
+        "log_sha256": "8c9af1f4576ff1149b21a7d4107378329ced6fa21e475810ac304a63e2d075ad",
+        "state_verified": true,
+        "errors": [],
+        "mode": "sync-private-copy-headroom-x4-business-rx1",
+        "operations": [
+          {
+            "requested_gain": 4,
+            "gain": 4,
+            "samples": 2457600,
+            "clipped_components": 0,
+            "components": 4915200,
+            "input_rx_shift": 1,
+            "effective_shift": 3,
+            "peak_input": 1056,
+            "peak_output": 4224,
+            "antenna": 0,
+            "gscn": 0
+          },
+          {
+            "requested_gain": 4,
+            "gain": 2,
+            "samples": 2457600,
+            "clipped_components": 0,
+            "components": 4915200,
+            "input_rx_shift": 1,
+            "effective_shift": 2,
+            "peak_input": 9106,
+            "peak_output": 18212,
+            "antenna": 0,
+            "gscn": 0
+          },
+          {
+            "requested_gain": 4,
+            "gain": 4,
+            "samples": 2457600,
+            "clipped_components": 0,
+            "components": 4915200,
+            "input_rx_shift": 1,
+            "effective_shift": 3,
+            "peak_input": 2676,
+            "peak_output": 10704,
+            "antenna": 0,
+            "gscn": 0
+          },
+          {
+            "requested_gain": 4,
+            "gain": 4,
+            "samples": 2457600,
+            "clipped_components": 0,
+            "components": 4915200,
+            "input_rx_shift": 1,
+            "effective_shift": 3,
+            "peak_input": 828,
+            "peak_output": 3312,
+            "antenna": 0,
+            "gscn": 0
+          },
+          {
+            "requested_gain": 4,
+            "gain": 4,
+            "samples": 2457600,
+            "clipped_components": 0,
+            "components": 4915200,
+            "input_rx_shift": 1,
+            "effective_shift": 3,
+            "peak_input": 8190,
+            "peak_output": 32760,
+            "antenna": 0,
+            "gscn": 0
+          },
+          {
+            "requested_gain": 4,
+            "gain": 4,
+            "samples": 2457600,
+            "clipped_components": 0,
+            "components": 4915200,
+            "input_rx_shift": 1,
+            "effective_shift": 3,
+            "peak_input": 822,
+            "peak_output": 3288,
+            "antenna": 0,
+            "gscn": 0
+          },
+          {
+            "requested_gain": 4,
+            "gain": 4,
+            "samples": 2457600,
+            "clipped_components": 0,
+            "components": 4915200,
+            "input_rx_shift": 1,
+            "effective_shift": 3,
+            "peak_input": 1112,
+            "peak_output": 4448,
+            "antenna": 0,
+            "gscn": 0
+          },
+          {
+            "requested_gain": 4,
+            "gain": 4,
+            "samples": 2457600,
+            "clipped_components": 0,
+            "components": 4915200,
+            "input_rx_shift": 1,
+            "effective_shift": 3,
+            "peak_input": 1758,
+            "peak_output": 7032,
+            "antenna": 0,
+            "gscn": 0
+          },
+          {
+            "requested_gain": 4,
+            "gain": 4,
+            "samples": 2457600,
+            "clipped_components": 0,
+            "components": 4915200,
+            "input_rx_shift": 1,
+            "effective_shift": 3,
+            "peak_input": 4144,
+            "peak_output": 16576,
+            "antenna": 0,
+            "gscn": 0
+          },
+          {
+            "requested_gain": 4,
+            "gain": 4,
+            "samples": 2457600,
+            "clipped_components": 0,
+            "components": 4915200,
+            "input_rx_shift": 1,
+            "effective_shift": 3,
+            "peak_input": 1976,
+            "peak_output": 7904,
+            "antenna": 0,
+            "gscn": 0
+          },
+          {
+            "requested_gain": 4,
+            "gain": 4,
+            "samples": 2457600,
+            "clipped_components": 0,
+            "components": 4915200,
+            "input_rx_shift": 1,
+            "effective_shift": 3,
+            "peak_input": 1398,
+            "peak_output": 5592,
+            "antenna": 0,
+            "gscn": 0
+          },
+          {
+            "requested_gain": 4,
+            "gain": 4,
+            "samples": 2457600,
+            "clipped_components": 0,
+            "components": 4915200,
+            "input_rx_shift": 1,
+            "effective_shift": 3,
+            "peak_input": 7604,
+            "peak_output": 30416,
+            "antenna": 0,
+            "gscn": 0
+          },
+          {
+            "requested_gain": 4,
+            "gain": 4,
+            "samples": 2457600,
+            "clipped_components": 0,
+            "components": 4915200,
+            "input_rx_shift": 1,
+            "effective_shift": 3,
+            "peak_input": 2044,
+            "peak_output": 8176,
+            "antenna": 0,
+            "gscn": 0
+          }
+        ],
+        "scope": "Observed integer scaling and clipping count; not RF SNR, CRC or connection proof"
+      },
+      "so101_headroom16": {
+        "log_sha256": "64542abf715c878b09a29deeebc275389d152c256ba7d80a2df318032e33bdd4",
+        "state_verified": true,
+        "errors": [],
+        "mode": "sync-private-copy-headroom-x4-business-rx1",
+        "operations": [
+          {
+            "requested_gain": 4,
+            "gain": 4,
+            "samples": 2457600,
+            "clipped_components": 0,
+            "components": 4915200,
+            "input_rx_shift": 1,
+            "effective_shift": 3,
+            "peak_input": 5226,
+            "peak_output": 20904,
+            "antenna": 0,
+            "gscn": 0
+          },
+          {
+            "requested_gain": 4,
+            "gain": 4,
+            "samples": 2457600,
+            "clipped_components": 0,
+            "components": 4915200,
+            "input_rx_shift": 1,
+            "effective_shift": 3,
+            "peak_input": 1308,
+            "peak_output": 5232,
+            "antenna": 0,
+            "gscn": 0
+          },
+          {
+            "requested_gain": 4,
+            "gain": 4,
+            "samples": 2457600,
+            "clipped_components": 0,
+            "components": 4915200,
+            "input_rx_shift": 1,
+            "effective_shift": 3,
+            "peak_input": 2490,
+            "peak_output": 9960,
+            "antenna": 0,
+            "gscn": 0
+          },
+          {
+            "requested_gain": 4,
+            "gain": 4,
+            "samples": 2457600,
+            "clipped_components": 0,
+            "components": 4915200,
+            "input_rx_shift": 1,
+            "effective_shift": 3,
+            "peak_input": 2844,
+            "peak_output": 11376,
+            "antenna": 0,
+            "gscn": 0
+          },
+          {
+            "requested_gain": 4,
+            "gain": 4,
+            "samples": 2457600,
+            "clipped_components": 0,
+            "components": 4915200,
+            "input_rx_shift": 1,
+            "effective_shift": 3,
+            "peak_input": 770,
+            "peak_output": 3080,
+            "antenna": 0,
+            "gscn": 0
+          },
+          {
+            "requested_gain": 4,
+            "gain": 2,
+            "samples": 2457600,
+            "clipped_components": 0,
+            "components": 4915200,
+            "input_rx_shift": 1,
+            "effective_shift": 2,
+            "peak_input": 9654,
+            "peak_output": 19308,
+            "antenna": 0,
+            "gscn": 0
+          },
+          {
+            "requested_gain": 4,
+            "gain": 4,
+            "samples": 2457600,
+            "clipped_components": 0,
+            "components": 4915200,
+            "input_rx_shift": 1,
+            "effective_shift": 3,
+            "peak_input": 816,
+            "peak_output": 3264,
+            "antenna": 0,
+            "gscn": 0
+          },
+          {
+            "requested_gain": 4,
+            "gain": 4,
+            "samples": 2457600,
+            "clipped_components": 0,
+            "components": 4915200,
+            "input_rx_shift": 1,
+            "effective_shift": 3,
+            "peak_input": 1766,
+            "peak_output": 7064,
+            "antenna": 0,
+            "gscn": 0
+          },
+          {
+            "requested_gain": 4,
+            "gain": 2,
+            "samples": 2457600,
+            "clipped_components": 0,
+            "components": 4915200,
+            "input_rx_shift": 1,
+            "effective_shift": 2,
+            "peak_input": 9626,
+            "peak_output": 19252,
+            "antenna": 0,
+            "gscn": 0
+          },
+          {
+            "requested_gain": 4,
+            "gain": 2,
+            "samples": 2457600,
+            "clipped_components": 0,
+            "components": 4915200,
+            "input_rx_shift": 1,
+            "effective_shift": 2,
+            "peak_input": 8528,
+            "peak_output": 17056,
+            "antenna": 0,
+            "gscn": 0
+          },
+          {
+            "requested_gain": 4,
+            "gain": 2,
+            "samples": 2457600,
+            "clipped_components": 0,
+            "components": 4915200,
+            "input_rx_shift": 1,
+            "effective_shift": 2,
+            "peak_input": 9744,
+            "peak_output": 19488,
+            "antenna": 0,
+            "gscn": 0
+          },
+          {
+            "requested_gain": 4,
+            "gain": 4,
+            "samples": 2457600,
+            "clipped_components": 0,
+            "components": 4915200,
+            "input_rx_shift": 1,
+            "effective_shift": 3,
+            "peak_input": 860,
+            "peak_output": 3440,
+            "antenna": 0,
+            "gscn": 0
+          },
+          {
+            "requested_gain": 4,
+            "gain": 4,
+            "samples": 2457600,
+            "clipped_components": 0,
+            "components": 4915200,
+            "input_rx_shift": 1,
+            "effective_shift": 3,
+            "peak_input": 732,
+            "peak_output": 2928,
+            "antenna": 0,
+            "gscn": 0
+          },
+          {
+            "requested_gain": 4,
+            "gain": 2,
+            "samples": 2457600,
+            "clipped_components": 0,
+            "components": 4915200,
+            "input_rx_shift": 1,
+            "effective_shift": 2,
+            "peak_input": 10056,
+            "peak_output": 20112,
+            "antenna": 0,
+            "gscn": 0
+          },
+          {
+            "requested_gain": 4,
+            "gain": 4,
+            "samples": 2457600,
+            "clipped_components": 0,
+            "components": 4915200,
+            "input_rx_shift": 1,
+            "effective_shift": 3,
+            "peak_input": 1042,
+            "peak_output": 4168,
+            "antenna": 0,
+            "gscn": 0
+          },
+          {
+            "requested_gain": 4,
+            "gain": 2,
+            "samples": 2457600,
+            "clipped_components": 0,
+            "components": 4915200,
+            "input_rx_shift": 1,
+            "effective_shift": 2,
+            "peak_input": 9108,
+            "peak_output": 18216,
+            "antenna": 0,
+            "gscn": 0
+          },
+          {
+            "requested_gain": 4,
+            "gain": 4,
+            "samples": 2457600,
+            "clipped_components": 0,
+            "components": 4915200,
+            "input_rx_shift": 1,
+            "effective_shift": 3,
+            "peak_input": 1036,
+            "peak_output": 4144,
+            "antenna": 0,
+            "gscn": 0
+          },
+          {
+            "requested_gain": 4,
+            "gain": 4,
+            "samples": 2457600,
+            "clipped_components": 0,
+            "components": 4915200,
+            "input_rx_shift": 1,
+            "effective_shift": 3,
+            "peak_input": 5062,
+            "peak_output": 20248,
+            "antenna": 0,
+            "gscn": 0
+          }
+        ],
+        "scope": "Observed integer scaling and clipping count; not RF SNR, CRC or connection proof"
+      }
+    },
+    "runs": {
+      "so101_headroom15": {
+        "entry_host": "UE",
+        "case": "so101_headroom15",
+        "status": "complete",
+        "selection": {
+          "checkpoint": "080000",
+          "model_id": "cdc1c9b6a6e4b68b4c48659f655f4f0a6cd3a20960ba1b6b63c3e939f75acf42",
+          "action_steps": 25
+        },
+        "controller": {
+          "status": "complete",
+          "error": "",
+          "mode": "replay",
+          "completed_steps": 31,
+          "started_monotonic_ns": 682519738393273,
+          "finished_monotonic_ns": 682522007143020,
+          "elapsed_seconds": 2.268749747,
+          "requests": 2,
+          "responses": 2,
+          "model_id": "cdc1c9b6a6e4b68b4c48659f655f4f0a6cd3a20960ba1b6b63c3e939f75acf42",
+          "motor_commands_sent": 0,
+          "note": "Replay/shadow are not grasp-success tests. Torque is NOT automatically disabled on disconnect."
+        },
+        "response_statistics": {
+          "count": 2,
+          "mean_ms": 407.6933975,
+          "p95_nearest_rank_ms": 462.423677,
+          "max_ms": 462.423677,
+          "failed_requests": 0
+        },
+        "cleanup": {
+          "ue": "stopped",
+          "gnb": "stopped"
+        },
+        "application_git": {
+          "gnb": "9e0d606d55186aa1c8ac790b66fc5f19cded7c53",
+          "ue": "9e0d606d55186aa1c8ac790b66fc5f19cded7c53"
+        },
+        "management_packets": {
+          "gnb": 0,
+          "ue": 0
+        },
+        "serial_port_opened": false,
+        "windows_pc_required_for_controller": false,
+        "completed_unix": 1795093796.8084886
+      },
+      "so101_headroom16": {
+        "entry_host": "UE",
+        "case": "so101_headroom16",
+        "status": "failed",
+        "selection": {
+          "checkpoint": "080000",
+          "model_id": "cdc1c9b6a6e4b68b4c48659f655f4f0a6cd3a20960ba1b6b63c3e939f75acf42",
+          "action_steps": 25
+        },
+        "controller": {
+          "status": "failed",
+          "error": "TimeoutError: timed out",
+          "mode": "shadow",
+          "completed_steps": 125,
+          "started_monotonic_ns": 682619415449560,
+          "finished_monotonic_ns": 682628345661353,
+          "elapsed_seconds": 8.930211793,
+          "requests": 6,
+          "responses": 5,
+          "model_id": "cdc1c9b6a6e4b68b4c48659f655f4f0a6cd3a20960ba1b6b63c3e939f75acf42",
+          "motor_commands_sent": 0,
+          "note": "Replay/shadow are not grasp-success tests. Torque is NOT automatically disabled on disconnect."
+        },
+        "execution_readiness": false,
+        "response_statistics": null,
+        "cleanup": {
+          "ue": "stopped",
+          "gnb": "stopped"
+        },
+        "application_git": null,
+        "management_packets": {
+          "gnb": 0,
+          "ue": 0
+        },
+        "windows_pc_required_for_controller": false,
+        "completed_unix": 1795093902.268962,
+        "exit_code": 1
+      }
+    },
+    "live_downshift_observed": true,
+    "no_new_physical_trial": true,
+    "response_timeout_ms": 500,
+    "real_action_gap_ms": 250,
+    "shadow_diagnostic": {
+      "completed_responses": 5,
+      "e2e_ms": [
+        497.344396,
+        473.198224,
+        486.754518,
+        492.693015,
+        463.631904
+      ],
+      "model_inferences": 6,
+      "inference_ms": [
+        53.903663,
+        53.777427,
+        52.40307,
+        53.863892,
+        54.056768,
+        53.688261
+      ],
+      "decode_ms": [
+        13.887484,
+        16.177303,
+        27.821713,
+        28.85045,
+        15.132438,
+        30.024667
+      ],
+      "radio_guard_trips": {
+        "gnb": null,
+        "ue": null
+      },
+      "scope": "Sixth request inferred by gNB but not received before UE 500ms deadline. No guard trip; exact latency cause not established."
+    }
+  },
+  "latency_review": {
+    "status": "original_profile_recovered_in_bounded_shadow; shared-load sensitivity unresolved",
+    "runs": {
+      "demo_1119_211703_4312_s": {
+        "status": "failed",
+        "controller": {
+          "status": "failed",
+          "error": "TimeoutError: timed out",
+          "mode": "shadow",
+          "completed_steps": 0,
+          "started_monotonic_ns": 682841339514997,
+          "finished_monotonic_ns": 682841847690906,
+          "elapsed_seconds": 0.508175909,
+          "requests": 1,
+          "responses": 0,
+          "model_id": "cdc1c9b6a6e4b68b4c48659f655f4f0a6cd3a20960ba1b6b63c3e939f75acf42",
+          "motor_commands_sent": 0,
+          "note": "Replay/shadow are not grasp-success tests. Torque is NOT automatically disabled on disconnect."
+        },
+        "execution_readiness": false,
+        "profile_sha256": "1897951d01323e56eb62afb6a76c716809b1ff7f31ef9e9e8d6554cbf647bb0d",
+        "response_statistics": null,
+        "inference_ms": [
+          53.470736
+        ],
+        "decode_ms": [
+          15.767722
+        ],
+        "last_periodic_UL": {
+          "round0": "9586",
+          "round1": "2723",
+          "round2": "1667",
+          "round3": "1093",
+          "errors": "135",
+          "DTX": "5606",
+          "BLER": "0.33709",
+          "table": "0",
+          "MCS": "0"
+        },
+        "radio_stats_scope": "Whole-session cumulative counters include startup and idle grants; not application packet loss or capacity.",
+        "management_packets": {
+          "gnb": 0,
+          "ue": 0
+        },
+        "cleanup": {
+          "ue": "stopped",
+          "gnb": "stopped"
+        }
+      },
+      "so101_k6_17": {
+        "status": "complete",
+        "controller": {
+          "status": "complete",
+          "error": "",
+          "mode": "shadow",
+          "completed_steps": 552,
+          "started_monotonic_ns": 683510722042029,
+          "finished_monotonic_ns": 683540745545701,
+          "elapsed_seconds": 30.023503672,
+          "requests": 23,
+          "responses": 23,
+          "model_id": "cdc1c9b6a6e4b68b4c48659f655f4f0a6cd3a20960ba1b6b63c3e939f75acf42",
+          "motor_commands_sent": 0,
+          "note": "Replay/shadow are not grasp-success tests. Torque is NOT automatically disabled on disconnect."
+        },
+        "execution_readiness": true,
+        "profile_sha256": "4651fd996f53f3a05f154c4626d395aa56dfe3796c8f0d95b9193fa2582c7eba",
+        "response_statistics": {
+          "count": 23,
+          "mean_ms": 152.6163223478261,
+          "p95_nearest_rank_ms": 187.456285,
+          "max_ms": 217.700275,
+          "failed_requests": 0
+        },
+        "inference_ms": [
+          7.702459,
+          7.630942,
+          7.710228,
+          7.624565,
+          7.99074,
+          7.970909,
+          7.717141,
+          7.701782,
+          7.583023,
+          7.707805,
+          7.842745,
+          8.024403,
+          7.953908,
+          7.884383,
+          7.810632,
+          7.70308,
+          8.005781,
+          8.168395,
+          7.561291,
+          7.767382,
+          7.811118,
+          7.596683,
+          7.684873
+        ],
+        "decode_ms": [
+          10.325695,
+          6.141525,
+          30.331694,
+          4.123144,
+          4.081145,
+          4.150424,
+          5.466922,
+          4.096677,
+          4.12441,
+          4.826475,
+          4.173019,
+          4.220866,
+          4.162176,
+          4.112471,
+          4.158203,
+          4.139254,
+          4.066539,
+          8.927846,
+          4.216799,
+          4.091122,
+          4.143217,
+          4.1208,
+          4.101271
+        ],
+        "last_periodic_UL": {
+          "round0": "24552",
+          "round1": "2077",
+          "round2": "78",
+          "round3": "16",
+          "errors": "3",
+          "DTX": "679",
+          "BLER": "0.11401",
+          "table": "0",
+          "MCS": "24"
+        },
+        "radio_stats_scope": "Whole-session cumulative counters include startup and idle grants; not application packet loss or capacity.",
+        "management_packets": {
+          "gnb": 0,
+          "ue": 0
+        },
+        "cleanup": {
+          "ue": "stopped",
+          "gnb": "stopped"
+        }
+      },
+      "so101_k6_18": {
+        "status": "complete",
+        "controller": {
+          "status": "complete",
+          "error": "",
+          "mode": "shadow",
+          "completed_steps": 544,
+          "started_monotonic_ns": 683615000527152,
+          "finished_monotonic_ns": 683645013440095,
+          "elapsed_seconds": 30.012912943,
+          "requests": 22,
+          "responses": 22,
+          "model_id": "cdc1c9b6a6e4b68b4c48659f655f4f0a6cd3a20960ba1b6b63c3e939f75acf42",
+          "motor_commands_sent": 0,
+          "note": "Replay/shadow are not grasp-success tests. Torque is NOT automatically disabled on disconnect."
+        },
+        "execution_readiness": false,
+        "profile_sha256": "4651fd996f53f3a05f154c4626d395aa56dfe3796c8f0d95b9193fa2582c7eba",
+        "response_statistics": {
+          "count": 22,
+          "mean_ms": 175.02201909090908,
+          "p95_nearest_rank_ms": 262.881064,
+          "max_ms": 297.598993,
+          "failed_requests": 0
+        },
+        "inference_ms": [
+          7.805132,
+          7.67502,
+          8.023775,
+          7.620813,
+          7.622357,
+          13.07292,
+          9.563673,
+          8.026995,
+          7.658825,
+          7.717946,
+          7.638768,
+          7.700444,
+          7.868309,
+          7.585496,
+          7.607407,
+          7.685882,
+          7.681845,
+          7.618875,
+          7.642791,
+          7.614949,
+          7.756435,
+          7.62262
+        ],
+        "decode_ms": [
+          7.350381,
+          5.116126,
+          5.270236,
+          4.324247,
+          4.52756,
+          27.427367,
+          5.907788,
+          4.531958,
+          4.264458,
+          4.465483,
+          4.279481,
+          4.228839,
+          4.685355,
+          4.227787,
+          4.285726,
+          4.225847,
+          4.170599,
+          4.207727,
+          4.274166,
+          17.40053,
+          4.202013,
+          4.283041
+        ],
+        "last_periodic_UL": {
+          "round0": "23347",
+          "round1": "1987",
+          "round2": "234",
+          "round3": "139",
+          "errors": "33",
+          "DTX": "760",
+          "BLER": "0.10319",
+          "table": "0",
+          "MCS": "24"
+        },
+        "radio_stats_scope": "Whole-session cumulative counters include startup and idle grants; not application packet loss or capacity.",
+        "management_packets": {
+          "gnb": 0,
+          "ue": 0
+        },
+        "cleanup": {
+          "ue": "stopped",
+          "gnb": "stopped"
+        }
+      },
+      "so101_k4control19": {
+        "status": "complete",
+        "controller": {
+          "status": "complete",
+          "error": "",
+          "mode": "shadow",
+          "completed_steps": 556,
+          "started_monotonic_ns": 683714084776511,
+          "finished_monotonic_ns": 683744093132201,
+          "elapsed_seconds": 30.00835569,
+          "requests": 23,
+          "responses": 23,
+          "model_id": "cdc1c9b6a6e4b68b4c48659f655f4f0a6cd3a20960ba1b6b63c3e939f75acf42",
+          "motor_commands_sent": 0,
+          "note": "Replay/shadow are not grasp-success tests. Torque is NOT automatically disabled on disconnect."
+        },
+        "execution_readiness": true,
+        "profile_sha256": "1897951d01323e56eb62afb6a76c716809b1ff7f31ef9e9e8d6554cbf647bb0d",
+        "response_statistics": {
+          "count": 23,
+          "mean_ms": 143.52914326086957,
+          "p95_nearest_rank_ms": 182.398724,
+          "max_ms": 192.081557,
+          "failed_requests": 0
+        },
+        "inference_ms": [
+          7.64058,
+          7.480378,
+          7.643663,
+          7.65017,
+          7.898815,
+          7.61927,
+          7.544578,
+          7.61192,
+          7.684109,
+          7.599015,
+          7.783755,
+          7.801767,
+          7.639926,
+          7.586199,
+          7.610861,
+          7.619185,
+          7.698957,
+          7.673826,
+          7.773434,
+          7.527442,
+          7.818213,
+          7.724801,
+          7.65475
+        ],
+        "decode_ms": [
+          6.530135,
+          6.418117,
+          4.049055,
+          4.399737,
+          4.400254,
+          4.430423,
+          4.253842,
+          4.345305,
+          4.31642,
+          16.150046,
+          4.26427,
+          4.465697,
+          4.274006,
+          4.395749,
+          4.302321,
+          5.767251,
+          4.851347,
+          4.372888,
+          4.343551,
+          4.343163,
+          4.336538,
+          4.310114,
+          4.42905
+        ],
+        "last_periodic_UL": {
+          "round0": "32949",
+          "round1": "2547",
+          "round2": "118",
+          "round3": "29",
+          "errors": "10",
+          "DTX": "584",
+          "BLER": "0.06440",
+          "table": "0",
+          "MCS": "23"
+        },
+        "radio_stats_scope": "Whole-session cumulative counters include startup and idle grants; not application packet loss or capacity.",
+        "management_packets": {
+          "gnb": 0,
+          "ue": 0
+        },
+        "cleanup": {
+          "ue": "stopped",
+          "gnb": "stopped"
+        }
+      }
+    },
+    "first_failure": {
+      "request_count": 1,
+      "received_responses": 0,
+      "controller_elapsed_seconds": 0.508175909,
+      "model_ms": 53.470736,
+      "decode_ms": 15.767722,
+      "gnb_response_publish_ms_since_send": 1216.4337635040283,
+      "cross_host_clock_bound_ms": 9.6017855,
+      "UL_header_match_delay_ms": {
+        "min": 6.248712539672852,
+        "max": 507.3368549346924
+      },
+      "interpretation": "The request was already late before gNB published its response. Model-only latency cannot explain or represent full end-to-end latency."
+    },
+    "confound": {
+      "after_failure": "GPU99%, two external training processes observed",
+      "after_k6_comparisons": "GPU4%, no compute process observed; external jobs exited without agent intervention",
+      "conclusion": "No isolated timing-parameter or GPU-only causal claim. Original k4 control also passed after workload changed."
+    },
+    "adopted_radio_profile": "sync4_headroom",
+    "experimental_k6_adopted": false,
+    "radio_binaries_changed": false,
+    "changes": [
+      "Show actual controller failure and evidence paths in UE terminal",
+      "Collect actual dds/bridge.jsonl",
+      "Record bounded passive host-load snapshots before RF"
+    ],
+    "tests": {
+      "application_each_host": 44,
+      "manual_no_retry_or_motion_boundary": 4
+    },
+    "limits": [
+      "No motor commands or new physical success claim",
+      "No guarantee of 250ms latency under external compute load",
+      "No 20min acceptance on new code",
+      "No new throughput or conformance certification"
+    ],
+    "references": [
+      {
+        "url": "https://www.etsi.org/deliver/etsi_ts/138200_138299/138214/17.10.00_60/ts_138214v171000p.pdf",
+        "clause": "6.1.2.1",
+        "scope": "Native PUSCH time-domain allocation and slot offset K2; supports the configuration mechanism, not system certification"
+      },
+      {
+        "url": "https://www.etsi.org/deliver/etsi_ts/138300_138399/138331/17.00.00_60/ts_138331v170000p.pdf",
+        "scope": "PUSCH-TimeDomainResourceAllocation k2 field range 0..32; experimental received common table k2=6 is within that field range"
+      }
+    ]
+  },
+  "latest_idle_gpu_failure": {
+    "case": "demo_1119_213915_d6c7_s",
+    "stage": "shadow",
+    "status": "failed",
+    "controller": {
+      "status": "failed",
+      "error": "TimeoutError: timed out",
+      "mode": "shadow",
+      "completed_steps": 275,
+      "started_monotonic_ns": 684189859472370,
+      "finished_monotonic_ns": 684206037885272,
+      "elapsed_seconds": 16.178412902,
+      "requests": 12,
+      "responses": 11,
+      "model_id": "cdc1c9b6a6e4b68b4c48659f655f4f0a6cd3a20960ba1b6b63c3e939f75acf42",
+      "motor_commands_sent": 0,
+      "note": "Replay/shadow are not grasp-success tests. Torque is NOT automatically disabled on disconnect."
+    },
+    "accepted_response_ms": [
+      126.980361,
+      236.677407,
+      77.621329,
+      137.598083,
+      207.838963,
+      202.367652,
+      187.732028,
+      308.05241,
+      315.50101,
+      337.437904,
+      307.731295
+    ],
+    "inference_ms": [
+      7.656131,
+      7.740056,
+      7.578873,
+      7.534462,
+      7.705593,
+      7.593609,
+      7.650566,
+      8.046816,
+      7.545443,
+      7.629695,
+      7.567329,
+      7.586932
+    ],
+    "decode_ms": [
+      6.57251,
+      5.918987,
+      4.057645,
+      5.032888,
+      4.360972,
+      4.338403,
+      4.277315,
+      4.237374,
+      4.327895,
+      4.339842,
+      4.3874,
+      4.26547
+    ],
+    "last_request": {
+      "id": 11,
+      "UE_same_clock_timeout_ms": 501.14194,
+      "UE_same_clock_bridge_write_error_ms": 509.363585,
+      "gnb_model_ms": 7.586932,
+      "gnb_decode_ms": 4.26547,
+      "gnb_publish_approx_ms": 501.02686882019043,
+      "cross_host_clock_bound_ms": 9.6169095,
+      "interpretation": "Model returned valid actions. UE bridge attempted response delivery after controller deadline and got Broken pipe; this is a consequence of controller close, not the cause of initial timeout."
+    },
+    "pre_rf_gnb_gpu": {
+      "exit": 0,
+      "rows": [
+        "NVIDIA RTX PRO 6000 Blackwell Workstation Edition, 4 %, 323 MiB"
+      ],
+      "error": ""
+    },
+    "pre_rf_gnb_compute_process_count": 0,
+    "sampled_UL_failures": {
+      "count": 100,
+      "slots": {
+        "4": 100
+      },
+      "k2": {
+        "4": 100
+      },
+      "DTX": {
+        "1": 100
+      },
+      "scope": "First 100 bounded failure samples after diagnostic warmup, not all grants or an unbiased rate estimate. Two sampled slot4 successes also exist; no claim that slot4 always fails."
+    },
+    "nic_imissed_observed_window": {
+      "gnb": {
+        "first": 62435,
+        "last": 62435,
+        "increase": 0,
+        "sample_count": 7
+      },
+      "ue": {
+        "first": 505,
+        "last": 505,
+        "increase": 0,
+        "sample_count": 7
+      }
+    },
+    "radio_guard_trips": {
+      "gnb": null,
+      "ue": null
+    },
+    "conclusion": "Failure recurs without external GPU training. Late full-chain response and slot4/K2=4 UL DTX are established; exact control-decode, scheduling, processing or RF transmission root cause remains unresolved.",
+    "changes_to_runtime": false,
+    "new_RF_or_motion_started": false,
+    "source_hashes": {
+      "ue-controller-attempts.json": "fffd7a8c7f9f0c8f94a7d61acbeceabd56780554a9e563845b24b4a787fa8250",
+      "ue-controller-responses.json": "a24d59daead1f0a09810ca1486167f133c279b7a86374089da72f5494dcf533a",
+      "gnb-inference.jsonl": "7656df25ff6dd445adf9978c58068eaa2036574496932704a673ede2de5e6a04",
+      "ue-bridge.jsonl": "79fb4ab6ab97d2a65d64f1e6db61a24e9dfe2758c3d4f450a8c52789024c08f6",
+      "gnb-bridge.jsonl": "0cfbb07683abadcedaa6378f9bf78712bee20404e1939707df5d38f2115e89a9",
+      "ue-userplane.pcap": "391bd8b8196a2a0a37e9d9155ac288219c913289499c8c82df52d352e86ed7f9",
+      "gnb-userplane.pcap": "a8965f1fc7df9f2fa8a57056c2e790d490ce95f0a8fc2b91d1c4346ce2b4ffb3"
+    }
+  },
+  "latest_so101_latency_review": {
+    "summary": "Matched 060000/50 K8 air shadow passed35/35 in90s, 146.20/201.94/214.69ms mean/linear P95/max; 080000/25 141/141, 36 gaps over250ms, stopped199.52s. Six subsequently unsuccessful initial acquisitions including current default.",
+    "current_default": "sync4_headroom",
+    "motion_in_new_trials": false,
+    "accepted_20min": false,
+    "receipt": "latency_review/matched-latency.json",
+    "gnb_cpu": "original restored",
+    "ue_rx_setting": 30
+  }
+}

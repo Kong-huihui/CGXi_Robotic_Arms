@@ -1,0 +1,11 @@
+--- a/openair2/RRC/NR/MESSAGES/asn1_msg.c
++++ b/openair2/RRC/NR/MESSAGES/asn1_msg.c
+@@ -1118,7 +1118,7 @@
+   rrcReestablishmentComplete->criticalExtensions.choice.rrcReestablishmentComplete->nonCriticalExtension = NULL;
+ 
+   if ( LOG_DEBUGFLAG(DEBUG_ASN1) ) {
+-    xer_fprint(stdout, &asn_DEF_NR_UL_CCCH_Message, (void *)&ul_dcch_msg);
++    xer_fprint(stdout, &asn_DEF_NR_UL_DCCH_Message, (void *)&ul_dcch_msg);
+   }
+ 
+   enc_rval = uper_encode_to_buffer(&asn_DEF_NR_UL_DCCH_Message,

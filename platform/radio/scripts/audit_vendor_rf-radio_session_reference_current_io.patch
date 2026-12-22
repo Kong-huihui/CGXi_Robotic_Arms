@@ -1,0 +1,60 @@
+--- radio_session.py.before
++++ radio_session.py
+@@ -20,6 +20,7 @@
+ p.add_argument('--min-rxtxtime',type=int,choices=[6,8],default=6)
+ p.add_argument('--ue-reference',action='store_true')
+ p.add_argument('--gnb-reference',action='store_true')
++p.add_argument('--reference-current-io',action='store_true',help='Reference stack with verified current-I/O adapter overlay; requires role reference, rebuilt driver and Haswell DPDK')
+ p.add_argument('--burst-tx',action='store_true')
+ p.add_argument('--cont-fo-comp',type=int,choices=[0,1],default=0)
+ p.add_argument('--ue-wide-cpus',action='store_true')
+@@ -43,6 +44,9 @@
+ assert 0<=a.rx_shift<=4
+ assert 0<=a.dl_min_mcs<=20
+ if a.pcore_workers: assert not a.ue_reference and not a.gnb_reference
++if a.reference_current_io:
++ assert (a.gnb_reference and not a.ue_reference) if a.role=='gnb' else (a.ue_reference and not a.gnb_reference), 'Current-I/O overlay requires the matching reference role only'
++ assert a.driver=='rebuilt' and a.dpdk_haswell, 'Current-I/O reference comparison requires --driver rebuilt --dpdk-haswell'
+ os.umask(0o077)
+ # Read-only Git provenance must not refresh a user's index as root with umask 077.
+ os.environ['GIT_OPTIONAL_LOCKS']='0'
+@@ -61,6 +65,17 @@
+ if a.gnb_reference:
+  assert a.role=='gnb'
+  build=root/'reference-gnb/build-reference'
++loader_dir=build
++if a.reference_current_io:
++ loader_dir=root/'reference-current-io'/f'{a.role}-current-v1'/'loader'
++ adapter=loader_dir/'liboai_dpdkrfdevif.so'
++ alias=loader_dir/'liboai_device.so'
++ expected_adapter_sha256={
++  'gnb':'660c7664237e91d0762501941e5968c15a20f1aeb5b94b8d7350eaa4462ed22a',
++  'ue':'1743127e566b660d8249b6c7012c8b012cdd4c0a4647bb60a11842f6b17de30f'}[a.role]
++ assert adapter.is_file() and alias.is_symlink() and alias.resolve()==adapter.resolve(), 'Missing or unexpected verified overlay adapter/symlink'
++ assert hashlib.sha256(adapter.read_bytes()).hexdigest()==expected_adapter_sha256, 'Reference current-I/O adapter hash differs from verified build'
++ assert not (build/'libdpdkrf.so').exists() and not list(build.glob('librte_*.so*')), 'Reference build would override selected driver/DPDK libraries'
+ env=os.environ.copy()
+ if a.ue_rx_generation_diag:
+  assert a.role=='ue'
+@@ -140,12 +155,19 @@
+  args+=['-q']
+ if not a.burst_tx: args+=['--continuous-tx']
+ if a.role=='ue' and a.cont_fo_comp: args+=['--cont-fo-comp',str(a.cont_fo_comp)]
+-args+=['--loader.oai_device.shlibpath',str(build)]
++args+=['--loader.oai_device.shlibpath',str(loader_dir)]
+ command=['taskset','-c',cpus,str(exe),*args]
+ manifest={'role':a.role,'command':command,'env':{k:v for k,v in env.items() if k.startswith('DPDKRF') or k.startswith('OAI_MAC_') or k=='LD_LIBRARY_PATH'},
+  'started_unix':time.time(),'maximum_seconds':a.seconds,'source_head':subprocess.check_output(['git','-C',str(root/'ran'),'rev-parse','HEAD'],text=True).strip(),
+  'source_status':subprocess.check_output(['git','-C',str(root/'ran'),'status','--porcelain'],text=True),
+- 'files':{str(x):hashlib.sha256(x.read_bytes()).hexdigest() for x in [exe,build/'liboai_dpdkrfdevif.so',driverdir/'libdpdkrf.so',config]}}
++ 'files':{str(x):hashlib.sha256(x.read_bytes()).hexdigest() for x in [exe,loader_dir/'liboai_dpdkrfdevif.so',driverdir/'libdpdkrf.so',config]}}
++if a.reference_current_io:
++ assert manifest['files'][str(adapter)]==expected_adapter_sha256, 'Overlay changed during launch preparation'
++ manifest['radio_loader']={'mode':'reference-current-io','directory':str(loader_dir),
++  'adapter':str(adapter),'adapter_sha256':expected_adapter_sha256,'alias':str(alias),
++  'reference_library_directory':str(build),'driver_directory':str(driverdir),
++  'reference_original_adapter':str(build/'liboai_dpdkrfdevif.so'),
++  'reference_original_adapter_sha256':hashlib.sha256((build/'liboai_dpdkrfdevif.so').read_bytes()).hexdigest()}
+ cache=build/'CMakeCache.txt'
+ if cache.exists():
+  manifest['build_settings']=[line for line in cache.read_text().splitlines() if line.startswith(('NRUE_RX_TO_TX_SLOTS:','AVX512:','CMAKE_C_FLAGS:','CMAKE_CXX_FLAGS:'))]

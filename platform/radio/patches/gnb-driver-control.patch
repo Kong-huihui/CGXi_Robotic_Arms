@@ -1,0 +1,58 @@
+--- a/drv_if.c
++++ b/drv_if.c
+@@ -84,6 +84,8 @@
+     int32_t pad4[128 + 3];
+     uint32_t tail;
+ } PC_MSG_SET_HW;
++
++unsigned dpdk_control_message_size(void) { return sizeof(PC_MSG_SET_HW); }
+ 
+ ////////////////////////////////////////////////////////////////////////////////////////////////////////
+ static PC_MSG_SET_HW gHwSetting;
+@@ -372,8 +374,13 @@
+             else if(sendCnt == gCtrlRecvCnt + 1)
+             {
+                 waitCnt++;
+-                if ((waitCnt % 1000) == 0)
+-                printf( "ctrl msg waiting, waitCnt = %d, send cnt=%d,%d; recv cnt %d, be patient \r\n", waitCnt, gCtrlSendCnt, sendCnt, gCtrlRecvCnt);
++                if (gDpdkCtrl[gCtrlRecvCnt % 128].rebootHw == 0x69542918) return NULL;
++                if ((waitCnt % 1000) == 0 && waitCnt <= 5000) {
++                    PC_MSG_SET_HW *pending = &gDpdkCtrl[gCtrlRecvCnt % 128];
++                    printf("CTRL_RETRY req=%d attempt=%d\n", pending->reqId, waitCnt/1000);
++                    return pending;
++                }
++                if (waitCnt == 6000) printf("CTRL_TIMEOUT req=%d\n",gDpdkCtrl[gCtrlRecvCnt % 128].reqId);
+  
+             }
+         }
+@@ -408,6 +415,10 @@
+ static PC_MSG_SET_HW gDpdkCtrlRx[128];
+ void dpdk_callback_update_ctrl_by_hw(void *pData)
+ {
++    PC_MSG_SET_HW *ack = (PC_MSG_SET_HW *)pData;
++    int expected = gDpdkCtrl[gCtrlRecvCnt % 128].reqId;
++    printf("CTRL_ACK req=%d expected=%d header=%x tail=%x cmd=%x\n",ack->reqId,expected,ack->header,ack->tail,ack->cmd);
++    if (gCtrlRecvCnt >= gCtrlSendCnt || ack->reqId != expected || ack->header != CTRL_MSG_HEADER || ack->tail != CTRL_MSG_TAIL || ack->cmd != CTRL_MSG_ID_SET_HW) return;
+     memcpy(&gDpdkCtrlRx[gCtrlRecvCnt % 128], pData, sizeof(PC_MSG_SET_HW));
+     gCtrlRecvCnt++;
+ 
+@@ -490,3 +501,19 @@
+ {
+     return gSlotIdxRx;
+ }
++
++/* Explicit diagnostic entry only; never invoked by ordinary radio startup.
++ * No retry of a reboot request, no saveDefault, and no flash/upgrade command. */
++int migration_request_rf_restart(void) {
++    if (gCtrlRecvCnt != gCtrlSendCnt) return -1;
++    if (gHwSetting.boardId != 4 || gHwSetting.hwVersion != 82605) return -2;
++    PC_MSG_SET_HW *pp = ctrl_msgInit();
++    pp->rebootHw = 0x69542918;
++    return ctrl_msgSend(pp,0);
++}
++
++void dpdk_debug_tx_control(const void *data) {
++    const PC_MSG_SET_HW *p=data;
++    printf("TX_CONTROL req=%d header=%x tail=%x enable=%u reboot=%x txfreq=%ld rxfreq=%ld txatt=%x rxgain=%x\n",
++           p->reqId,p->header,p->tail,p->writeEnable,p->rebootHw,p->txFreq,p->rxFreq,p->txAtt_dB[0],p->rxGain_dB[0]);
++}

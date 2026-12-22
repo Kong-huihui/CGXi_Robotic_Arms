@@ -1,0 +1,42 @@
+{
+  "case": "ulcap_wide160fix_309_20261123",
+  "direction": "ul",
+  "receiver_source": "server.json",
+  "source_sha256": "e8b807d41109589dd843e222928ee4c1e4ea2b79e07e6cca6bd51d0a097aefe1",
+  "receiver_mbps": 29.0442644647385,
+  "seconds": 90.076205,
+  "tcp_retransmits": 0,
+  "interval_count": 91,
+  "zero_byte_intervals": 0,
+  "all_received_bytes_accounted": true,
+  "final_minus_interval_bytes": 0,
+  "per_interval_mbps": {
+    "min": 3.4972545400979445,
+    "median": 37.452003774097626,
+    "max": 44.47273380902662
+  },
+  "successive_60_interval_windows": [
+    {
+      "start": 0,
+      "end": 60.054893,
+      "seconds": 60.054893,
+      "bytes": 177471488,
+      "receiver_mbps": 23.641236093785068
+    },
+    {
+      "start": 60.054893,
+      "end": 90.076205,
+      "seconds": 30.021312,
+      "bytes": 149553152,
+      "receiver_mbps": 39.852529296521084
+    }
+  ],
+  "minimum_rolling_60_interval_window": {
+    "start": 0,
+    "end": 60.054893,
+    "seconds": 60.054893,
+    "bytes": 177471488,
+    "receiver_mbps": 23.641236093785068
+  },
+  "interpretation": "All TCP startup and low-rate intervals retained. Groups use actual timestamps; a final short group is not a full 60-second acceptance window. Any difference between iperf interval and final byte counters is reported without redistribution; the final receiver counter remains authoritative for the full test."
+}

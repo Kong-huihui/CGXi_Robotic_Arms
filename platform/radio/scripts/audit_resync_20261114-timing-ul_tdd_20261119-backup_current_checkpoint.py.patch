@@ -1,0 +1,10 @@
+--- a/backup_current_checkpoint.py
++++ b/backup_current_checkpoint.py
+@@ -50,6 +50,7 @@
+  put_lf(sftps['gnb'],'private_llr_runtime.py',root+'/scripts/private_llr_runtime.py')
+  put_lf(sftps['gnb'],'gnb_ul_outcome_diag.py',root+'/scripts/gnb_ul_outcome_diag.py')
+  put_lf(sftps['gnb'],'ul_mcs_table_guard.py',root+'/scripts/ul_mcs_table_guard.py')
++ put_lf(sftps['gnb'],'nr_tdd_profile.py',root+'/scripts/nr_tdd_profile.py')
+  put_lf(sftps['gnb'],'continuity_monitor.py',root+'/scripts/continuity_monitor.py')
+  put_lf(sftps['gnb'],'observe_gnb_progress.py',root+'/scripts/observe_gnb_progress.py')
+  put_lf(sftps['gnb'],'rf_channel_plan.py',root+'/scripts/rf_channel_plan.py')

@@ -1,0 +1,61 @@
+{
+  "status": "prepared_RF_OFF",
+  "plan_sha256": "9f9ebd8ccfaf0f4aac4e7f2ff90ff534d05e2a8ccb370023801e279879036a64",
+  "candidate_main_sha256": "2910025cddd22730f58ff88e587890431d9bca48bd9355e0e90397b94a6c9612",
+  "files": {
+    "ran/build-dpdkrf/nr-softmodem": {
+      "before": "6190e36c59956c472e56f4e9b9c7b01c0dd3bae3e7e0327cf8a4302f5c4e56d7",
+      "after": "2910025cddd22730f58ff88e587890431d9bca48bd9355e0e90397b94a6c9612",
+      "asset": "/home/yuzhuo/fix_oran/hardware_migration_20261113/private/ulcap_pusch_energy_20261123/stage/nr-softmodem",
+      "mode": 493,
+      "uid": 1001,
+      "gid": 1001,
+      "mtime_ns": 1795069302208581795
+    },
+    "ran/openair1/PHY/NR_TRANSPORT/nr_ulsch_demodulation.c": {
+      "before": "3d974a2147214cf620c9492177c802e6ab8e20f6ec79f3cc676c2de97e28485e",
+      "after": "672858b633050ba5ee59d2ca212ed46d662ee98553fa33a84ffa216cbba368a0",
+      "asset": "/home/yuzhuo/fix_oran/hardware_migration_20261113/private/ulcap_pusch_energy_20261123/stage/nr_ulsch_demodulation.c",
+      "mode": 420,
+      "uid": 1001,
+      "gid": 1001,
+      "mtime_ns": 1794512894591217326
+    },
+    "scripts/gnb_ul_outcome_diag.py": {
+      "before": "5d985aface2338d6aebe035cfe091c6cf57b5cc8d0f3a4e6eaa2208117319d1a",
+      "after": "d1c3f9e68cc45d92e13077ecf19e86755ecfd8ed2a3dc9ef013336bda9a7851e",
+      "asset": "/home/yuzhuo/fix_oran/hardware_migration_20261113/private/ulcap_pusch_energy_20261123/transaction/after/scripts/gnb_ul_outcome_diag.py",
+      "mode": 420,
+      "uid": 1001,
+      "gid": 1001,
+      "mtime_ns": 1795070090271776216
+    },
+    "scripts/verify_gnb_rx_burst.py": {
+      "before": "99d0b1ff9d7c9c9eae88d91567a2d02f3cbea44cbbe6b608d565868ccd54aa1a",
+      "after": "af3831bdb2d4fa7f5ceb3d209527ab90a5b3c86f313273d44316c99622d988d7",
+      "asset": "/home/yuzhuo/fix_oran/hardware_migration_20261113/private/ulcap_pusch_energy_20261123/transaction/after/scripts/verify_gnb_rx_burst.py",
+      "mode": 420,
+      "uid": 1001,
+      "gid": 1001,
+      "mtime_ns": 1795069302199581484
+    },
+    "scripts/ul_mcs_table_guard.py": {
+      "before": "9ab8cc8a204dc2e5d3d49676897f3ea2d30aa8f1ee2fa784232e5b9e879356ef",
+      "after": "7e3676721d3d9a9024df193be3bdeb4ea9b644a84b42e0baab38f770873b4dd6",
+      "asset": "/home/yuzhuo/fix_oran/hardware_migration_20261113/private/ulcap_pusch_energy_20261123/transaction/after/scripts/ul_mcs_table_guard.py",
+      "mode": 420,
+      "uid": 1001,
+      "gid": 1001,
+      "mtime_ns": 1795072676694028271
+    },
+    "candidates/rlc-poll-highest-v2-ul-dci-budget01/state.json": {
+      "before": "9b70c2105af5d7549d90fcb9f2ddc039a091abdf2694f7d11e854c7bd41d395c",
+      "after": "3f6506c26941b8884b49ce0958dc6e99524a0c80f021c78487031ebb6f8a65ea",
+      "asset": "/home/yuzhuo/fix_oran/hardware_migration_20261113/private/ulcap_pusch_energy_20261123/transaction/after/candidates/rlc-poll-highest-v2-ul-dci-budget01/state.json",
+      "mode": 420,
+      "uid": 0,
+      "gid": 0,
+      "mtime_ns": 1795069302201581553
+    }
+  }
+}

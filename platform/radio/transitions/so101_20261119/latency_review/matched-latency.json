@@ -1,0 +1,369 @@
+{
+  "metric": "UE monotonic time from observation start to action-block receipt. The distribution covers accepted responses. Failures retain their observed age. Linear P95 matches the published X310 method. The measurement excludes physical actuation and does not timestamp camera exposure.",
+  "cases": [
+    {
+      "case": "X310-20261109",
+      "selection": "060000/50",
+      "status": "complete",
+      "error": "",
+      "mode": "execute",
+      "seconds": 30.002695486,
+      "requests": 12,
+      "accepted": 12,
+      "motors": 568,
+      "accepted_e2e_ms": {
+        "n": 12,
+        "mean": 168.2483135,
+        "p95": 183.50453315,
+        "max": 194.72677
+      },
+      "output_gap_ms": {
+        "n": 567,
+        "mean": 52.57004015696649,
+        "p95": 50.4798292,
+        "max": 174.82626
+      },
+      "gaps_over_250ms": 0,
+      "inference_ms": {
+        "n": 12,
+        "mean": 14.483784499999999,
+        "p95": 14.7333692,
+        "max": 14.961353
+      },
+      "decode_ms": {
+        "n": 12,
+        "mean": 5.587199333333333,
+        "p95": 9.578234199999994,
+        "max": 15.37301
+      },
+      "jpeg_pair_bytes": {
+        "n": 12,
+        "mean": 116172.66666666667,
+        "p95": 128019.65,
+        "max": 128194
+      },
+      "failed_requests": [],
+      "source_hashes": {
+        "attempts.json": "06ddae9adfd0702d3d770bb4b660e5e969ac974ccfca929f0976f120c760afe6",
+        "responses.json": "e9194ff850da9efdecaf538e7bba0b213697938d68aa96fbd4da3677bb0b226d",
+        "summary.json": "73cb18280ebcda9fec15263346b8bd35705f71cbb70b4e9520103e9d5bb750f8",
+        "control.jsonl": "e7d0f52ba34494044b9e464ba1c58ae8226969f90bfd906d4c5e4187acde7170"
+      }
+    },
+    {
+      "case": "so101_execute07",
+      "selection": "060000/50",
+      "status": "complete",
+      "error": "",
+      "mode": "execute",
+      "seconds": 30.023737282,
+      "requests": 12,
+      "accepted": 12,
+      "motors": 570,
+      "accepted_e2e_ms": {
+        "n": 12,
+        "mean": 162.99388241666665,
+        "p95": 213.68700914999997,
+        "max": 235.796298
+      },
+      "output_gap_ms": {
+        "n": 569,
+        "mean": 52.460927896309315,
+        "p95": 50.3406762,
+        "max": 236.313584
+      },
+      "gaps_over_250ms": 0,
+      "inference_ms": {
+        "n": 12,
+        "mean": 29.249508583333334,
+        "p95": 32.10072415,
+        "max": 33.115797
+      },
+      "decode_ms": {
+        "n": 12,
+        "mean": 23.455020416666667,
+        "p95": 31.1779671,
+        "max": 31.608099
+      },
+      "jpeg_pair_bytes": {
+        "n": 12,
+        "mean": 112261.91666666667,
+        "p95": 127022.5,
+        "max": 127688
+      },
+      "failed_requests": [],
+      "source_hashes": {
+        "attempts.json": "b6a1c13aac31ef0db754484a006b39c3643b09a6ce6bfae025e75d5b31b62518",
+        "responses.json": "b300f75227567740049f99fe5dd703f753a411af313c43fb6ce1df57c6eefe17",
+        "summary.json": "245492a1188f5e30b561c2ca8e5c3a62e58c9d37d6619cdf8977bb652a30ce01",
+        "control.jsonl": "789c472f3bba33de9accbe0965ae71e7a3928f135875295d9671c7f9e8493677"
+      },
+      "radio_profile_sha256": "cf844df8cc10fa2375ac08ab10e91c6fb1d1ff971f8c8e0a1fd082b942b5084f",
+      "readiness": false,
+      "cleanup": {
+        "ue": "stopped",
+        "gnb": "stopped"
+      },
+      "management_port_packets": {
+        "gnb": 0,
+        "ue": 0
+      }
+    },
+    {
+      "case": "demo_1119_213915_d6c7_s",
+      "selection": "080000/25",
+      "status": "failed",
+      "error": "TimeoutError: timed out",
+      "mode": "shadow",
+      "seconds": 16.178412902,
+      "requests": 12,
+      "accepted": 11,
+      "motors": 0,
+      "accepted_e2e_ms": {
+        "n": 11,
+        "mean": 222.32167654545455,
+        "p95": 326.46945700000003,
+        "max": 337.437904
+      },
+      "output_gap_ms": {
+        "n": 274,
+        "mean": 56.73924481386861,
+        "p95": 50.1099358,
+        "max": 337.713084
+      },
+      "gaps_over_250ms": 4,
+      "inference_ms": {
+        "n": 11,
+        "mean": 7.6589611818181815,
+        "p95": 7.8934359999999995,
+        "max": 8.046816
+      },
+      "decode_ms": {
+        "n": 11,
+        "mean": 4.713748272727273,
+        "p95": 6.2457485,
+        "max": 6.57251
+      },
+      "jpeg_pair_bytes": {
+        "n": 12,
+        "mean": 124848.83333333333,
+        "p95": 125202.85,
+        "max": 125408
+      },
+      "failed_requests": [
+        {
+          "id": 11,
+          "error": "timed out",
+          "elapsed_from_capture_ms": 504.382779
+        }
+      ],
+      "source_hashes": {
+        "attempts.json": "fffd7a8c7f9f0c8f94a7d61acbeceabd56780554a9e563845b24b4a787fa8250",
+        "responses.json": "a24d59daead1f0a09810ca1486167f133c279b7a86374089da72f5494dcf533a",
+        "summary.json": "db1e046181ed7cf403e52fa7e5932ec6f1e7bfa8787a951f88f7ef2e6cf1b81d",
+        "control.jsonl": "0f799a5f04108e14973690e71770f652b4c2e607a43e5ceaf2183d733573c8c7"
+      },
+      "radio_profile_sha256": "1897951d01323e56eb62afb6a76c716809b1ff7f31ef9e9e8d6554cbf647bb0d",
+      "readiness": false,
+      "cleanup": {
+        "ue": "stopped",
+        "gnb": "stopped"
+      },
+      "management_port_packets": {
+        "gnb": 0,
+        "ue": 0
+      }
+    },
+    {
+      "case": "lat20_x310match",
+      "selection": "060000/50",
+      "status": "complete",
+      "error": "",
+      "mode": "shadow",
+      "seconds": 90.034038395,
+      "requests": 35,
+      "accepted": 35,
+      "motors": 0,
+      "accepted_e2e_ms": {
+        "n": 35,
+        "mean": 146.19841325714287,
+        "p95": 201.93726859999998,
+        "max": 214.686948
+      },
+      "output_gap_ms": {
+        "n": 1729,
+        "mean": 51.999377411798726,
+        "p95": 50.106759600000004,
+        "max": 215.015619
+      },
+      "gaps_over_250ms": 0,
+      "inference_ms": {
+        "n": 35,
+        "mean": 8.190193457142858,
+        "p95": 8.3872342,
+        "max": 18.825214
+      },
+      "decode_ms": {
+        "n": 35,
+        "mean": 5.104784685714286,
+        "p95": 6.747932299999997,
+        "max": 19.867104
+      },
+      "jpeg_pair_bytes": {
+        "n": 35,
+        "mean": 124395.4,
+        "p95": 125156.3,
+        "max": 125406
+      },
+      "failed_requests": [],
+      "source_hashes": {
+        "attempts.json": "1c2a7297e566d64006b536febbe525c8ca48dcf9e7b20193186922ccb9679957",
+        "responses.json": "eb868b36da791bcf58c9d3859104030919855bd969a91657873882c3efcb3634",
+        "summary.json": "77eb5f4d4ba5079291d1123d737016cae30d76ade95ac2e4365450db354b6487",
+        "control.jsonl": "3a594bb700ac3450e8fa8ffe6c33bb112a287f19d3293c3d6f23b6a3a66b792e"
+      },
+      "radio_profile_sha256": "a3becb2a6076e738011c153b1c3f094e7a2d07dd3de4c03e7d14217b0b94981e",
+      "readiness": true,
+      "cleanup": {
+        "ue": "stopped",
+        "gnb": "stopped"
+      },
+      "management_port_packets": {
+        "gnb": 0,
+        "ue": 0
+      },
+      "gnb_prelaunch_gpu": [
+        "NVIDIA RTX PRO 6000 Blackwell Workstation Edition, 7 %, 10822 MiB"
+      ],
+      "gnb_prelaunch_gpu_compute_processes": 1
+    },
+    {
+      "case": "lat21_robot25_long",
+      "selection": "080000/25",
+      "status": "failed",
+      "error": "InterruptedError: Local STOP requested",
+      "mode": "shadow",
+      "seconds": 199.520875049,
+      "requests": 141,
+      "accepted": 141,
+      "motors": 0,
+      "accepted_e2e_ms": {
+        "n": 141,
+        "mean": 215.79056890780143,
+        "p95": 293.98387,
+        "max": 321.10621
+      },
+      "output_gap_ms": {
+        "n": 3514,
+        "mean": 56.71293123790552,
+        "p95": 50.1069542,
+        "max": 321.473817
+      },
+      "gaps_over_250ms": 36,
+      "inference_ms": {
+        "n": 141,
+        "mean": 30.741770163120567,
+        "p95": 42.94675,
+        "max": 54.473096
+      },
+      "decode_ms": {
+        "n": 141,
+        "mean": 19.49590631205674,
+        "p95": 30.206426,
+        "max": 37.382932
+      },
+      "jpeg_pair_bytes": {
+        "n": 141,
+        "mean": 123964.9645390071,
+        "p95": 124531.0,
+        "max": 125688
+      },
+      "failed_requests": [],
+      "source_hashes": {
+        "attempts.json": "9c27b296e43c8db73f7473ef491035c8103d9ecec441ea1ada2151009f014048",
+        "responses.json": "49ab566fd6c9b63981d9a00d417ead014bee3b338cc6ee2f023b1c55ccc856a3",
+        "summary.json": "148723cfc1c98a5c2a769ccfeb1259afc9b3215fadaf052b029369e5f1909ee8",
+        "control.jsonl": "b1c425606b294b13a33cf73066712fa96c8fc4f389f42fbaf6dae86dc0f78e9f"
+      },
+      "radio_profile_sha256": "a3becb2a6076e738011c153b1c3f094e7a2d07dd3de4c03e7d14217b0b94981e",
+      "readiness": false,
+      "cleanup": {
+        "ue": "stopped",
+        "gnb": "stopped"
+      },
+      "management_port_packets": {
+        "gnb": 0,
+        "ue": 0
+      },
+      "gnb_prelaunch_gpu": [
+        "NVIDIA RTX PRO 6000 Blackwell Workstation Edition, 100 %, 22088 MiB"
+      ],
+      "gnb_prelaunch_gpu_compute_processes": 2
+    }
+  ],
+  "runs_without_application": [
+    {
+      "case": "lat22_range",
+      "controller_error": {
+        "type": "RuntimeError",
+        "message": "No UE PDU session in startup window; inspect retained logs"
+      },
+      "cleanup": "owned_supervisors_exited",
+      "end_to_end_samples": 0
+    },
+    {
+      "case": "lat23_range_dual",
+      "controller_error": {
+        "type": "RuntimeError",
+        "message": "No UE PDU session in startup window; inspect retained logs"
+      },
+      "cleanup": "owned_supervisors_exited",
+      "end_to_end_samples": 0
+    },
+    {
+      "case": "lat26_rx18",
+      "controller_error": {
+        "type": "AssertionError",
+        "message": "Software FO is bounded to gain30/attenuation0"
+      },
+      "cleanup": "owned_supervisors_exited",
+      "end_to_end_samples": 0
+    },
+    {
+      "case": "lat28_rx18",
+      "controller_error": {
+        "type": "RuntimeError",
+        "message": "No UE PDU session in startup window; inspect retained logs"
+      },
+      "cleanup": "owned_supervisors_exited",
+      "end_to_end_samples": 0
+    },
+    {
+      "case": "lat29_rxrestore60",
+      "controller_error": {
+        "type": "RuntimeError",
+        "message": "No UE PDU session in startup window; inspect retained logs"
+      },
+      "cleanup": "owned_supervisors_exited",
+      "end_to_end_samples": 0
+    },
+    {
+      "case": "lat24_parent_cpu",
+      "controller_error": {
+        "type": "RuntimeError",
+        "message": "No UE PDU session in startup window; inspect retained logs"
+      },
+      "cleanup": "owned_supervisors_exited",
+      "end_to_end_samples": 0
+    },
+    {
+      "case": "lat27_default_cpu",
+      "controller_error": {
+        "type": "RuntimeError",
+        "message": "No UE PDU session in startup window; inspect retained logs"
+      },
+      "cleanup": "owned_supervisors_exited",
+      "end_to_end_samples": 0
+    }
+  ]
+}

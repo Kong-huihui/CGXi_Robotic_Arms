@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "mode": "sync-private-copy-headroom-x4-business-rx1",
+  "gain": 4,
+  "files": {
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/openair1/PHY/NR_UE_TRANSPORT/nr_initial_sync.c": "6d4e9736ac289c75c2f77db47a04e4b0bd9050e8d1e0d61d99c8a461d8c9c85a",
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/openair1/PHY/NR_UE_TRANSPORT/oai_sync_private_iq.h": "c1d363d45aded2f41d194b7fd39ef92940b199f7353a18be357e773a99b37889",
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/nr-uesoftmodem": "ee64cf51af3c9f515ab1385e96687b0a387b50e1cd5b44a726a67a401545febe",
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/executables/nr-ue.c": "90c95772dd3fefae15018d56980d27e7175c7d0e4c4be30ebd2d6c0cc0e45461"
+  },
+  "resync_source_sha256": "90c95772dd3fefae15018d56980d27e7175c7d0e4c4be30ebd2d6c0cc0e45461",
+  "build_manifest_sha256": "4cd8f418f3643a63e21ac1b4b7ea204f433269f47dc4ed0e277f85e0bbc27e7a",
+  "operation": "/home/kong/fix_oran/hardware_migration_20261113/private/so101-targeted-ssb-20261120",
+  "default_without_flag": "OFF",
+  "scope": "Use the verified native SSB candidates in same-cell resynchronization and require the requested physical cell identity before native PBCH decode and CRC."
+}

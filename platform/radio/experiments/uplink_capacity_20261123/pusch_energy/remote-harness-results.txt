@@ -1,0 +1,13 @@
+Synthetic cross-bin allocation energy legacy=3 candidate=153
+Checked 37401 legal 273-PRB allocation geometries (18769 wrapping)
+PASS: PUSCH energy indexing, wrap, no-wrap invariance, and uint64 arithmetic
+{
+  "original_sha256": "3d974a2147214cf620c9492177c802e6ab8e20f6ec79f3cc676c2de97e28485e",
+  "patched_sha256": "672858b633050ba5ee59d2ca212ed46d662ee98553fa33a84ffa216cbba368a0",
+  "patch_sha256": "20c6e67634e487ead7ac77bd2f39190ba303e02d8f18f783c833b7a07b7ad7d1",
+  "noise_expression_preserved": true,
+  "legal_allocations": 37401,
+  "legacy_cross_symbol_allocations": 18769,
+  "C_harness_run": true,
+  "C_harness_sanitized": true
+}

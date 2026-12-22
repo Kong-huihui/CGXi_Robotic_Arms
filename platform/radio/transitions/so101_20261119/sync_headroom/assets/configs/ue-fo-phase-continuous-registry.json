@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "mode": "phase-continuous-block-fo-v1",
+  "files": {
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/nr-uesoftmodem": "9ecef4a8b5270c5cc242cbd660aa76df5aeffb31296fcdddf6b8cadb6b4d50be",
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/executables/nr-ue.c": "90c95772dd3fefae15018d56980d27e7175c7d0e4c4be30ebd2d6c0cc0e45461",
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/openair1/PHY/NR_UE_TRANSPORT/nr_initial_sync.c": "3f14a428f658be2c273b024cf887b0270cded378823220f979765df0a6095bc7",
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/openair1/PHY/NR_UE_TRANSPORT/oai_sync_private_iq.h": "477a39b273dd4f39931acfe0f10abbd4ebfff61fc84e7b955528413f2c7f845a",
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/openair1/PHY/NR_UE_TRANSPORT/nr_prach.c": "4d5c1f4a13292ca14bd458931bc3d42c735439554275da383e12df6ba1ee6941",
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/common/utils/oai_prach_linear_amp.h": "7a308018f4945ba6908b06b00a4ffcfe7c4279f5a0dd90bd80a15a3031199a18",
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/openair1/PHY/nr_phy_common/src/nr_phy_common.c": "feee4e24bb0ac589d9b602cbc1a7822fef4240f05bd08fa13771b70fba4a1d29",
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/common/utils/oai_fo_phase_continuous.h": "e9c99b599ceb47f4f146f94cf462a6e03cdd4fced8f9ee36be282e404b5c92eb"
+  },
+  "operation": "/home/kong/fix_oran/hardware_migration_20261113/private/ue-fo-continuous-20261114T110659",
+  "build_manifest_sha256": "23416c56dd0a7a77285e9d18e777240fdc5ee4fa9ad79f1823b1a41cdf4d3d3e",
+  "default_without_flag": "OFF",
+  "enabled_value": "1",
+  "prach_helper_sha256": "1ef2394e237ec93d286e0092bae72d885b9410d6565afc6ea9397dd3b80715ba",
+  "scope": "Correct cumulative phase within each FO call; original sample_offset reference, estimator, timing and gain retained. Not global inter-call continuity or generic saturation protection."
+}

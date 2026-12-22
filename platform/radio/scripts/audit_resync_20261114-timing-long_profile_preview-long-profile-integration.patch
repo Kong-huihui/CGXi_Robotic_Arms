@@ -1,0 +1,142 @@
+--- a/run_communication_profile.py
++++ b/run_communication_profile.py
+@@ -11,7 +11,7 @@
+ import re
+ import subprocess
+ import sys
+-from rf_channel_plan import NAME,NAMES
++from rf_channel_plan import NAME,NAMES,values
+ 
+ ROOT=Path(__file__).resolve().parent
+ PERIOD_SECONDS=5
+@@ -172,6 +172,21 @@
+           proof.get('same_generation_stopped') is True and proof.get('live_binding_verified') is True
+           for case,proof in burst['cases'].items())))
+     passed=passed and burst_verified
++    ul_requested=getattr(args,'gnb_ul_outcome_diag',False)
++    ul=outcome.get('gnb_ul_outcome_final',{})
++    chest=getattr(args,'gnb_chest_freq',None)
++    ldpc=getattr(args,'gnb_ldpc_iterations',None)
++    ul_verified=(not ul_requested or (ul.get('passed') is True and set(ul.get('cases',{}))==set(burst_cases)
++       and all(proof.get('verified') is True and proof.get('case')==case and
++           proof.get('live',{}).get('state_verified') is True and proof['live'].get('case')==case and
++           proof.get('final',{}).get('snapshot_present') is True and proof['final'].get('live_identity_verified') is True and proof['final'].get('case')==case and
++           (chest is None or (proof['live'].get('channel_estimator_verification',{}).get('state_verified') is True and
++              proof['live']['channel_estimator_verification'].get('observed_native_argument')==chest)) and
++           (ldpc is None or (proof['live'].get('ldpc_iteration_verification',{}).get('state_verified') is True and
++              proof['live']['ldpc_iteration_verification'].get('requested')==ldpc and
++              proof['live']['ldpc_iteration_verification'].get('observed_config',{}).get('max_ldpc_iterations')==ldpc))
++           for case,proof in ul.get('cases',{}).items())))
++    passed=passed and ul_verified
+     paired_requested=bool(getattr(args,'pre_recovery_tcp_seconds',0) or getattr(args,'followup_congestion',[]))
+     paired=outcome.get('paired_measurements') if paired_requested else None
+     if paired_requested:passed=passed and bool(paired and paired.get('identity_verified') is True)
+@@ -181,6 +196,9 @@
+             'gnb_rx_burst_limit':getattr(args,'gnb_rx_burst_limit',64),
+             'gnb_rx_burst_final_verified':burst_verified if burst_limit!=64 else None,
+             'fo_phase_continuous':getattr(args,'fo_phase_continuous',False),
++            'ul_lower_band_only':getattr(args,'ul_lower_band_only',False),
++            'gnb_chest_freq':chest,'gnb_ldpc_iterations':ldpc,'gnb_ul_outcome_final_verified':ul_verified if ul_requested else None,
++            'ul_diagnostic_scope':'Requested observation must have live identity and cold export for every gNB generation; CRC rate is diagnostic, not fabricated throughput',
+             **({'paired_measurements':paired,'primary_acceptance_window':args.case+'-tcp',
+                 'supplementary_throughput_used_for_primary_acceptance':False,
+                 'supplementary_identity_scope':'Before/after endpoint ledger only; primary continuity monitor does not certify followup coverage'} if paired_requested else {}),
+@@ -204,15 +222,25 @@
+     p.add_argument('--followup-congestion',choices=['bbr','cubic'],action='append',default=[])
+     p.add_argument('--ue-sync-iq-gain2',action='store_true',help='Use the registered sync-private-copy x2 candidate')
+     p.add_argument('--prach-linear-amp',type=int,choices=[32,64,128],help='Explicit PRACH digital-reference diagnosis; not calibrated open-loop RF power')
+-    p.add_argument('--mcs-ceiling',type=int,choices=[18,19],default=19,help='Reviewed adaptive DL ceiling; report separately for each setting')
++    p.add_argument('--mcs-ceiling',type=int,choices=[17,18,19],default=19,help='Reviewed adaptive DL ceiling; report separately for each setting')
+     p.add_argument('--gnb-rx-burst-limit',type=int,choices=[8,16,32,64],default=64,help='Existing receive-batch bound, default64; does not change lead64 or RF resources')
+     p.add_argument('--fo-phase-continuous',action='store_true',help='Registered cumulative-block-phase oscillator trial')
++    p.add_argument('--ul-lower-band-only',action='store_true')
++    p.add_argument('--gnb-ul-outcome-diag',action='store_true')
++    p.add_argument('--gnb-chest-freq',type=int,choices=[0,1])
++    p.add_argument('--gnb-ldpc-iterations',type=int,choices=[8,16])
++    p.add_argument('--rlc-poll-stage',help='Explicit registered stage; UL diagnostic selects its sealed stage if omitted')
+     p.add_argument('--outage-seconds',type=int,choices=range(10,61),default=30)
+     p.add_argument('--dry-run',action='store_true')
+     a=p.parse_args(argv)
+     if not re.fullmatch('[A-Za-z0-9_-]+',a.case) or not 10<=a.seconds<=3600:
+         p.error('Use an alphanumeric case name and a duration from10 to3600seconds')
+     if a.recovery_cycles and a.direction!='dl':p.error('Recovery validation uses downlink')
++    if (a.gnb_chest_freq is not None or a.gnb_ldpc_iterations is not None) and not a.gnb_ul_outcome_diag:p.error('gNB estimator/decoder requires registered UL diagnostic')
++    if (a.ul_lower_band_only or a.gnb_ul_outcome_diag) and values(a.rf_plan)['prbs']!=273:p.error('UL resource/diagnostic profile requires273PRB')
++    a.rlc_poll_stage=a.rlc_poll_stage or ('rlc-poll-highest-v2-ul-outcome01' if a.gnb_ul_outcome_diag else 'rlc-poll-highest-v2-initial')
++    if not re.fullmatch('rlc-poll-highest-v2-[A-Za-z0-9_-]+',a.rlc_poll_stage):p.error('Invalid registered RLC stage')
++    if a.gnb_ul_outcome_diag and a.rlc_poll_stage!='rlc-poll-highest-v2-ul-outcome01':p.error('UL diagnostic requires its sealed RLC stage')
+     if a.pre_recovery_tcp_seconds and not a.recovery_cycles:p.error('Pre-outage TCP requires recovery cycles')
+     if len(a.followup_congestion)>2:p.error('At most two separate followup measurements')
+     args=[sys.executable,str(ROOT/'run_link_trial.py'),a.case,
+@@ -221,7 +249,7 @@
+           '--mcs-ceiling',str(a.mcs_ceiling),'--tx-backoff','26','--streams','1',
+           '--gnb-rx-burst-limit',str(a.gnb_rx_burst_limit),
+           '--pdcp-reordering-ms','100',
+-          '--rlc-poll-stage','rlc-poll-highest-v2-initial','--rlc-poll-highest',
++          '--rlc-poll-stage',a.rlc_poll_stage,'--rlc-poll-highest',
+           '--seconds',str(a.seconds),'--congestion',a.congestion,'--direction',a.direction]
+     if a.recovery_cycles:args+=['--recovery-cycles',str(a.recovery_cycles),'--outage-seconds',str(a.outage_seconds)]
+     if a.pre_recovery_tcp_seconds:args+=['--pre-recovery-tcp-seconds',str(a.pre_recovery_tcp_seconds)]
+@@ -229,6 +257,10 @@
+     if a.ue_sync_iq_gain2:args+=['--ue-sync-iq-gain2']
+     if a.prach_linear_amp is not None:args+=['--prach-linear-amp',str(a.prach_linear_amp)]
+     if a.fo_phase_continuous:args+=['--fo-phase-continuous']
++    if a.ul_lower_band_only:args+=['--ul-lower-band-only']
++    if a.gnb_ul_outcome_diag:args+=['--gnb-ul-outcome-diag']
++    if a.gnb_chest_freq is not None:args+=['--gnb-chest-freq',str(a.gnb_chest_freq)]
++    if a.gnb_ldpc_iterations is not None:args+=['--gnb-ldpc-iterations',str(a.gnb_ldpc_iterations)]
+     if a.dry_run:args.append('--dry-run')
+     else:
+         suffixes=['-tcp','-control']
+--- a/recovery_probe.py
++++ b/recovery_probe.py
+@@ -367,6 +367,23 @@
+                 helper = 'pollrr' if profile == 'gnbpollrr' else profile
+                 result = run('gnb', f'sudo -n python3 {ROOTS["gnb"]}/scripts/owned_thread_tuning.py gnb {current} apply --profile {helper}', 20)
+                 assert result.get('exit') == 0, result
++            # Replayed supervisor argv retains each explicit resource/estimator option.
++            # Validate each new generation before its recovery TCP measurement.
++            original_args=row['stop']['supervisor_argv']
++            if '--gnb-ul-outcome-diag' in original_args:
++                checked=run('gnb',f'sudo -n python3 {ROOTS["gnb"]}/scripts/gnb_ul_outcome_diag.py {current}',25)
++                assert checked.get('exit')==0,checked
++                row['ul_outcome_after_recovery']=json.loads(checked['stdout'])
++                diag=row['ul_outcome_after_recovery']
++                assert diag.get('state_verified') is True and diag.get('case')==current,diag
++                if '--gnb-chest-freq' in original_args:
++                    expected=int(original_args[original_args.index('--gnb-chest-freq')+1])
++                    estimator=diag.get('channel_estimator_verification',{})
++                    assert estimator.get('state_verified') is True and estimator.get('observed_native_argument')==expected,diag
++                if '--gnb-ldpc-iterations' in original_args:
++                    expected=int(original_args[original_args.index('--gnb-ldpc-iterations')+1])
++                    decoder=diag.get('ldpc_iteration_verification',{})
++                    assert decoder.get('state_verified') is True and decoder.get('requested')==expected and decoder.get('observed_config',{}).get('max_ldpc_iterations')==expected,diag
+             # Each post-outage measurement is kept separately, including failures.
+             measurement = case+'-recovery'+str(index+1)+'-tcp'
+             invoke('measure_throughput.py', [measurement, '--seconds', '20', '--streams', '1',
+--- a/run_controlled_case.py
++++ b/run_controlled_case.py
+@@ -270,6 +270,23 @@
+      except Exception as error:
+       final_burst['cases'][radio_case]={'verified':False,'error':type(error).__name__+': '+str(error)}
+     final_burst['passed']=all(x.get('verified') is True for x in final_burst['cases'].values())
++  if '--gnb-ul-outcome-diag' in a.radio_options:
++   # Observation postflight follows all stop/restore attempts and never bypasses cleanup.
++   final_ul={'passed':False,'cases':{}}
++   outcome['gnb_ul_outcome_final']=final_ul
++   for radio_case in [a.name,*extra_gnb_cases]:
++    try:
++     root='/home/yuzhuo/fix_oran/hardware_migration_20261113'
++     observed=persistent_run('gnb',f'sudo -n python3 {root}/scripts/gnb_ul_outcome_diag.py {radio_case} --final-only',25)
++     final=json.loads(observed['stdout'])
++     assert observed.get('exit')==0 and final.get('snapshot_present') is True and final.get('live_identity_verified') is True and final.get('case')==radio_case,final
++     previous=persistent_run('gnb',f'sudo -n cat {root}/private/{radio_case}/ul-outcome-verification.json',15)
++     live=json.loads(previous['stdout'])
++     assert previous.get('exit')==0 and live.get('state_verified') is True and live.get('case')==radio_case,live
++     final_ul['cases'][radio_case]={'verified':True,'case':radio_case,'live':live,'final':final}
++    except Exception as error:
++     final_ul['cases'][radio_case]={'verified':False,'case':radio_case,'error':type(error).__name__+': '+str(error)}
++   final_ul['passed']=all(x.get('verified') is True for x in final_ul['cases'].values())
+   if '--ue-private-llr-capture' in a.radio_options:
+    # Runs only after both-radio cleanup and UPF restoration attempts. Any
+    # diagnostic failure is recorded, never allowed to bypass those operations.

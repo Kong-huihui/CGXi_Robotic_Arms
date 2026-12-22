@@ -1,0 +1,62 @@
+{
+  "simulation_only": true,
+  "session": "01b5473c38e84c6fb12a8d7e7d85d4f1",
+  "points": 584,
+  "park_tip_mm": [
+    325.0014716734338,
+    -389.98442162559223,
+    864.9727891748315
+  ],
+  "park_tilt_deg": 0.008447563159088095,
+  "grasp_local_mm": [
+    -13.0,
+    0.0,
+    16.0
+  ],
+  "grasp_gap_mm": 88.0,
+  "deformation": {
+    "head_peak_mm": 18.543233163654804,
+    "head_carry_mean_mm": 18.536444411923487,
+    "head_release_mm": 18.476896919310093,
+    "opening_to_95_percent_s": 1.4500000000000002,
+    "head_residual_mm": 0.015405814338009804
+  },
+  "view": "gripper_side",
+  "seconds": 29.2,
+  "physics_steps": 7008,
+  "frames": 1752,
+  "start_mm": [
+    100.0,
+    -390.0,
+    847.0000000000001
+  ],
+  "target_mm": [
+    400.0,
+    -390.0,
+    847.0000000000001
+  ],
+  "start_roll_deg": 12.000006808255371,
+  "plan": "flat-path.json",
+  "min_table_mm": 43.20495046635608,
+  "placement_error_mm": 0.5248353379068521,
+  "lift_mm": 99.80750370025626,
+  "final": {
+    "phase": "rest",
+    "delta_mm": [
+      300.17518401145935,
+      -0.49473404884337047,
+      0.0009565353392693154
+    ],
+    "contacts": false,
+    "table": true,
+    "compression_mm": [
+      -0.014687115253764205,
+      0.015348939996329136,
+      -0.030278564736363478,
+      0.031401697924593464
+    ],
+    "back_recovery": 4.450514361427407e-05,
+    "roll_deg": 12.000457985204243,
+    "orientation_error_deg": 0.021336447099852194
+  }
+}

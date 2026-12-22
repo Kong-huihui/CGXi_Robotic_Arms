@@ -1,0 +1,45 @@
+--- a/radio_session.py
++++ b/radio_session.py
+@@ -24,6 +24,7 @@
+ p.add_argument('--cont-fo-comp',type=int,choices=[0,1],default=0)
+ p.add_argument('--ue-wide-cpus',action='store_true')
+ p.add_argument('--gnb-ru-cpus',action='store_true')
++p.add_argument('--gnb-thread-pool',choices=['14,15','2,14'],default='14,15',help='Owned gNB only: retain two workers, optionally split across physical P cores')
+ p.add_argument('--force-dl-64qam',action='store_true')
+ p.add_argument('--tx-generation-diag',action='store_true')
+ p.add_argument('--poll-diag',action='store_true')
+@@ -43,6 +44,7 @@
+ assert 0<=a.rx_shift<=4
+ assert 0<=a.dl_min_mcs<=20
+ if a.pcore_workers: assert not a.ue_reference and not a.gnb_reference
++if a.gnb_thread_pool!='14,15': assert a.role=='gnb' and not a.pcore_workers and not a.gnb_reference
+ os.umask(0o077)
+ # Read-only Git provenance must not refresh a user's index as root with umask 077.
+ os.environ['GIT_OPTIONAL_LOCKS']='0'
+@@ -124,7 +126,7 @@
+   assert 'ru_thread_core = 8;' in text
+   config.write_text(text.replace('ru_thread_core = 8;', 'ru_thread_core = 8;\nnum_tp_cores = 2;\ntp_cores = [2,6];',1))
+  args=['-O',str(config),
+-       '--thread-pool',('2,6,14' if a.pcore_workers else '14,15')]
++       '--thread-pool',('2,6,14' if a.pcore_workers else a.gnb_thread_pool)]
+  cpus='8-15'
+ else:
+  exe=build/'nr-uesoftmodem'
+--- a/platform_control.py
++++ b/platform_control.py
+@@ -49,6 +49,7 @@
+ p.add_argument('--cont-fo-comp',type=int,choices=[0,1],default=0)
+ p.add_argument('--ue-wide-cpus',action='store_true')
+ p.add_argument('--gnb-ru-cpus',action='store_true')
++p.add_argument('--gnb-thread-pool',choices=['14,15','2,14'],default='14,15',help='Owned gNB only: retain two workers, optionally split across physical P cores')
+ p.add_argument('--force-dl-64qam',action='store_true')
+ p.add_argument('--tx-generation-diag',action='store_true')
+ p.add_argument('--poll-diag',action='store_true')
+@@ -95,6 +96,7 @@
+    if role=='ue' and a.cont_fo_comp: command=command.replace(' > ',f' --cont-fo-comp {a.cont_fo_comp} > ',1)
+    if role=='ue' and a.ue_wide_cpus: command=command.replace(' > ',' --ue-wide-cpus > ',1)
+    if role=='gnb' and a.gnb_ru_cpus: command=command.replace(' > ',' --gnb-ru-cpus > ',1)
++   if role=='gnb' and a.gnb_thread_pool!='14,15': command=command.replace(' > ',f' --gnb-thread-pool {a.gnb_thread_pool} > ',1)
+    if a.pcore_workers: command=command.replace(' > ',' --pcore-workers > ',1)
+    if role=='ue' and a.ue_rx_generation_diag: command=command.replace(' > ',' --ue-rx-generation-diag > ',1)
+    if role=='gnb' and a.mac_lock_diag: command=command.replace(' > ',' --mac-lock-diag > ',1)

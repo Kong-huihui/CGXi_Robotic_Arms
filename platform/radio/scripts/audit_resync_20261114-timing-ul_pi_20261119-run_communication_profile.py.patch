@@ -1,0 +1,36 @@
+--- a/run_communication_profile.py
++++ b/run_communication_profile.py
+@@ -193,6 +193,7 @@
+                 {'ul_bler_target_lower':lower,'ul_bler_target_upper':0.15,'ul_min_mcs':0,'ul_max_mcs':28,'ul_harq_round_max':4}))
+            for case,proof in ul.get('cases',{}).items())))
+     passed=passed and ul_verified
++    frozen_loop=bool(getattr(args,'ue_freeze_frequency_loop',False))
+     table_requested=getattr(args,'force_ul_64qam',False)
+     table_final=outcome.get('ue_ul_table_final',{})
+     table_helper_sha=hashlib.sha256((Path(__file__).resolve().parent/'ul_mcs_table_guard.py').read_bytes()).hexdigest() if table_requested else None
+@@ -232,6 +233,7 @@
+                 'supplementary_identity_scope':'Before/after endpoint ledger only; primary continuity monitor does not certify followup coverage'} if paired_requested else {}),
+             **({'force_ul_64qam':True,'ul_table_live_and_final_verified':table_verified,'ul_table_scope':'Single-generation exploratory native configuration; not a modulation-forcing or capacity claim'} if table_requested else {}),
+             'rf_power_calibrated':False,'conformance_certification':False,
++            **({'ue_frequency_loop_frozen':True,'diagnostic_only':True} if frozen_loop else {}),
+             'receiver_mbps':result.get('receiver_mbps'),'cleanup_verified':cleanup,
+             'recovery_verified':recovery if args.recovery_cycles else None,
+             'dl_over_100mbps':throughput if args.direction=='dl' else None,'continuity':continuity,'acceptance_passed':passed,
+@@ -260,6 +262,7 @@
+     p.add_argument('--gnb-ldpc-iterations',type=int,choices=[8,16])
+     p.add_argument('--ul-bler-target-lower',type=float,choices=[0.05,0.11],help='Explicit native UL BLER lower threshold; upper0.15, configured MCS0..28 and HARQ4 retained')
+     p.add_argument('--force-ul-64qam',action='store_true',help='Bounded native UL table0 diagnostic; requires received PUSCH RRC and actual UL table proof')
++    p.add_argument('--ue-freeze-frequency-loop',action='store_true',help='Diagnostic native freq-sync-P/I=0; preserves initial FO and power')
+     p.add_argument('--pdcp-reordering-ms',type=int,choices=[100,200],default=100,help='Explicit PDCP reordering timer; 200ms permits longer gap waiting and is reported separately')
+     p.add_argument('--rlc-poll-stage',help='Explicit registered stage; UL diagnostic selects its sealed stage if omitted')
+     p.add_argument('--outage-seconds',type=int,choices=range(10,61),default=30)
+@@ -296,6 +299,9 @@
+     if a.gnb_ldpc_iterations is not None:args+=['--gnb-ldpc-iterations',str(a.gnb_ldpc_iterations)]
+     if a.ul_bler_target_lower is not None:args+=['--ul-bler-target-lower',format(a.ul_bler_target_lower,'.2f')]
+     if a.force_ul_64qam:args+=['--force-ul-64qam']
++    if a.ue_freeze_frequency_loop:
++        if not a.fo_phase_continuous or a.prach_linear_amp is None or a.recovery_cycles or a.followup_congestion or a.seconds>120:p.error('Frozen PI diagnostic requires registered FO and one bounded <=120s generation')
++        args+=['--ue-freeze-frequency-loop']
+     if a.dry_run:args.append('--dry-run')
+     else:
+         suffixes=['-tcp','-control']

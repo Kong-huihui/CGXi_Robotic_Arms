@@ -1,0 +1,490 @@
+{
+  "case": "ulcap_ra70_305_20261123",
+  "rx_count": 3002,
+  "rx_decisions": {
+    "warming": 100,
+    "below_threshold": 2901,
+    "accepted": 1
+  },
+  "rx_window_ms": 29999,
+  "native_thresholds_x10": [
+    70
+  ],
+  "warmed_peak_margin_x10": {
+    "median": 7.0,
+    "max": 74
+  },
+  "UE_generated_calls_retained": 16,
+  "ue_initial_sync_success": 5,
+  "gnb_RA_accepted_total": 8,
+  "candidate_frame_slot_preamble_matches": [
+    {
+      "ue_generated": {
+        "record": 1,
+        "frame": 599,
+        "slot": 19,
+        "preamble": 63,
+        "requested_dbm": -42,
+        "q15_coefficient": 128
+      },
+      "gnb_observed_occasions": 6,
+      "opportunity_peak_margins_x10": [
+        19,
+        -3,
+        11,
+        68,
+        1,
+        19
+      ],
+      "winning_preamble_matches": [
+        {
+          "elapsed_ms": 16219,
+          "frame": 599,
+          "slot": 19,
+          "symbol": 4,
+          "preamble": 63,
+          "energy_x10": 234,
+          "i0_x10": 166,
+          "threshold_x10": 70,
+          "delay": 0,
+          "result": "below_threshold"
+        }
+      ]
+    },
+    {
+      "ue_generated": {
+        "record": 2,
+        "frame": 601,
+        "slot": 19,
+        "preamble": 24,
+        "requested_dbm": -40,
+        "q15_coefficient": 128
+      },
+      "gnb_observed_occasions": 6,
+      "opportunity_peak_margins_x10": [
+        -8,
+        10,
+        56,
+        -12,
+        -3,
+        8
+      ],
+      "winning_preamble_matches": [
+        {
+          "elapsed_ms": 16239,
+          "frame": 601,
+          "slot": 19,
+          "symbol": 0,
+          "preamble": 24,
+          "energy_x10": 229,
+          "i0_x10": 173,
+          "threshold_x10": 70,
+          "delay": 0,
+          "result": "below_threshold"
+        }
+      ]
+    },
+    {
+      "ue_generated": {
+        "record": 3,
+        "frame": 603,
+        "slot": 19,
+        "preamble": 38,
+        "requested_dbm": -38,
+        "q15_coefficient": 128
+      },
+      "gnb_observed_occasions": 6,
+      "opportunity_peak_margins_x10": [
+        1,
+        -1,
+        58,
+        -9,
+        15,
+        8
+      ],
+      "winning_preamble_matches": [
+        {
+          "elapsed_ms": 16259,
+          "frame": 603,
+          "slot": 19,
+          "symbol": 0,
+          "preamble": 38,
+          "energy_x10": 235,
+          "i0_x10": 177,
+          "threshold_x10": 70,
+          "delay": 0,
+          "result": "below_threshold"
+        }
+      ]
+    },
+    {
+      "ue_generated": {
+        "record": 4,
+        "frame": 605,
+        "slot": 19,
+        "preamble": 9,
+        "requested_dbm": -36,
+        "q15_coefficient": 128
+      },
+      "gnb_observed_occasions": 6,
+      "opportunity_peak_margins_x10": [
+        13,
+        4,
+        -9,
+        61,
+        1,
+        12
+      ],
+      "winning_preamble_matches": [
+        {
+          "elapsed_ms": 16279,
+          "frame": 605,
+          "slot": 19,
+          "symbol": 4,
+          "preamble": 9,
+          "energy_x10": 240,
+          "i0_x10": 179,
+          "threshold_x10": 70,
+          "delay": 0,
+          "result": "below_threshold"
+        }
+      ]
+    },
+    {
+      "ue_generated": {
+        "record": 5,
+        "frame": 607,
+        "slot": 19,
+        "preamble": 35,
+        "requested_dbm": -34,
+        "q15_coefficient": 128
+      },
+      "gnb_observed_occasions": 6,
+      "opportunity_peak_margins_x10": [
+        17,
+        9,
+        40,
+        -21,
+        -6,
+        32
+      ],
+      "winning_preamble_matches": [
+        {
+          "elapsed_ms": 16299,
+          "frame": 607,
+          "slot": 19,
+          "symbol": 0,
+          "preamble": 35,
+          "energy_x10": 226,
+          "i0_x10": 186,
+          "threshold_x10": 70,
+          "delay": 0,
+          "result": "below_threshold"
+        }
+      ]
+    },
+    {
+      "ue_generated": {
+        "record": 6,
+        "frame": 609,
+        "slot": 19,
+        "preamble": 45,
+        "requested_dbm": -32,
+        "q15_coefficient": 128
+      },
+      "gnb_observed_occasions": 6,
+      "opportunity_peak_margins_x10": [
+        13,
+        3,
+        -13,
+        41,
+        10,
+        10
+      ],
+      "winning_preamble_matches": [
+        {
+          "elapsed_ms": 16319,
+          "frame": 609,
+          "slot": 19,
+          "symbol": 4,
+          "preamble": 45,
+          "energy_x10": 224,
+          "i0_x10": 183,
+          "threshold_x10": 70,
+          "delay": 0,
+          "result": "below_threshold"
+        }
+      ]
+    },
+    {
+      "ue_generated": {
+        "record": 7,
+        "frame": 611,
+        "slot": 19,
+        "preamble": 52,
+        "requested_dbm": -30,
+        "q15_coefficient": 128
+      },
+      "gnb_observed_occasions": 6,
+      "opportunity_peak_margins_x10": [
+        12,
+        11,
+        24,
+        -17,
+        -8,
+        16
+      ],
+      "winning_preamble_matches": [
+        {
+          "elapsed_ms": 16339,
+          "frame": 611,
+          "slot": 19,
+          "symbol": 0,
+          "preamble": 52,
+          "energy_x10": 211,
+          "i0_x10": 187,
+          "threshold_x10": 70,
+          "delay": 0,
+          "result": "below_threshold"
+        }
+      ]
+    },
+    {
+      "ue_generated": {
+        "record": 8,
+        "frame": 613,
+        "slot": 19,
+        "preamble": 47,
+        "requested_dbm": -28,
+        "q15_coefficient": 128
+      },
+      "gnb_observed_occasions": 6,
+      "opportunity_peak_margins_x10": [
+        20,
+        0,
+        -7,
+        52,
+        8,
+        8
+      ],
+      "winning_preamble_matches": [
+        {
+          "elapsed_ms": 16359,
+          "frame": 613,
+          "slot": 19,
+          "symbol": 4,
+          "preamble": 47,
+          "energy_x10": 236,
+          "i0_x10": 184,
+          "threshold_x10": 70,
+          "delay": 0,
+          "result": "below_threshold"
+        }
+      ]
+    },
+    {
+      "ue_generated": {
+        "record": 9,
+        "frame": 615,
+        "slot": 19,
+        "preamble": 45,
+        "requested_dbm": -26,
+        "q15_coefficient": 128
+      },
+      "gnb_observed_occasions": 6,
+      "opportunity_peak_margins_x10": [
+        4,
+        7,
+        32,
+        -23,
+        18,
+        3
+      ],
+      "winning_preamble_matches": [
+        {
+          "elapsed_ms": 16379,
+          "frame": 615,
+          "slot": 19,
+          "symbol": 0,
+          "preamble": 45,
+          "energy_x10": 221,
+          "i0_x10": 189,
+          "threshold_x10": 70,
+          "delay": 0,
+          "result": "below_threshold"
+        }
+      ]
+    },
+    {
+      "ue_generated": {
+        "record": 10,
+        "frame": 617,
+        "slot": 19,
+        "preamble": 18,
+        "requested_dbm": -24,
+        "q15_coefficient": 128
+      },
+      "gnb_observed_occasions": 6,
+      "opportunity_peak_margins_x10": [
+        28,
+        10,
+        52,
+        -20,
+        11,
+        9
+      ],
+      "winning_preamble_matches": [
+        {
+          "elapsed_ms": 16399,
+          "frame": 617,
+          "slot": 19,
+          "symbol": 0,
+          "preamble": 18,
+          "energy_x10": 240,
+          "i0_x10": 188,
+          "threshold_x10": 70,
+          "delay": 0,
+          "result": "below_threshold"
+        }
+      ]
+    },
+    {
+      "ue_generated": {
+        "record": 11,
+        "frame": 637,
+        "slot": 19,
+        "preamble": 53,
+        "requested_dbm": -42,
+        "q15_coefficient": 128
+      },
+      "gnb_observed_occasions": 6,
+      "opportunity_peak_margins_x10": [
+        0,
+        -3,
+        74,
+        -7,
+        14,
+        8
+      ],
+      "winning_preamble_matches": [
+        {
+          "elapsed_ms": 16599,
+          "frame": 637,
+          "slot": 19,
+          "symbol": 0,
+          "preamble": 53,
+          "energy_x10": 240,
+          "i0_x10": 166,
+          "threshold_x10": 70,
+          "delay": 0,
+          "result": "accepted"
+        }
+      ]
+    },
+    {
+      "ue_generated": {
+        "record": 12,
+        "frame": 409,
+        "slot": 19,
+        "preamble": 0,
+        "requested_dbm": -107,
+        "q15_coefficient": 128
+      },
+      "gnb_observed_occasions": 6,
+      "opportunity_peak_margins_x10": [
+        10,
+        -2,
+        5,
+        -2,
+        18,
+        3
+      ],
+      "winning_preamble_matches": []
+    },
+    {
+      "ue_generated": {
+        "record": 13,
+        "frame": 411,
+        "slot": 19,
+        "preamble": 54,
+        "requested_dbm": -40,
+        "q15_coefficient": 128
+      },
+      "gnb_observed_occasions": 6,
+      "opportunity_peak_margins_x10": [
+        9,
+        23,
+        11,
+        -2,
+        -3,
+        5
+      ],
+      "winning_preamble_matches": []
+    },
+    {
+      "ue_generated": {
+        "record": 14,
+        "frame": 413,
+        "slot": 19,
+        "preamble": 25,
+        "requested_dbm": -38,
+        "q15_coefficient": 128
+      },
+      "gnb_observed_occasions": 6,
+      "opportunity_peak_margins_x10": [
+        10,
+        1,
+        8,
+        7,
+        16,
+        3
+      ],
+      "winning_preamble_matches": []
+    },
+    {
+      "ue_generated": {
+        "record": 15,
+        "frame": 415,
+        "slot": 19,
+        "preamble": 18,
+        "requested_dbm": -36,
+        "q15_coefficient": 128
+      },
+      "gnb_observed_occasions": 6,
+      "opportunity_peak_margins_x10": [
+        10,
+        11,
+        6,
+        11,
+        16,
+        -3
+      ],
+      "winning_preamble_matches": []
+    },
+    {
+      "ue_generated": {
+        "record": 16,
+        "frame": 417,
+        "slot": 19,
+        "preamble": 36,
+        "requested_dbm": -34,
+        "q15_coefficient": 128
+      },
+      "gnb_observed_occasions": 6,
+      "opportunity_peak_margins_x10": [
+        18,
+        16,
+        6,
+        8,
+        17,
+        3
+      ],
+      "winning_preamble_matches": []
+    }
+  ],
+  "scope": "Receiver examined native slots. Frame numbers repeat every10.24s, so a matching index without time/symbol proof is not confirmation of reception. UE PHY prepares a waveform before host/DAC delivery.",
+  "log_sha256": {
+    "gnb": "b8c726f046e4bff6207d3834908acd4dda53132e92ef89a4cd10e361656feee5",
+    "ue": "4e179b2205058ea332f0383346b6668f77f851288c4404d9f2541cdf4b137454"
+  }
+}

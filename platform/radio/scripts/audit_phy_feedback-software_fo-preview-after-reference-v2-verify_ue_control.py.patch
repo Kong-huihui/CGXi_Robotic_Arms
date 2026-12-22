@@ -1,0 +1,18 @@
+--- verify_ue_control.py
++++ verify_ue_control.py
+@@ -89,9 +89,13 @@
+     command=manifest['command']
+     def option(name):
+         return int(command[command.index(name)+1])
+-    assert '--cont-fo-comp' not in command,'Continuous FO needs its own explicit verification mode'
+     text=(work/'radio.log').read_text(errors='replace')
+-    result=verify(text,option('--ue-rxgain'),option('--ue-txgain'))
++    if manifest.get('experiment_options',{}).get('ue_software_fo'):
++        from ue_software_fo import verify_live as verify_software_fo_live
++        result=verify_software_fo_live(root,work,manifest,text,verify)
++    else:
++        assert '--cont-fo-comp' not in command,'Continuous FO needs its own explicit verification mode'
++        result=verify(text,option('--ue-rxgain'),option('--ue-txgain'))
+     if reference_v2_proof:result['reference_reliable_v2']=reference_v2_proof
+     worker_profile=manifest.get('experiment_options',{}).get('ue_worker_profile')
+     if worker_profile:

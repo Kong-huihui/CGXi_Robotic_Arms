@@ -1,0 +1,57 @@
+--- a/openair1/PHY/NR_TRANSPORT/nr_ulsch_demodulation.c
++++ b/openair1/PHY/NR_TRANSPORT/nr_ulsch_demodulation.c
+@@ -442,6 +442,19 @@
+   return (uint32_t)(sum_x / size);
+ }
+ 
++/* PUSCH allocations can cross FFT bin zero within one OFDM symbol. */
++static uint32_t pusch_symbol_energy(const c16_t *symbol, int fft_size, int fft_start, int count)
++{
++  const int head = fft_size - fft_start;
++  if (count <= head)
++    return signal_energy_nodc(symbol + fft_start, count);
++
++  const int tail = count - head;
++  const uint64_t head_energy = (uint64_t)signal_energy_nodc(symbol + fft_start, head) * head;
++  const uint64_t tail_energy = (uint64_t)signal_energy_nodc(symbol, tail) * tail;
++  return (head_energy + tail_energy) / count;
++}
++
+ int nr_rx_pusch_tp(PHY_VARS_gNB *gNB,
+                    NR_gNB_PUSCH *pusch_vars,
+                    const nfapi_nr_pusch_pdu_t *rel15_ul,
+@@ -539,9 +552,10 @@
+               false);
+ 
+   const uint8_t num_sp_streams = rel15_ul->param_v4.numSpatialStreamIndices;
+-  int start_sc = (rel15_ul->bwp_start + rel15_ul->rb_start) * NR_NB_SC_PER_RB;
+-  int middle_sc = frame_parms->ofdm_symbol_size - frame_parms->first_carrier_offset;
+-  int end_sc = (start_sc + rel15_ul->rb_size * NR_NB_SC_PER_RB - 1) % frame_parms->ofdm_symbol_size;
++  const int fft_size = frame_parms->ofdm_symbol_size;
++  const int first_sc = (rel15_ul->bwp_start + rel15_ul->rb_start) * NR_NB_SC_PER_RB;
++  const int fft_start = (frame_parms->first_carrier_offset + first_sc) % fft_size;
++  const int num_sc = rel15_ul->rb_size * NR_NB_SC_PER_RB;
+   for (int aa_pusch = 0; aa_pusch < num_sp_streams; aa_pusch++) {
+     const int aarx = ant_port_start + aa_pusch;
+     DevAssert(aarx < sizeofArray(pusch_vars->ulsch_power));
+@@ -550,17 +564,9 @@
+     int64_t symb_energy = 0;
+ 
+     for (uint8_t symbol = rel15_ul->start_symbol_index; symbol < end_symbol; symbol++) {
+-      int offset0 = ((slot % RU_RX_SLOT_DEPTH) * frame_parms->symbols_per_slot + symbol) * frame_parms->ofdm_symbol_size;
+-      int offset = offset0 + (frame_parms->first_carrier_offset + start_sc) % frame_parms->ofdm_symbol_size;
+-      c16_t *ul_ch = &gNB->common_vars.rxdataF[aarx][offset];
+-      if (end_sc < start_sc) {
+-        int64_t symb_energy_aux = signal_energy_nodc(ul_ch, middle_sc - start_sc) * (middle_sc - start_sc);
+-        ul_ch = &gNB->common_vars.rxdataF[aarx][offset0];
+-        symb_energy_aux += (signal_energy_nodc(ul_ch, end_sc + 1) * (end_sc + 1));
+-        symb_energy += symb_energy_aux / (rel15_ul->rb_size * NR_NB_SC_PER_RB);
+-      } else {
+-        symb_energy += signal_energy_nodc(ul_ch, rel15_ul->rb_size * NR_NB_SC_PER_RB);
+-      }
++      const int symbol_offset = ((slot % RU_RX_SLOT_DEPTH) * frame_parms->symbols_per_slot + symbol) * fft_size;
++      const c16_t *ul_symbol = &gNB->common_vars.rxdataF[aarx][symbol_offset];
++      symb_energy += pusch_symbol_energy(ul_symbol, fft_size, fft_start, num_sc);
+     }
+     pusch_vars->ulsch_power[aa_pusch] += (symb_energy / rel15_ul->nr_of_symbols);
+ 

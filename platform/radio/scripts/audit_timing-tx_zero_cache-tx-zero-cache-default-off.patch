@@ -1,0 +1,64 @@
+--- a/dpdkrf_lib.c
++++ b/dpdkrf_lib.c
+@@ -10,6 +10,7 @@
+ #include "dpdkrf_lib.h"
+ #include "vendor_rf_siso_copy.h"
+ #include "vendor_rf_rx_mbuf_reuse.h"
++#include "vendor_rf_tx_zero_cache.h"
+ #include "vendor_rf_quiet_hotpath.h"
+ #include "vendor_rf_poll_burst.h"
+ 
+@@ -54,6 +55,7 @@
+ 		rte_exit(EXIT_FAILURE, "rte_pktmbuf_alloc 364\n");
+ 	}
+ 
++    struct dpdkrf_zero_state *zero_state=dpdkrf_zero_prepare(mbuf,ctrlFlag==0);
+ 	mbuf->pkt_len = SAMPLE_PER_PACKAGE * 4 + PHY_PACKEGE_HEADER_LEN;
+ 	mbuf->data_len = mbuf->pkt_len;
+ 
+@@ -72,13 +74,16 @@
+ 	{
+ 		*pCtrl = FRAME_TYPE_DATA;
+         if ((dpdkrf_gnb_copy_mode_get() & DPDKRF_GNB_COPY_TX_ZERO) && ant!=0)
+-            memset(pData,0,SAMPLE_PER_PACKAGE * 4); /* Every reused mbuf explicitly zeroed. */
+-        else
++            dpdkrf_zero_payload(zero_state,pData,(unsigned)ant);
++        else {
++            dpdkrf_zero_invalidate(zero_state); /* Active bank may contain any IQ. */
+ 		rte_memcpy(pData, buf[0], SAMPLE_PER_PACKAGE * 4);
++        }
+ 	}
+ 	else
+ 	{
+ 		*pCtrl = FRAME_TYPE_CTRL;
++        dpdkrf_zero_invalidate(zero_state); /* CTRL shares TX pool and dirties payload. */
+         /* Control messages are smaller than an IQ packet; never read beyond
+          * the message into later queue entries or unrelated process memory. */
+         extern unsigned dpdk_control_message_size(void);
+@@ -327,6 +332,8 @@
+ };
+ static int dpdk_init_device(int portNum)
+ {
++    const int zero_cache=dpdkrf_zero_configure();
++    if (zero_cache && portNum!=1) rte_exit(EXIT_FAILURE,"TX zero cache requires exactly one gNB port\n");
+ 	int ret = 0;
+ 
+ 	uint16_t nb_sys_ports = rte_eth_dev_count_avail(); //
+@@ -347,12 +354,17 @@
+ 		}
+ 
+ 		snprintf(name, sizeof(name), "m-pool-tx:%d", idx);
++        if (zero_cache)
++            host->tx_mp = rte_pktmbuf_pool_create(name, 40960, 512, DPDKRF_ZERO_PRIV_SIZE, 9746 + 128, 0);
++        else
+ 		host->tx_mp = rte_pktmbuf_pool_create(name, 40960, 512, 0, 9746 + 128, 0);
+ 		if (host->tx_mp == NULL)
+ 		{
+ 			rte_exit(EXIT_FAILURE, " rte_pktmbuf_pool_create failed");
+ 		}
+ 
++        dpdkrf_zero_initialize_pool(host->tx_mp);
++
+ 		struct rte_eth_dev_info dev_info;
+ 		rte_eth_dev_info_get(idx, &dev_info); //
+ 

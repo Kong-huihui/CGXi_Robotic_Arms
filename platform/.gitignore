@@ -1,0 +1,11 @@
+*.pem
+*.key
+*.p12
+*.secret
+*密码*.txt
+*.env
+__pycache__/
+private/
+subscriber*.json
+*.safetensors
+*.log

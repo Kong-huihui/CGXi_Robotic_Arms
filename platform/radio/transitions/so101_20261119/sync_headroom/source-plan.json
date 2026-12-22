@@ -1,0 +1,7 @@
+{
+  "source_before_sha256": "305ae5b7691617eb77b98ae94b91090c136be849d01962daa923fec3265ff3f8",
+  "source_candidate_sha256": "3f14a428f658be2c273b024cf887b0270cded378823220f979765df0a6095bc7",
+  "header_before_sha256": "6cf55b3294f2ec890b5f98b93add663d35dcd90c7ccbbf90885dc06034382682",
+  "header_candidate_sha256": "477a39b273dd4f39931acfe0f10abbd4ebfff61fc84e7b955528413f2c7f845a",
+  "change": "One common headroom-limited power-of-two gain per private synchronization copy; no clipping, discarding samples, changed business RX1, RF power, PSS/SSS thresholds or PBCH CRC."
+}

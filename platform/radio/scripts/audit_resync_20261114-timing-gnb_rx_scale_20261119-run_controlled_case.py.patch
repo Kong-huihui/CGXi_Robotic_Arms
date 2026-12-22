@@ -1,0 +1,11 @@
+--- a/run_controlled_case.py
++++ b/run_controlled_case.py
+@@ -261,7 +261,7 @@
+    print('UPF original receive-buffer getter restored',flush=True)
+   if '--verify-gnb-rx-burst' in a.radio_options and '--rx-burst-limit' in a.radio_options:
+    burst_limit=int(a.radio_options[a.radio_options.index('--rx-burst-limit')+1])
+-   if burst_limit!=64:
++   if burst_limit!=64 or '--gnb-rx-digital-shift' in a.radio_options:
+     final_burst={'limit':burst_limit,'passed':False,'cases':{}}
+     outcome['gnb_rx_burst_final']=final_burst
+     for radio_case in [a.name,*extra_gnb_cases]:

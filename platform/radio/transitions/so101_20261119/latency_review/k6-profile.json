@@ -1,0 +1,10 @@
+{
+  "name": "sync4_headroom_k6",
+  "parent": "sync4_headroom",
+  "parameter": "min_rxtxtime",
+  "before": 4,
+  "after": 6,
+  "config_before_sha256": "5690848f6c8a740ca5ea2d168f452d6a62405e98a665ac2b72f791835f96bb88",
+  "config_after_sha256": "c34d6800a301cca0c739bbb8266abd3feccc4acfc06eac3bf3b336ddc2659d41",
+  "change": "Native scheduling preparation interval only. No binary, CRC, MCS, RF, image, model or timeout changes. Experimental; not default."
+}

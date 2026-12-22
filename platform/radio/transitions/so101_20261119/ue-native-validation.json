@@ -1,0 +1,119 @@
+{
+  "status": "UE_native_entry_delivered_with_retained_timeout_evidence",
+  "entry": "/home/kong/so101/on_dpdkrf_20261119/so101_5g.sh",
+  "windows_pc_required": false,
+  "example": "bash /home/kong/so101/on_dpdkrf_20261119/so101_5g.sh 080000 25 --execute",
+  "controller_transport": "Local UE process bridge and one persistent pre-RF gNB SSH session",
+  "unit_tests_per_host": 41,
+  "preflight": {
+    "RF_started": false,
+    "motor_commands_sent": 0,
+    "results": [
+      {
+        "test": "check",
+        "exit": 0,
+        "stdout": "{\"UE_native_preflight\": \"passed\", \"hosts\": {\"ue\": {\"user\": \"kong\", \"app_head\": \"f0e9cc9ca2f24e1c240743b15c372e299207dbf0\", \"active\": []}, \"gnb\": {\"user\": \"yuzhuo\", \"app_head\": \"f0e9cc9ca2f24e1c240743b15c372e299207dbf0\", \"active\": []}}, \"RF_started\": false}\n",
+        "stderr": ""
+      },
+      {
+        "test": "models",
+        "exit": 0,
+        "stdout": "020000  model_id=5f1daebd816e1eda6b8e08842c783d9742fde2ab0cae5d35d15359158b05821a\n040000  model_id=480ca192e1d1fd6b679b28ab0061d627fb93cdb00e95e0ef1b8ca9fc76d87057\n060000  model_id=6911bfd034ac9a3a1bc9aa86bfd9e1867a242a931733bc6bf821dbc46244edf2\n080000  model_id=cdc1c9b6a6e4b68b4c48659f655f4f0a6cd3a20960ba1b6b63c3e939f75acf42\n100000  model_id=808f9e8c1c1037e1f6743e8c91ff0bdb7c81a2f0516b0bcd43b5530c90a391c8\n",
+        "stderr": ""
+      },
+      {
+        "test": "dry_run",
+        "exit": 0,
+        "stdout": "{\n  \"selection\": {\n    \"checkpoint\": \"080000\",\n    \"model_id\": \"cdc1c9b6a6e4b68b4c48659f655f4f0a6cd3a20960ba1b6b63c3e939f75acf42\",\n    \"action_steps\": 25\n  },\n  \"total_steps\": null,\n  \"nominal_motion_seconds\": 30,\n  \"session_deadline_seconds\": 30,\n  \"execute_requested\": true,\n  \"automatic_retry\": false,\n  \"automatic_standby\": false\n}\n{\n  \"shadow_command\": [\n    \"/usr/bin/python3\",\n    \"-u\",\n    \"-X\",\n    \"utf8\",\n    \"/home/kong/so101/on_dpdkrf_20261119/control_ue/run_so101_on_dpdkrf.py\",\n    \"demo_1119_204856_8ca0_s\",\n    \"--mode\",\n    \"shadow\",\n    \"--seconds\",\n    \"30\",\n    \"--checkpoint\",\n    \"080000\",\n    \"--action-steps\",\n    \"25\"\n  ],\n  \"execute_command\": [\n    \"/usr/bin/python3\",\n    \"-u\",\n    \"-X\",\n    \"utf8\",\n    \"/home/kong/so101/on_dpdkrf_20261119/control_ue/run_so101_on_dpdkrf.py\",\n    \"demo_1119_204856_8ca0_e\",\n    \"--mode\",\n    \"execute\",\n    \"--seconds\",\n    \"30\",\n    \"--checkpoint\",\n    \"080000\",\n    \"--action-steps\",\n    \"25\",\n    \"--readiness-case\",\n    \"demo_1119_204856_8ca0_s\",\n    \"--onsite-confirmed\"\n  ],\n  \"RF_started\": false\n}\n",
+        "stderr": ""
+      }
+    ],
+    "completed_unix": 1795092381.190088
+  },
+  "auth": {
+    "authorized_keys_before_sha256": "0005ae33aca633f76b528f31d627d0946593d1e0f51fe8842f4b588e2e64146d",
+    "dedicated_public_key_sha256": "d544648ebc38edc83f0de58630c593df19f2d78687e63606c07cc5147bb8967b",
+    "private_key_copied": false,
+    "UE_to_gNB_auth_verified": true
+  },
+  "replays": {
+    "so101_ueentry13": {
+      "status": "failed",
+      "selection": {
+        "checkpoint": "080000",
+        "model_id": "cdc1c9b6a6e4b68b4c48659f655f4f0a6cd3a20960ba1b6b63c3e939f75acf42",
+        "action_steps": 25
+      },
+      "controller": {
+        "status": "failed",
+        "error": "TimeoutError: timed out",
+        "mode": "replay",
+        "completed_steps": 25,
+        "started_monotonic_ns": 681186795395215,
+        "finished_monotonic_ns": 681189000839301,
+        "elapsed_seconds": 2.205444086,
+        "requests": 2,
+        "responses": 1,
+        "model_id": "cdc1c9b6a6e4b68b4c48659f655f4f0a6cd3a20960ba1b6b63c3e939f75acf42",
+        "motor_commands_sent": 0,
+        "note": "Replay/shadow are not grasp-success tests. Torque is NOT automatically disabled on disconnect."
+      },
+      "cleanup": {
+        "ue": "stopped",
+        "gnb": "stopped"
+      },
+      "error": "RuntimeError: UE application failed; inspect preserved evidence",
+      "source_sha256": "c6409f29a2bf53fd430cc8aac1dab2cdfdd49faf0a8f1f4f8ee4551a5f3e83bf",
+      "management_packets": {
+        "gnb": 0,
+        "ue": 0
+      }
+    },
+    "so101_ueentry14": {
+      "status": "complete",
+      "selection": {
+        "checkpoint": "080000",
+        "model_id": "cdc1c9b6a6e4b68b4c48659f655f4f0a6cd3a20960ba1b6b63c3e939f75acf42",
+        "action_steps": 25
+      },
+      "controller": {
+        "status": "complete",
+        "error": "",
+        "mode": "replay",
+        "completed_steps": 31,
+        "started_monotonic_ns": 681369518814912,
+        "finished_monotonic_ns": 681371197113863,
+        "elapsed_seconds": 1.678298951,
+        "requests": 2,
+        "responses": 2,
+        "model_id": "cdc1c9b6a6e4b68b4c48659f655f4f0a6cd3a20960ba1b6b63c3e939f75acf42",
+        "motor_commands_sent": 0,
+        "note": "Replay/shadow are not grasp-success tests. Torque is NOT automatically disabled on disconnect."
+      },
+      "response_statistics": {
+        "count": 2,
+        "mean_ms": 112.493911,
+        "p95_nearest_rank_ms": 122.645516,
+        "max_ms": 122.645516,
+        "failed_requests": 0
+      },
+      "cleanup": {
+        "ue": "stopped",
+        "gnb": "stopped"
+      },
+      "application_git": {
+        "gnb": "f0e9cc9ca2f24e1c240743b15c372e299207dbf0",
+        "ue": "f0e9cc9ca2f24e1c240743b15c372e299207dbf0"
+      },
+      "source_sha256": "9a58e2cfa505209942f2e85c810375298881bef56c75a9f2d751a707283ca891",
+      "management_packets": {
+        "gnb": 0,
+        "ue": 0
+      }
+    }
+  },
+  "physical_tests_this_change": 0,
+  "latency_problem_not_fixed": true,
+  "no_automatic_retry_or_standby": true,
+  "completed_unix": 1795092727.7013154
+}

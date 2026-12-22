@@ -1,0 +1,117 @@
+--- a/platform_control.py
++++ b/platform_control.py
+@@ -34,7 +34,9 @@
+ p.add_argument('--driver',choices=['installed','rebuilt'],default='installed')
+ p.add_argument('--ue-driver',choices=['installed','rebuilt'])
+ p.add_argument('--iq-diagnostics',action='store_true')
+-p.add_argument('--mlx5-safe',action='store_true')
++mlx5_options=p.add_mutually_exclusive_group()
++mlx5_options.add_argument('--mlx5-safe',action='store_true')
++mlx5_options.add_argument('--mlx5-no-cqe-comp',action='store_true',help='gNB only: disable RX CQE compression, preserving other mlx5 defaults')
+ p.add_argument('--packet-lead',type=int,default=64)
+ p.add_argument('--tx-backoff',type=int,default=36)
+ p.add_argument('--rx-shift',type=int,default=0)
+@@ -45,10 +47,12 @@
+ p.add_argument('--rxgain',type=int,default=30)
+ p.add_argument('--ue-reference',action='store_true')
+ p.add_argument('--gnb-reference',action='store_true')
++p.add_argument('--reference-current-io',action='store_true',help='Forward current-I/O overlay only to the selected reference role(s)')
+ p.add_argument('--burst-tx',action='store_true')
+ p.add_argument('--cont-fo-comp',type=int,choices=[0,1],default=0)
+ p.add_argument('--ue-wide-cpus',action='store_true')
+ p.add_argument('--gnb-ru-cpus',action='store_true')
++p.add_argument('--gnb-tpool-split',action='store_true',help='Owned gNB only: keep two workers, move second from CPU15 to CPU3')
+ p.add_argument('--force-dl-64qam',action='store_true')
+ p.add_argument('--tx-generation-diag',action='store_true')
+ p.add_argument('--poll-diag',action='store_true')
+@@ -63,6 +67,12 @@
+ p.add_argument('--ue-rx-generation-diag',action='store_true')
+ p.add_argument('--attach-wait',type=int,default=60)
+ a=p.parse_args()
++if a.gnb_tpool_split: assert not a.pcore_workers and not a.gnb_reference, 'Split profile requires the owned two-worker gNB'
++if a.reference_current_io:
++ assert a.gnb_reference or a.ue_reference, 'Current-I/O overlay requires a selected reference role'
++ assert a.dpdk_haswell, 'Current-I/O overlay requires Haswell DPDK'
++ if a.gnb_reference: assert a.driver=='rebuilt', 'gNB current-I/O overlay requires rebuilt driver'
++ if a.ue_reference: assert (a.ue_driver or a.driver)=='rebuilt', 'UE current-I/O overlay requires rebuilt driver'
+ if a.action!='status': assert re.fullmatch('[A-Za-z0-9_-]+',a.name)
+ if a.action=='status':
+  for role in ROOTS:
+@@ -84,6 +94,7 @@
+    command=f'nohup sudo -n python3 {r}/scripts/radio_session.py {role} {a.name} --seconds {a.seconds} --security {a.security} --driver {driver} > {r}/private/{a.name}-launch.log 2>&1 < /dev/null & echo $!'
+    if a.iq_diagnostics: command=command.replace(' > ', ' --iq-diagnostics > ',1)
+    if a.mlx5_safe and role=='gnb': command=command.replace(' > ', ' --mlx5-safe > ',1)
++   if a.mlx5_no_cqe_comp and role=='gnb': command=command.replace(' > ', ' --mlx5-no-cqe-comp > ',1)
+    if role=='gnb': command=command.replace(' > ',f' --packet-lead {a.packet_lead} --tx-backoff {a.tx_backoff} --dl-min-mcs {a.dl_min_mcs} > ',1)
+    if role=='gnb' and a.min_rxtxtime!=6: command=command.replace(' > ',f' --min-rxtxtime {a.min_rxtxtime} > ',1)
+    if role=='ue': command=command.replace(' > ',f' --rx-shift {a.rx_shift} --rxgain {a.rxgain} > ',1)
+@@ -91,10 +102,12 @@
+    if role=='ue' and a.rx_after_sync_shift is not None: command=command.replace(' > ',f' --rx-after-sync-shift {a.rx_after_sync_shift} > ',1)
+    if role=='ue' and a.ue_reference: command=command.replace(' > ',' --ue-reference > ',1)
+    if role=='gnb' and a.gnb_reference: command=command.replace(' > ',' --gnb-reference > ',1)
++   if a.reference_current_io and ((role=='gnb' and a.gnb_reference) or (role=='ue' and a.ue_reference)): command=command.replace(' > ',' --reference-current-io > ',1)
+    if a.burst_tx: command=command.replace(' > ',' --burst-tx > ',1)
+    if role=='ue' and a.cont_fo_comp: command=command.replace(' > ',f' --cont-fo-comp {a.cont_fo_comp} > ',1)
+    if role=='ue' and a.ue_wide_cpus: command=command.replace(' > ',' --ue-wide-cpus > ',1)
+    if role=='gnb' and a.gnb_ru_cpus: command=command.replace(' > ',' --gnb-ru-cpus > ',1)
++   if role=='gnb' and a.gnb_tpool_split: command=command.replace(' > ',' --gnb-tpool-split > ',1)
+    if a.pcore_workers: command=command.replace(' > ',' --pcore-workers > ',1)
+    if role=='ue' and a.ue_rx_generation_diag: command=command.replace(' > ',' --ue-rx-generation-diag > ',1)
+    if role=='gnb' and a.mac_lock_diag: command=command.replace(' > ',' --mac-lock-diag > ',1)
+--- a/radio_session.py
++++ b/radio_session.py
+@@ -10,7 +10,9 @@
+ p.add_argument('--txgain',type=int,default=0)
+ p.add_argument('--driver',choices=['installed','rebuilt'],default='installed')
+ p.add_argument('--iq-diagnostics',action='store_true')
+-p.add_argument('--mlx5-safe',action='store_true')
++mlx5_options=p.add_mutually_exclusive_group()
++mlx5_options.add_argument('--mlx5-safe',action='store_true')
++mlx5_options.add_argument('--mlx5-no-cqe-comp',action='store_true',help='gNB only: disable RX CQE compression, preserving other mlx5 defaults')
+ p.add_argument('--packet-lead',type=int,default=64)
+ p.add_argument('--tx-backoff',type=int,default=36)
+ p.add_argument('--rx-shift',type=int,default=0)
+@@ -25,6 +27,7 @@
+ p.add_argument('--cont-fo-comp',type=int,choices=[0,1],default=0)
+ p.add_argument('--ue-wide-cpus',action='store_true')
+ p.add_argument('--gnb-ru-cpus',action='store_true')
++p.add_argument('--gnb-tpool-split',action='store_true',help='Owned gNB only: keep two workers, move second from CPU15 to CPU3')
+ p.add_argument('--force-dl-64qam',action='store_true')
+ p.add_argument('--tx-generation-diag',action='store_true')
+ p.add_argument('--poll-diag',action='store_true')
+@@ -44,6 +47,8 @@
+ assert 0<=a.rx_shift<=4
+ assert 0<=a.dl_min_mcs<=20
+ if a.pcore_workers: assert not a.ue_reference and not a.gnb_reference
++if a.gnb_tpool_split: assert a.role=='gnb' and not a.pcore_workers and not a.gnb_reference, 'Split profile requires the owned two-worker gNB'
++if a.mlx5_no_cqe_comp: assert a.role=='gnb', 'mlx5 CQE option only applies to gNB'
+ if a.reference_current_io:
+  assert (a.gnb_reference and not a.ue_reference) if a.role=='gnb' else (a.ue_reference and not a.gnb_reference), 'Current-I/O overlay requires the matching reference role only'
+  assert a.driver=='rebuilt' and a.dpdk_haswell, 'Current-I/O reference comparison requires --driver rebuilt --dpdk-haswell'
+@@ -119,6 +124,9 @@
+ if a.dpdk_haswell: env['DPDKRF_EAL_ARGS']+=' --force-max-simd-bitwidth=256'
+ if a.mlx5_safe and a.role=='gnb':
+  env['DPDKRF_EAL_ARGS']=env['DPDKRF_EAL_ARGS'].replace('0000:05:00.0','0000:05:00.0,txq_inline_max=0,txq_inline_mpw=0,txq_mpw_en=0,rx_vec_en=0,mprq_en=0,rxq_cqe_comp_en=0')
++if a.mlx5_no_cqe_comp:
++ assert env['DPDKRF_EAL_ARGS'].count('0000:05:00.0')==1
++ env['DPDKRF_EAL_ARGS']=env['DPDKRF_EAL_ARGS'].replace('0000:05:00.0','0000:05:00.0,rxq_cqe_comp_en=0',1)
+ if a.role=='gnb':
+  exe=build/'nr-softmodem'
+  config=work/'run.conf'
+@@ -139,7 +147,7 @@
+   assert 'ru_thread_core = 8;' in text
+   config.write_text(text.replace('ru_thread_core = 8;', 'ru_thread_core = 8;\nnum_tp_cores = 2;\ntp_cores = [2,6];',1))
+  args=['-O',str(config),
+-       '--thread-pool',('2,6,14' if a.pcore_workers else '14,15')]
++       '--thread-pool',('2,6,14' if a.pcore_workers else ('14,3' if a.gnb_tpool_split else '14,15'))]
+  cpus='8-15'
+ else:
+  exe=build/'nr-uesoftmodem'
+@@ -158,6 +166,7 @@
+ args+=['--loader.oai_device.shlibpath',str(loader_dir)]
+ command=['taskset','-c',cpus,str(exe),*args]
+ manifest={'role':a.role,'command':command,'env':{k:v for k,v in env.items() if k.startswith('DPDKRF') or k.startswith('OAI_MAC_') or k=='LD_LIBRARY_PATH'},
++ 'experiment_options':{'gnb_tpool_split':a.gnb_tpool_split,'mlx5_no_cqe_comp':a.mlx5_no_cqe_comp,'mlx5_safe':a.mlx5_safe,'reference_current_io':a.reference_current_io},
+  'started_unix':time.time(),'maximum_seconds':a.seconds,'source_head':subprocess.check_output(['git','-C',str(root/'ran'),'rev-parse','HEAD'],text=True).strip(),
+  'source_status':subprocess.check_output(['git','-C',str(root/'ran'),'status','--porcelain'],text=True),
+  'files':{str(x):hashlib.sha256(x.read_bytes()).hexdigest() for x in [exe,loader_dir/'liboai_dpdkrfdevif.so',driverdir/'libdpdkrf.so',config]}}

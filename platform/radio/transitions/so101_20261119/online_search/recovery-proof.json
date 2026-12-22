@@ -1,0 +1,151 @@
+{
+  "cases": [
+    {
+      "case": "rfblind_recover01",
+      "passed": false,
+      "error": {
+        "type": "RuntimeError",
+        "message": "UE did not recover user plane within180 seconds"
+      },
+      "actual_off_seconds": 30.00005209998926,
+      "ping_received_before": 2,
+      "ping_received_during": 0,
+      "probes_after_restart": 36,
+      "last_probe_received": 0,
+      "seconds_from_restart_to_data": null,
+      "ue_executable": "5199439e09ed58c4097b56d35722c3c56c80fb358e8c7100605271da0fd4391d",
+      "same_ue_process": true,
+      "security_reverified": false,
+      "drb_reordering_reverified": false,
+      "recovery_kind": null,
+      "cold_and_targeted_crc": [
+        "BLIND_SSB_CRC_OK frame=0 pci=0 ibar=0 pos=1135363 cfo=-551 sss=0.0895 dmrs=0.4010"
+      ],
+      "tcp_validation_mbps": null,
+      "cleanup": "owned_supervisors_exited",
+      "detailed_recovery_sha256": "1d1e6cb4460769826b1e98f0ac9929d66a5efe7d82d5e8606045e3a9d6404559",
+      "ue_search_space_candidates": [
+        0,
+        0,
+        4,
+        0,
+        0
+      ],
+      "idle_grant_frames_override": null,
+      "gnb_manifest_sha256": "446bc00ea438e3adfc71909a1b3904e67f9b789a8ac8cacf9cfc1f5e744ec97c"
+    },
+    {
+      "case": "rfblind_recover02",
+      "passed": true,
+      "error": null,
+      "actual_off_seconds": 30.000127600011183,
+      "ping_received_before": 2,
+      "ping_received_during": 0,
+      "probes_after_restart": 4,
+      "last_probe_received": 2,
+      "seconds_from_restart_to_data": 13.308425099996384,
+      "ue_executable": "ee64cf51af3c9f515ab1385e96687b0a387b50e1cd5b44a726a67a401545febe",
+      "same_ue_process": true,
+      "security_reverified": true,
+      "drb_reordering_reverified": true,
+      "recovery_kind": "same-process resynchronization followed by new RRCSetup fallback",
+      "cold_and_targeted_crc": [
+        "BLIND_SSB_CRC_OK frame=0 pci=0 ibar=0 pos=1145453 cfo=-453 sss=0.1130 dmrs=0.4903 target=-1",
+        "BLIND_SSB_CRC_OK frame=0 pci=0 ibar=0 pos=1111326 cfo=-299 sss=0.0532 dmrs=0.4381 target=0",
+        "BLIND_SSB_CRC_OK frame=0 pci=0 ibar=0 pos=741999 cfo=-736 sss=0.0801 dmrs=0.4015 target=0"
+      ],
+      "tcp_validation_mbps": 4.770889600535985,
+      "cleanup": "owned_supervisors_exited",
+      "detailed_recovery_sha256": "34114fcb72af84d47cab0ea0763ce271d8bf7348f60163b823f4cf7dded1a2c5",
+      "ue_search_space_candidates": [
+        0,
+        0,
+        4,
+        0,
+        0
+      ],
+      "idle_grant_frames_override": null,
+      "gnb_manifest_sha256": "8e13a88f0ac6c3cc21614540b95595f335607ef5376c60180bdd753fc5ee438b"
+    },
+    {
+      "case": "rfblind_recover03",
+      "passed": false,
+      "error": {
+        "type": "AssertionError",
+        "message": "Initial RF user plane unavailable"
+      },
+      "actual_off_seconds": 0,
+      "ping_received_before": 0,
+      "seconds_from_restart_to_data": null,
+      "outage_performed": false,
+      "ue_executable": "ee64cf51af3c9f515ab1385e96687b0a387b50e1cd5b44a726a67a401545febe",
+      "cleanup": "owned_supervisors_exited",
+      "ue_search_space_candidates": [
+        0,
+        0,
+        4,
+        0,
+        0
+      ],
+      "idle_grant_frames_override": 1,
+      "gnb_manifest_sha256": "c785ff003809d5493730cbfacb16388f1a429a418522b85757099608f18232b7"
+    },
+    {
+      "case": "rfblind_recover04",
+      "passed": false,
+      "error": {
+        "type": "RuntimeError",
+        "message": "No UE PDU session in startup window; inspect retained logs"
+      },
+      "outage_performed": false,
+      "phase": "initial_attach",
+      "actual_off_seconds": 0,
+      "seconds_from_restart_to_data": null,
+      "cold_crc_count": 0,
+      "pdu_accepts": 0,
+      "cleanup": "owned_supervisors_exited",
+      "ue_search_space_candidates": [
+        0,
+        0,
+        0,
+        2,
+        0
+      ],
+      "idle_grant_frames_override": 1,
+      "gnb_manifest_sha256": "f110daca0e0d16e49fc919a6d241a560e7066f85cbe76bdc96043e3542063137"
+    },
+    {
+      "case": "rfblind_recover05",
+      "passed": true,
+      "error": null,
+      "actual_off_seconds": 30.0002727000101,
+      "ping_received_before": 2,
+      "ping_received_during": 0,
+      "probes_after_restart": 3,
+      "last_probe_received": 2,
+      "seconds_from_restart_to_data": 11.196823599981144,
+      "ue_executable": "ee64cf51af3c9f515ab1385e96687b0a387b50e1cd5b44a726a67a401545febe",
+      "same_ue_process": true,
+      "security_reverified": true,
+      "drb_reordering_reverified": true,
+      "recovery_kind": "same-process resynchronization followed by new RRCSetup fallback",
+      "cold_and_targeted_crc": [
+        "BLIND_SSB_CRC_OK frame=1 pci=0 ibar=0 pos=4024 cfo=-988 sss=0.1197 dmrs=0.4763 target=-1",
+        "BLIND_SSB_CRC_OK frame=0 pci=0 ibar=0 pos=1111301 cfo=86 sss=0.0765 dmrs=0.4825 target=0"
+      ],
+      "tcp_validation_mbps": 22.0718902331558,
+      "cleanup": "owned_supervisors_exited",
+      "detailed_recovery_sha256": "38d3013007dc1b5481e67caab111b8b004a851691c613e3c00f22060f00c2fe1",
+      "ue_search_space_candidates": [
+        0,
+        0,
+        0,
+        2,
+        0
+      ],
+      "idle_grant_frames_override": 1,
+      "gnb_manifest_sha256": "1e6db922f1001560e9e539559c9a396a88c252879289900fa395a0d96c3994d1"
+    }
+  ],
+  "robot_application_started": false
+}

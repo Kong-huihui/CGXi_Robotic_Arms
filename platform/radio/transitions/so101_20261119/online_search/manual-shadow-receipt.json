@@ -1,0 +1,18 @@
+{
+  "case": "demo_1120_023605_037a_s",
+  "command": [
+    "bash",
+    "/home/kong/so101/on_dpdkrf_20261119/so101_5g.sh",
+    "060000",
+    "50",
+    "--shadow-seconds",
+    "90"
+  ],
+  "exit": 1,
+  "mode": "shadow",
+  "status": null,
+  "motor_commands_sent": null,
+  "visible": null,
+  "execution_readiness": null,
+  "requested_seconds": 90
+}

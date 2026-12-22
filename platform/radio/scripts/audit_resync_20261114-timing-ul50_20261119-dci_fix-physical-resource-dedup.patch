@@ -1,0 +1,105 @@
+--- a/openair1/PHY/NR_UE_TRANSPORT/dci_nr.c
++++ b/openair1/PHY/NR_UE_TRANSPORT/dci_nr.c
+@@ -486,16 +486,38 @@
+   }
+ }
+ 
++/* A decoded PDCCH occupies physical resources, not every candidate with the
++ * same RNTI and payload length. In particular TDD may schedule distinct future
++ * UL slots from distinct candidates in the same DL slot. Keep all configured
++ * candidates and the original polar CRC test; suppress overlapping resources
++ * only within the same CORESET mapping and actual monitoring occasion. */
++static bool nr_dci_candidate_overlaps(const fapi_nr_dl_config_dci_dl_pdu_rel15_t *a,
++                                      uint8_t a_symbol, int a_cce, int a_l,
++                                      const fapi_nr_dl_config_dci_dl_pdu_rel15_t *b,
++                                      uint8_t b_symbol, int b_cce, int b_l)
++{
++  if (a_symbol != b_symbol || a_cce >= b_cce + b_l || b_cce >= a_cce + a_l)
++    return false;
++  const fapi_nr_coreset_t *x = &a->coreset, *y = &b->coreset;
++  return a->BWPStart + x->rb_offset == b->BWPStart + y->rb_offset
++      && memcmp(x->frequency_domain_resource, y->frequency_domain_resource,
++                sizeof(x->frequency_domain_resource)) == 0
++      && x->duration == y->duration && x->CceRegMappingType == y->CceRegMappingType
++      && x->RegBundleSize == y->RegBundleSize && x->InterleaverSize == y->InterleaverSize
++      && x->ShiftIndex == y->ShiftIndex
++      && x->pdcch_dmrs_scrambling_id == y->pdcch_dmrs_scrambling_id
++      && x->scrambling_rnti == y->scrambling_rnti;
++}
++
+ static void nr_dci_decoding_procedure(const UE_nr_rxtx_proc_t *proc,
+                                       c16_t *pdcch_e_rx,
+                                       fapi_nr_dl_config_dci_dl_pdu_rel15_t *rel15,
+-                                      fapi_nr_dci_indication_t *dci_ind)
++                                      fapi_nr_dci_indication_t *dci_ind,
++                                      const fapi_nr_dl_config_dci_dl_pdu_rel15_t **decoded_config,
++                                      uint8_t *decoded_symbol,
++                                      uint8_t start_symbol)
+ {
+   int e_rx_cand_idx = 0;
+-  // if DCI for SIB we don't break after finding 1st DCI with that RNTI
+-  // there might be SIB1 and otherSIB in the same slot with the same length
+-  bool is_SI = rel15->rnti == SI_RNTI;
+-
+   for (int j = 0; j < rel15->number_of_candidates; j++) {
+     int CCEind = rel15->CCE[j];
+     int L = rel15->L[j];
+@@ -503,16 +525,18 @@
+     // Loop over possible DCI lengths
+     
+     for (int k = 0; k < rel15->num_dci_options; k++) {
+-      // skip this candidate if we've already found one with the
+-      // same rnti and size at a different aggregation level
+       int dci_length = rel15->dci_length_options[k];
+-      int ind;
+-      for (ind = 0; ind < dci_ind->number_of_dcis; ind++) {
+-        if (!is_SI && rel15->rnti == dci_ind->dci_list[ind].rnti && dci_length == dci_ind->dci_list[ind].payloadSize) {
++      bool occupied = false;
++      for (int ind = 0; ind < dci_ind->number_of_dcis; ind++) {
++        const fapi_nr_dci_indication_pdu_t *previous = &dci_ind->dci_list[ind];
++        if (nr_dci_candidate_overlaps(rel15, start_symbol, CCEind, L,
++                                      decoded_config[ind], decoded_symbol[ind],
++                                      previous->n_CCE, previous->N_CCE)) {
++          occupied = true;
+           break;
+         }
+       }
+-      if (ind < dci_ind->number_of_dcis)
++      if (occupied)
+         continue;
+ 
+       uint64_t dci_estimation[2] = {0};
+@@ -563,6 +587,8 @@
+         dci->cset_start = rel15->BWPStart + cset_start + rel15->coreset.rb_offset;
+         dci->payloadSize = dci_length;
+         memcpy(dci->payloadBits, dci_estimation, (dci_length + 7) / 8);
++        decoded_config[dci_ind->number_of_dcis] = rel15;
++        decoded_symbol[dci_ind->number_of_dcis] = start_symbol;
+         dci_ind->number_of_dcis++;
+         break;    // If DCI is found, no need to check for remaining DCI lengths
+       } else {
+@@ -591,11 +617,13 @@
+ 
+   nr_downlink_indication_t dl_indication;
+   fapi_nr_dci_indication_t dci_ind = {.SFN = proc->frame_rx, .slot = proc->nr_slot_rx};
++  const fapi_nr_dl_config_dci_dl_pdu_rel15_t *decoded_config[sizeofArray(dci_ind.dci_list)] = {0};
++  uint8_t decoded_symbol[sizeofArray(dci_ind.dci_list)] = {0};
+ 
+   for (int ss_idx = 0; ss_idx < phy_pdcch_config->nb_search_space; ss_idx++) {
+     fapi_nr_dl_config_dci_dl_pdu_rel15_t *rel15 = &phy_pdcch_config->pdcch_config[ss_idx];
+-    uint8_t unused_start_symb[NR_SYMBOLS_PER_SLOT] = {0};
+-    const int num_monitoring_occ = get_pdcch_mon_occasions_slot(rel15, ue->frame_parms.symbols_per_slot, unused_start_symb);
++    uint8_t start_symb[NR_SYMBOLS_PER_SLOT] = {0};
++    const int num_monitoring_occ = get_pdcch_mon_occasions_slot(rel15, ue->frame_parms.symbols_per_slot, start_symb);
+     const int llr_stride = llr_size / rel15->coreset.duration;
+     int n_rb, cset_start;
+     get_coreset_rballoc(rel15->coreset.frequency_domain_resource, &n_rb, &cset_start);
+@@ -616,7 +644,7 @@
+                                         rel15->L,
+                                         llr_stride);
+ 
+-      nr_dci_decoding_procedure(proc, pdcch_e_rx, rel15, &dci_ind);
++      nr_dci_decoding_procedure(proc, pdcch_e_rx, rel15, &dci_ind, decoded_config, decoded_symbol, start_symb[m]);
+     }
+   }
+ 

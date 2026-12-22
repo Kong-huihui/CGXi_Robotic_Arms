@@ -1,0 +1,11 @@
+--- a/ue_prach_linear_amp.py
++++ b/ue_prach_linear_amp.py
+@@ -14,7 +14,7 @@
+ AMPLITUDES = (32, 64, 128)
+ # Sealed from timing/prach_linear_amp/built-manifest.json, SHA 4f246cc2... .
+ EXPECTED_FILES = {
+-    'ran/build-dpdkrf/nr-uesoftmodem': '465b03211cd612307e9a77dcd2ba30d5cadf1b5c662ba47b2d21ca8b79b7d32a',
++    'ran/build-dpdkrf/nr-uesoftmodem': 'f249c835981052c4b947b0bee14e8b9fdd78633381222eb30dd619102c62bf38',
+     'ran/openair1/PHY/NR_UE_TRANSPORT/nr_prach.c': '4d5c1f4a13292ca14bd458931bc3d42c735439554275da383e12df6ba1ee6941',
+     'ran/common/utils/oai_prach_linear_amp.h': '7a308018f4945ba6908b06b00a4ffcfe7c4279f5a0dd90bd80a15a3031199a18',
+     'ran/executables/nr-ue.c': '90c95772dd3fefae15018d56980d27e7175c7d0e4c4be30ebd2d6c0cc0e45461',

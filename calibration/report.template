@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>右臂示教点与仿真对照</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f7;color:#172e40;font:15px/1.6 system-ui,"Noto Sans CJK SC",sans-serif}
+main{max-width:1150px;margin:auto;padding:26px 22px}header,nav,.pair,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,footer{justify-content:space-between}h1{margin:0;font-size:26px}b,a{color:#006b67}p{margin:5px 0 12px;color:#425667}
+nav{margin:18px 0 12px;gap:6px}button,select{padding:7px 14px;background:white;border:1px solid #ced8de;color:#1f4355;border-radius:7px;font:inherit;cursor:pointer}
+button[aria-pressed=true]{background:#155558;color:white;border-color:#155558}
+select{margin-left:auto}figure{margin:0;flex:1;background:white;border-radius:9px;overflow:hidden}
+img{width:100%;display:block;aspect-ratio:10/7}figcaption{padding:9px 14px;display:flex;justify-content:space-between}
+table{width:100%;border-collapse:collapse;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+thead{color:#506676;font-size:13px}th,td{padding:9px 12px;border-bottom:1px solid #dbe3e7}th:first-child,td:first-child{text-align:left}
+tr.active{background:#ddf1ec}tbody tr{cursor:pointer}tbody tr:hover{background:#e9f3f4}
+section{overflow:auto;background:white;border-radius:8px;margin:14px 0}footer,p,details{font-size:14px}summary{cursor:pointer}
+.orange{color:#d45210}.blue{color:#00769c}#joints{font-variant-numeric:tabular-nums}
+@media(max-width:740px){main{padding:14px}.pair{display:block}figure{margin-bottom:10px}select{margin:3px 0}h1{font-size:22px}button{padding:6px 10px}}
+</style>
+<main>
+<header><h1>右臂示教点与仿真对照</h1><b>CGXi　/　Isaac Sim</b></header>
+<p>同一组实测关节角，分别代入原始模型和标定后的单臂模型。P1 至 P3 用于拟合，其余已知点用于检验。</p>
+<p id="summary"></p>
+<nav id="tabs"><select id="view" aria-label="画面对照方式">
+<option value="original">原始模型与标定结果</option><option value="candidate">修正方向与标定结果</option>
+<option value="detail">指尖局部对照</option></select></nav>
+<div class="pair">
+<figure><a id="beforeLink"><img id="before" alt="调整前"></a><figcaption><span id="left"></span><b id="old"></b></figcaption></figure>
+<figure><a id="afterLink"><img id="after" alt="拟合后的示教姿态"></a><figcaption><span>控制柜参数及三点标定</span><b id="new"></b></figcaption></figure>
+</div>
+<p><b class="orange">● 两指最前端中点</b>　<b class="blue">● 台面参考点</b>　标记半径为 6 mm。点击画面查看原图。</p>
+<section><table><thead><tr><th>点位</th><th>参考 XYZ</th><th>标定后 XYZ</th><th>偏差 ΔXYZ</th><th>空间偏差</th></tr></thead><tbody id="body"></tbody></table></section>
+<p>坐标和偏差单位为毫米。X 向右，Y 从前沿指向安装架，Z 向上。偏差取仿真减参考值。P3 距前沿约 214 mm。</p>
+<footer><span id="joints"></span><div><a id="raw">采样记录</a>　<a id="usd">静态 USD</a>　<a href="base_to_world_mm.json">基座变换</a></div></footer>
+<details><summary>如何解读标定结果</summary>
+<p>原始模型保留右臂 USD 的关节与安装参数。修正方向时，绕基座局部 Z 轴转 −90° 并使用控制柜的实测 DH 参数，安装中心仍取原值。最后用前三个示教点拟合一个不缩放的刚体变换。</p>
+<p>夹爪净距按项目 AG-105 模型换算。两根金属指尖的最前端中点作为末端。静态回放仅检验几何位置，拟合残差包含人工对点和工具尺寸的不确定性。基座变换是相对台面的估计，不能单独确定实际安装高度或工具长度。没有改写原场景。</p>
+</details>
+</main>
+<script>
+const points=__POINTS__;
+const get=id=>document.getElementById(id);
+const triple=v=>v ? v.map(n=>(Math.abs(n)<.05?0:n).toFixed(1)).join("　") : "待测";
+const norm=v=>v ? Math.hypot(...v).toFixed(2)+" mm" : "待测";
+const labels={P1:"右前角",P2:"前沿中点",P3:"右边线"};
+const buttons=[],rows=[];
+let selected=0;
+function show(i){
+  selected=i;
+  const p=points[i], view=get("view").value, detail=view==="detail"?"_detail":"";
+  const old=view==="original"?"original":"candidate";
+  buttons.forEach((b,j)=>{b.setAttribute("aria-pressed",j===i);rows[j].classList.toggle("active",j===i)});
+  get("before").src=get("beforeLink").href=p.id+"_"+old+detail+".png";
+  get("after").src=get("afterLink").href=p.id+"_fitted"+detail+".png";
+  get("left").textContent=old==="original"?"原始 G6 场景":"控制柜参数及 −90° 安装方向";
+  get("old").textContent=norm(p[old+"_delta_mm"]);
+  get("new").textContent=norm(p.fitted_delta_mm);
+  get("raw").href="../poses/"+p.id+".json";
+  get("usd").href=p.id+"_fitted.usda";
+  get("joints").textContent=p.id+"　J1–J6　"+p.q_deg.map(n=>n.toFixed(2)+"°").join("　");
+}
+points.forEach((p,i)=>{
+  const b=document.createElement("button"),r=get("body").insertRow();
+  b.textContent=p.id+" "+(labels[p.id]||"检验点");
+  get("tabs").insertBefore(b,get("view"));
+  buttons.push(b);rows.push(r);
+  for(const item of [p.id+(p.used_for_fit?"　拟合":"　检验"),triple(p.target_mm),triple(p.fitted_mm),triple(p.fitted_delta_mm),norm(p.fitted_delta_mm)]) r.insertCell().textContent=item;
+  b.onclick=r.onclick=()=>show(i);
+});
+const check=points.findIndex(p=>p.used_for_fit===false);
+if(check>=0){
+  const p=points[check], [x,y,z]=p.fitted_mm;
+  get("summary").textContent=p.id+" 独立检验　空间偏差 "+norm(p.fitted_delta_mm)+"，仿真指尖距右边 "+(600-x).toFixed(1)+" mm，距前沿 "+(y+540).toFixed(1)+" mm，相对台面高度 "+(z-800).toFixed(1)+" mm。";
+}
+get("view").onchange=()=>show(selected);
+show(check>=0?check:0);
+</script>
+</html>

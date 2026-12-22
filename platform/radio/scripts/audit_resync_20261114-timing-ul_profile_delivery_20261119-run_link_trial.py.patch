@@ -1,0 +1,24 @@
+--- a/run_link_trial.py
++++ b/run_link_trial.py
+@@ -40,6 +40,8 @@
+ p.add_argument('--force-ul-64qam',action='store_true',help='Bounded native UL table0 diagnostic; requires received PUSCH RRC and actual UL table proof')
+ p.add_argument('--ue-freeze-frequency-loop',action='store_true',help='Diagnostic native freq-sync-P/I=0; preserves initial FO and power')
+ p.add_argument('--gnb-rx-control-value',type=int,choices=[0,6,12],help='Explicit native receive-only hardware gain/control diagnostic; actual readback required')
++p.add_argument('--gnb-rx-digital-shift',type=int,choices=range(5),help='Explicit verified receive scaling candidate;0=control,3=x8')
++p.add_argument('--tdd-profile',choices=['dl7ul2','dl5ul4'],help='Native5ms TDD; failed dl3ul6 is excluded from service wrapper')
+ p.add_argument('--ldpc-iterations',type=int,choices=[8,12,16])
+ p.add_argument('--pdcp-reordering-ms',type=int,choices=[100,200])
+ p.add_argument('--ue-pdcp-cpu12',action='store_true')
+@@ -139,6 +141,12 @@
+ if a.gnb_ldpc_iterations is not None:args+=['--gnb-ldpc-iterations',str(a.gnb_ldpc_iterations)]
+ if a.ul_bler_target_lower is not None:args+=['--ul-bler-target-lower',format(a.ul_bler_target_lower,'.2f')]
+ if a.force_ul_64qam:args+=['--force-ul-64qam']
++if a.gnb_rx_digital_shift is not None:
++ assert a.gnb_ul_outcome_diag and not a.recovery_cycles
++ args+=['--gnb-rx-digital-shift',str(a.gnb_rx_digital_shift)]
++if a.tdd_profile is not None:
++ assert a.force_ul_64qam and a.gnb_rx_digital_shift is not None
++ args+=['--tdd-profile',a.tdd_profile]
+ if a.gnb_rx_control_value is not None:
+  assert a.gnb_ul_outcome_diag and not a.recovery_cycles
+  args+=['--gnb-rx-control-value',str(a.gnb_rx_control_value)]

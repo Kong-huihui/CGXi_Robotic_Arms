@@ -1,0 +1,238 @@
+--- a/dpdkrf_lib.c
++++ b/dpdkrf_lib.c
+@@ -1,9 +1,17 @@
+-
++#ifndef _GNU_SOURCE
+ #define _GNU_SOURCE
++#endif
++#include "vendor_rf_tx_generation.h"
++
++#define _GNU_SOURCE
+ 
+ #include <rte_ethdev.h>
+ 
+ #include "dpdkrf_lib.h"
++#include "vendor_rf_siso_copy.h"
++#include "vendor_rf_rx_mbuf_reuse.h"
++#include "vendor_rf_quiet_hotpath.h"
++#include "vendor_rf_poll_burst.h"
+ 
+ #define PHY_PACKEGE_HEADER_LEN 64
+ 
+@@ -26,9 +34,9 @@
+ };
+ 
+ struct ST_DEV_CFG gDevCfg[2];
+-int64_t lastFrameIdxRx[2] = {-2, -2};   /* 最近收到的超包号(rxSeqN>>3), 供上层取样本位置 */
+-int64_t lastFrameIdxTx[2] = {-2, -2};
+-int64_t lastSeqRx[2] = {-2, -2};        /* 最近收到的原始SN(每包+1), 用于连续性/丢包校验 */
++int64_t lastFrameIdxRx[2] __attribute__((aligned(64))) = {-2, -2};   /* 最近收到的超包号(rxSeqN>>3), 供上层取样本位置 */
++int64_t lastFrameIdxTx[2] __attribute__((aligned(64))) = {-2, -2};
++int64_t lastSeqRx[2] __attribute__((aligned(64))) = {-2, -2};        /* 最近收到的原始SN(每包+1), 用于连续性/丢包校验 */
+ static uint64_t packageHead[8] = {0x1100ffeeddccbbaa,
+ 								  0x2000450008554422,
+ 								  0x971140004000001c,
+@@ -37,9 +45,10 @@
+ 								  0,
+ 								  0x00000102,
+ 								  0xaaaaaaaa11111111};
+-static struct rte_mbuf *dpdk_dataPack(struct ST_DEV_CFG *host, int32_t **buf, int ctrlFlag, int seqN)
++static struct rte_mbuf *dpdk_dataPack(struct ST_DEV_CFG *host, int32_t **buf, int ctrlFlag, uint64_t seqN, struct rte_mbuf *reuse)
+ {
+-	struct rte_mbuf *mbuf = rte_pktmbuf_alloc(host->tx_mp);
++	struct rte_mbuf *mbuf = reuse ? reuse : rte_pktmbuf_alloc(host->tx_mp);
++    if (reuse) rte_pktmbuf_reset(mbuf); /* Clear RX/offload metadata; preserve RX pool ownership. */
+ 	if (!mbuf)
+ 	{
+ 		rte_exit(EXIT_FAILURE, "rte_pktmbuf_alloc 364\n");
+@@ -62,12 +71,26 @@
+ 	if (ctrlFlag == 0)
+ 	{
+ 		*pCtrl = FRAME_TYPE_DATA;
++        if ((dpdkrf_gnb_copy_mode_get() & DPDKRF_GNB_COPY_TX_ZERO) && ant!=0)
++            memset(pData,0,SAMPLE_PER_PACKAGE * 4); /* Every reused mbuf explicitly zeroed. */
++        else
+ 		rte_memcpy(pData, buf[0], SAMPLE_PER_PACKAGE * 4);
+ 	}
+ 	else
+ 	{
+ 		*pCtrl = FRAME_TYPE_CTRL;
+-		rte_memcpy(pData, buf[0], SAMPLE_PER_PACKAGE * 4);
++        /* Control messages are smaller than an IQ packet; never read beyond
++         * the message into later queue entries or unrelated process memory. */
++        extern unsigned dpdk_control_message_size(void);
++        unsigned control_size = dpdk_control_message_size();
++        if (control_size > SAMPLE_PER_PACKAGE * 4) rte_exit(EXIT_FAILURE, "Control message too large\n");
++        memset(pData, 0, SAMPLE_PER_PACKAGE * 4);
++        rte_memcpy(pData, buf[0], control_size);
++        if (getenv("DPDKRF_PACKET_DIAGNOSTICS")) {
++            extern void dpdk_debug_tx_control(const void *);
++            dpdk_debug_tx_control(pData);
++        }
++
+ 		// printf("sned ctrl frame %x, %x\r\n", *buf[0], *(buf[0] + 1));
+ 	}
+ 	return mbuf;
+@@ -77,6 +100,22 @@
+ #define RXTX_SIZE 64
+ int dpdk_mainloop(__attribute__((unused)) void *arg)
+ {
++    struct dpdkrf_poll_diag poll_diag;
++    const unsigned rx_burst_limit=dpdkrf_poll_configure(&poll_diag);
++    const int control_only = getenv("DPDKRF_CONTROL_ONLY") != NULL;
++    const int reuse_rx_mbuf = dpdkrf_rx_reuse_configure();
++    int reuse_first_reported = 0; /* Sole poll producer; no cross-thread sharing. */
++    unsigned packet_lead = 64;
++    const char *lead_env = getenv("DPDKRF_PACKET_LEAD");
++    if (lead_env) {
++        char *end;
++        unsigned long n = strtoul(lead_env, &end, 10);
++        if (!*lead_env || *end || n < 64 || n > 1024 || n % 8)
++            rte_exit(EXIT_FAILURE, "Invalid DPDKRF_PACKET_LEAD\n");
++        packet_lead = n;
++    }
++    printf("DPDKRF packet lead = %u (%g us)\n", packet_lead, packet_lead/8.0*2048/122.88);
++
+ 	int *pp = arg;
+ 	usleep(*pp);
+ 
+@@ -105,10 +144,11 @@
+ 			rxp = rx_1;
+ 			txp = tx_1;
+ 
+-			int num_recvd = rte_eth_rx_burst(sockIdx, 0, rxp, RXTX_SIZE);
++			int num_recvd = rte_eth_rx_burst(sockIdx, 0, rxp, rx_burst_limit);
+ 
+ 			if (num_recvd > 0)
+ 			{
++                dpdkrf_poll_begin(&poll_diag,(unsigned)num_recvd);
+ 				cntErrClean += num_recvd;
+ 				if (cntErrClean > 20000)
+ 				{
+@@ -125,6 +165,7 @@
+ 				int num_tx = 0;
+ 				for (int i = 0; i < num_recvd; i++)
+ 				{
++                    int rx_queued_for_tx = 0;
+ 					if (0) //(cntErr++) < 10)
+ 					{
+ 						uint64_t *pIp = (uint64_t *)rte_pktmbuf_mtod_offset(rxp[i], long long *, 0);
+@@ -142,6 +183,16 @@
+ 					pData += 64;
+ 
+ 					uint32_t frameType = pBase[7] & 0xffffffff;
++                    if (getenv("DPDKRF_PACKET_DIAGNOSTICS")) {
++                        static unsigned diag_bad,diag_ctrl;
++                        if ((frameType == FRAME_TYPE_CTRL && diag_ctrl++ < 12) ||
++                            (frameType != FRAME_TYPE_DATA && frameType != FRAME_TYPE_CTRL && diag_bad++ < 12)) {
++                            printf("RX_PACKET_META type=%x len=%u data_len=%u segments=%u flags=%lx head=%lx,%lx,%lx,%lx,%lx,%lx,%lx,%lx\n",
++                                   frameType,rxp[i]->pkt_len,rxp[i]->data_len,rxp[i]->nb_segs,rxp[i]->ol_flags,
++                                   pBase[0],pBase[1],pBase[2],pBase[3],pBase[4],pBase[5],pBase[6],pBase[7]);
++                        }
++                    }
++
+ 					uint64_t rxSeqN = pBase[5];
+ 
+ 					logBuf[sockIdx*4+3] = rxSeqN;
+@@ -150,11 +201,12 @@
+ 					{
+ 						int ant = rxSeqN & 7;
+ 						int nn = ((rxSeqN >> 3) % (host->nPackPerFrame)) * SAMPLE_PER_PACKAGE;
++						if (!(dpdkrf_gnb_copy_mode_get() & DPDKRF_GNB_COPY_RX_SKIP) || ant==0)
+ 						rte_memcpy((host->rxBuf[ant]) + nn, pData, SAMPLE_PER_PACKAGE * 4);
+ 
+ 						if ((lastSeqRx[sockIdx] != -1) && (rxSeqN != ((lastSeqRx[sockIdx] + 1) & DATA_SEQ_NUM_MASK)))
+ 						{
+-							if ((cntErr++) < 40)
++							if (dpdkrf_hot_error_allow(DPDKRF_HOT_RX_SN,(cntErr++) < 40,0))
+ 								printf("dpdklib: rx SN error %d: sock=%d, last=%ld, cur=%ld; \r\n", cntErr, sockIdx, lastSeqRx[sockIdx], rxSeqN);
+ 						}
+ 						lastSeqRx[sockIdx] = rxSeqN;
+@@ -167,12 +219,26 @@
+ 								dpdk_callBack_slot_notify(rxSeqN, logBuf);
+ 						}
+ 
+-						uint64_t txSeqN = rxSeqN + 64;
++						uint64_t txSeqN = rxSeqN + packet_lead;
+ 						nn = ((txSeqN >> 3) % (host->nPackPerFrame)) * SAMPLE_PER_PACKAGE;
+ 
+ 						pBufTx[0] = (host->txBuf[txSeqN & 7]) + nn;
+ 
+-						txp[num_tx] = dpdk_dataPack(host, pBufTx, 0, txSeqN);
++                        if (!control_only) {
++                            /* RX ring copy and all packet metadata reads above are complete. */
++                            struct rte_mbuf *candidate = reuse_rx_mbuf &&
++                                dpdkrf_rx_reuse_eligible(rxp[i], host->rx_mp) ? rxp[i] : NULL;
++                            if (reuse_rx_mbuf && !reuse_first_reported)
++                                dpdkrf_rx_reuse_report_first(&reuse_first_reported,rxp[i],host->rx_mp,candidate != NULL);
++                            if (dpdkrf_gen_enabled && (txSeqN&7)==0) {
++                                uint64_t tags[DPDKRF_GEN_PROBES];
++                                const uint64_t sample=(txSeqN>>3)*SAMPLE_PER_PACKAGE;
++                                dpdkrf_gen_snapshot(sample,tags);
++                                txp[num_tx]=dpdk_dataPack(host,pBufTx,0,txSeqN,candidate);
++                                dpdkrf_gen_observe(sample,tags);
++                            } else txp[num_tx]=dpdk_dataPack(host,pBufTx,0,txSeqN,candidate);
++                            rx_queued_for_tx = candidate != NULL;
++                        }
+ 						
+ 
+ 						if(ant == 7)
+@@ -181,7 +247,7 @@
+ 							lastFrameIdxTx[sockIdx] = (txSeqN >> 3) +1;
+ 						}
+ 
+-						num_tx++;
++						if (!control_only) num_tx++;
+ 					}
+ 					else if (frameType == FRAME_TYPE_CTRL)
+ 					{
+@@ -189,14 +255,16 @@
+ 					}
+ 					else
+ 					{
+-						if (cntErr++ < 40)
++						if (dpdkrf_hot_error_allow(DPDKRF_HOT_RX_FRAME_TYPE,cntErr++ < 40,0))
+ 						{
+ 							printf("dpdklib: rx frame type error: sock=%d; ctrlWord=%x,data=%lx, %lx; sn=%lx; last=%lx;\r\n", 
+ 								sockIdx, frameType,pBase[0],pBase[1],pBase[5], lastFrameIdxRx[sockIdx]);
+ 						}
+ 					}
+ 
+-					rte_pktmbuf_free(rxp[i]);
++                    /* Reused DATA ownership is now in txp: unsent tail frees it,
++                     * or accepted TX completion returns it to its original RX pool. */
++					if (!rx_queued_for_tx) rte_pktmbuf_free(rxp[i]);
+ 
+ 					if (sockIdx == 0)
+ 					{
+@@ -209,7 +277,7 @@
+ 				{
+ 					pBufTx[0] = txCtrlAddr;
+ 					pBufTx[1] = txCtrlAddr;
+-					txp[num_tx] = dpdk_dataPack(host, pBufTx, 1, 0);
++					txp[num_tx] = dpdk_dataPack(host, pBufTx, 1, 0, NULL);
+ 					num_tx++;
+ 				}
+ 
+@@ -221,10 +289,11 @@
+ 						for (int i = k; i < num_tx; i++)
+ 							rte_pktmbuf_free(txp[i]);
+ 
+-						if ((cntErr++) < 40)
++						if (dpdkrf_hot_error_allow(DPDKRF_HOT_TX_BURST_SHORT,(cntErr++) < 40,(uint64_t)(num_tx-k)))
+ 							printf("dpdklib: tx error %d: sock=%d; get %d, but send only %d, drop %d package;\r\n", cntErr, sockIdx, num_recvd, k, num_recvd - k);
+ 					}
+ 				}
++                dpdkrf_poll_end(&poll_diag);
+ 			}
+ 			else
+ 			{
+@@ -300,6 +369,8 @@
+ 
+ 		struct rte_eth_dev *dev = &rte_eth_devices[idx];
+ 		struct rte_eth_conf *conf = &dev->data->dev_conf;
++        if (dpdkrf_rx_reuse_requested() && (conf->txmode.offloads & DEV_TX_OFFLOAD_MBUF_FAST_FREE))
++            rte_exit(EXIT_FAILURE, "RX mbuf reuse requires mixed-pool-safe TX freeing\n");
+ 
+ 		struct rte_eth_rxconf rxq_conf;
+ 		rxq_conf = dev_info.default_rxconf;

@@ -1,0 +1,89 @@
+{
+  "schema": 1,
+  "operation": "/home/kong/fix_oran/hardware_migration_20261113/private/syncscale4-20261119",
+  "build_manifest_sha256": "56b1db491ffe0ef5288f208b5218261ceeee0ef2d10ec9b59fa88ca0f3f75817",
+  "files": {
+    "configs/ue-sync-iq-gain2-registry.json": {
+      "before": "5ee665b1688d0f4a7d0532337788f2108d175ee324c2d5e4bcde8e0b6663194b",
+      "after": "1ff97136bfc9a515c8d881f56399a2c356674734403b8f24965041a21d3726ee",
+      "asset": "/home/kong/fix_oran/hardware_migration_20261113/private/syncscale4-20261119/assets/configs/ue-sync-iq-gain2-registry.json"
+    },
+    "configs/ue-prach-linear-amp-registry.json": {
+      "before": "6a2522e7e472b96f64920c67e171bddfde68d493568b83a40031a1d5e5e6d98b",
+      "after": "5a7c5c2f88e5bdff59f2cdcdbf84948870caed54a622dc9cbd4bb4ae50b1b2c8",
+      "asset": "/home/kong/fix_oran/hardware_migration_20261113/private/syncscale4-20261119/assets/configs/ue-prach-linear-amp-registry.json"
+    },
+    "configs/ue-fo-phase-continuous-registry.json": {
+      "before": "de39c6eb49de42718d25cd2f09d4d18bae91b364ccd02599026a0ec0bf687b30",
+      "after": "9919250b407fd3866915734828594cae5140a60533b1f825d0b6fddf6bef5cb1",
+      "asset": "/home/kong/fix_oran/hardware_migration_20261113/private/syncscale4-20261119/assets/configs/ue-fo-phase-continuous-registry.json"
+    },
+    "configs/private-llr-registry.json": {
+      "before": "06c782be6eaab02d2002bb5662304a9cc006f21a55d3fd666c9ec7ac0bdcb65d",
+      "after": "f32d84aaa7c33db1f2e7986c333f55af169085afbc3a5aeb004a64d0c4ed4613",
+      "asset": "/home/kong/fix_oran/hardware_migration_20261113/private/syncscale4-20261119/assets/configs/private-llr-registry.json"
+    },
+    "configs/ue-sync-iq-gain4-registry.json": {
+      "before": null,
+      "after": "a5af9f308580b7019681683f98085bdf928b4f13385b96fc9a7a6c88e13d189a",
+      "asset": "/home/kong/fix_oran/hardware_migration_20261113/private/syncscale4-20261119/assets/configs/ue-sync-iq-gain4-registry.json"
+    },
+    "scripts/ue_prach_linear_amp.py": {
+      "before": "8f41d0f18a301b11af9fe0afb01f10f9a4ac66f11dece8cf503e974f52f0c2d0",
+      "after": "1b4782ccabbbadeca0946e6912b683a4cd2ab34c155783e3397d822eac8f2b6e",
+      "asset": "/home/kong/fix_oran/hardware_migration_20261113/private/syncscale4-20261119/assets/scripts/ue_prach_linear_amp.py"
+    },
+    "scripts/ue_fo_phase_continuous.py": {
+      "before": "c1b06c28d28538c9746cbe1960c572e721d2062503dc9546bebe031a0e02fe41",
+      "after": "33111f71798ab7a656d444a54f83c573a7c6362ac6fdb64e0609242258736657",
+      "asset": "/home/kong/fix_oran/hardware_migration_20261113/private/syncscale4-20261119/assets/scripts/ue_fo_phase_continuous.py"
+    },
+    "scripts/private_llr_runtime.py": {
+      "before": "54f986304abbac7e0f0481684af07739c79b35b117980602e210b930a0b6263f",
+      "after": "95f528153193ebab6767973950c6b96552aa3d053b70c6a0fc38c13400e07283",
+      "asset": "/home/kong/fix_oran/hardware_migration_20261113/private/syncscale4-20261119/assets/scripts/private_llr_runtime.py"
+    },
+    "scripts/ul_mcs_table_guard.py": {
+      "before": "9ab8cc8a204dc2e5d3d49676897f3ea2d30aa8f1ee2fa784232e5b9e879356ef",
+      "after": "7b352581cbe499c304eb29e9d3d38df702a2b37d9b7b663073b322130cdf34b5",
+      "asset": "/home/kong/fix_oran/hardware_migration_20261113/private/syncscale4-20261119/assets/scripts/ul_mcs_table_guard.py"
+    },
+    "scripts/ue_tx_observer.py": {
+      "before": "385cb0010ebf8274e70383279996b9c4f9c3bf9ae72d6ce41e9b15472b8e871a",
+      "after": "9abd37efc489b706ecdcfc78f7f35254bc262d026f989e7efb1a2b19a03a930e",
+      "asset": "/home/kong/fix_oran/hardware_migration_20261113/private/syncscale4-20261119/assets/scripts/ue_tx_observer.py"
+    },
+    "scripts/radio_session.py": {
+      "before": "f1842cc66d191d4675e1bb00748f3d9176d684ae7b0c0d4d1d41e9e8bd674fcd",
+      "after": "d755f7191ca84d74ff32ef308555def1e44c8089c94afdb14ac338bee4e6bb7d",
+      "asset": "/home/kong/fix_oran/hardware_migration_20261113/private/syncscale4-20261119/assets/scripts/radio_session.py"
+    },
+    "scripts/ue_sync_iq_gain.py": {
+      "before": "9c4286166810b601f175c901f00322ec36f60de73314b37d130fc8e30188be21",
+      "after": "25954f41ee6608cee6e9d3674b9a1d6be27d51faf45dc46698f48b7f6171756e",
+      "asset": "/home/kong/fix_oran/hardware_migration_20261113/private/syncscale4-20261119/assets/scripts/ue_sync_iq_gain.py"
+    },
+    "scripts/verify_ue_control.py": {
+      "before": "64f7bd74acbf630dbddb43ee24c5546356da1c6d8b4617c5cfe7083fe31d1829",
+      "after": "df6445e5bc5b904440c35f749014ec3d0fada8de04aa7a098206c992f080470a",
+      "asset": "/home/kong/fix_oran/hardware_migration_20261113/private/syncscale4-20261119/assets/scripts/verify_ue_control.py"
+    },
+    "ran/openair1/PHY/NR_UE_TRANSPORT/nr_initial_sync.c": {
+      "before": "40d8a6e3e2b4aa5f0893c19bfd351893d9b051f6a340b1436d020898c0c01391",
+      "after": "305ae5b7691617eb77b98ae94b91090c136be849d01962daa923fec3265ff3f8",
+      "asset": "/home/kong/fix_oran/hardware_migration_20261113/private/syncscale4-20261119/nr_initial_sync.c"
+    },
+    "ran/openair1/PHY/NR_UE_TRANSPORT/oai_sync_private_iq.h": {
+      "before": "5d6e637fc1921b603f2b379a367637eaebe6cc5aabbf2e7a1bc876161908a6f6",
+      "after": "6cf55b3294f2ec890b5f98b93add663d35dcd90c7ccbbf90885dc06034382682",
+      "asset": "/home/kong/fix_oran/hardware_migration_20261113/private/syncscale4-20261119/oai_sync_private_iq.h"
+    },
+    "ran/build-dpdkrf/nr-uesoftmodem": {
+      "before": "4c91fc157a2cdbb3932c728b6bbd3f9dc60135d77d298491a82549f24971e20b",
+      "after": "0a16dc645804ef8110d4095828bd23d43db6c1623c6f6f9a8d414aebf81da0b9",
+      "asset": "/home/kong/fix_oran/hardware_migration_20261113/private/syncscale4-20261119/stage/nr-uesoftmodem"
+    }
+  },
+  "RF_started": false,
+  "default_sync_gain_without_flag": "OFF"
+}

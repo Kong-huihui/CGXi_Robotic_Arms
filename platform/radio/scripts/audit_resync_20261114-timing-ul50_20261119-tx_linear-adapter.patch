@@ -1,0 +1,26 @@
+--- a/radio/DPDKRF/dpdkrf_oai.c
++++ b/radio/DPDKRF/dpdkrf_oai.c
+@@ -200,7 +200,7 @@
+     const int16_t *source = buff1[i];
+     unsigned clipped = 0;
+     for (int j = 0; j < nsamps * 2; ++j) {
+-      int32_t value = (int32_t)source[j] * 16;
++      int32_t value = (int32_t)source[j] * own_tx_factor;
+       if (value > INT16_MAX) { value = INT16_MAX; clipped++; }
+       if (value < INT16_MIN) { value = INT16_MIN; clipped++; }
+       scaled_tx[i][j] = (uint16_t)(int16_t)value;
+@@ -374,10 +374,13 @@
+ }
+ 
+ int device_init(openair0_device_t *device, openair0_config_t *openair0_cfg) {
++    const char *factor=getenv("DPDKRF_UE_TX_LINEAR_FACTOR");
++    AssertFatal(factor && (!strcmp(factor,"4") || !strcmp(factor,"8") || !strcmp(factor,"16")),"Explicit TX factor4/8/16 required\n");
++    own_tx_factor=atoi(factor);
+     const char *observer=getenv("DPDKRF_UE_TX_OBSERVER");
+     AssertFatal(observer && strcmp(observer,"1")==0,"Explicit UE TX observer flag required\n");
+     AssertFatal(atexit(own_tx_observer_final)==0,"Cannot register TX observer\n");
+-    fprintf(stderr,"OWN_UE_TX_OBSERVER_INIT waveform_unchanged=1 sample_rate=122880000 bin_seconds=5\n");
++    fprintf(stderr,"OWN_UE_TX_OBSERVER_INIT observer_only=1 scale_factor=%d sample_rate=122880000 bin_seconds=5\n",own_tx_factor);
+ 
+ 
+     dpdkrf_state_t *dpdkrf = (dpdkrf_state_t*)malloc(sizeof(dpdkrf_state_t));

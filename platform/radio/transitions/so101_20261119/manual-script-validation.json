@@ -1,0 +1,126 @@
+{
+  "status": "passed_software_and_nonactuating_integration",
+  "entry": "so101_demo.py",
+  "entry_sha256": "1a9100d272d93d76176fe239f6125643f69f96ae70a1c708edbcde9585809b78",
+  "unit_tests_per_host": 38,
+  "manual_confirmation_boundary_tests": 4,
+  "cached_checkpoints": [
+    "020000",
+    "040000",
+    "060000",
+    "080000",
+    "100000"
+  ],
+  "offline_model_tests": {
+    "models": [
+      {
+        "checkpoint": "020000",
+        "model_id": "5f1daebd816e1eda6b8e08842c783d9742fde2ab0cae5d35d15359158b05821a",
+        "horizon": 1,
+        "returned_actions": 1,
+        "inference_ms": 6.766072,
+        "motor_commands_sent": 0,
+        "source": "offline fixture, not5G or physical-task validation"
+      },
+      {
+        "checkpoint": "040000",
+        "model_id": "480ca192e1d1fd6b679b28ab0061d627fb93cdb00e95e0ef1b8ca9fc76d87057",
+        "horizon": 10,
+        "returned_actions": 10,
+        "inference_ms": 7.103749,
+        "motor_commands_sent": 0,
+        "source": "offline fixture, not5G or physical-task validation"
+      },
+      {
+        "checkpoint": "060000",
+        "model_id": "6911bfd034ac9a3a1bc9aa86bfd9e1867a242a931733bc6bf821dbc46244edf2",
+        "horizon": 50,
+        "returned_actions": 50,
+        "inference_ms": 6.803304,
+        "motor_commands_sent": 0,
+        "source": "offline fixture, not5G or physical-task validation"
+      },
+      {
+        "checkpoint": "080000",
+        "model_id": "cdc1c9b6a6e4b68b4c48659f655f4f0a6cd3a20960ba1b6b63c3e939f75acf42",
+        "horizon": 25,
+        "returned_actions": 25,
+        "inference_ms": 7.075832,
+        "motor_commands_sent": 0,
+        "source": "offline fixture, not5G or physical-task validation"
+      },
+      {
+        "checkpoint": "100000",
+        "model_id": "808f9e8c1c1037e1f6743e8c91ff0bdb7c81a2f0516b0bcd43b5530c90a391c8",
+        "horizon": 40,
+        "returned_actions": 40,
+        "inference_ms": 6.835197,
+        "motor_commands_sent": 0,
+        "source": "offline fixture, not5G or physical-task validation"
+      }
+    ],
+    "step_termination_replay": {
+      "checkpoint": "080000",
+      "horizon": 25,
+      "replay": {
+        "status": "complete",
+        "error": "",
+        "mode": "replay",
+        "completed_steps": 31,
+        "started_monotonic_ns": 680414527705797,
+        "finished_monotonic_ns": 680416079464377,
+        "elapsed_seconds": 1.55175858,
+        "requests": 2,
+        "responses": 2,
+        "model_id": "cdc1c9b6a6e4b68b4c48659f655f4f0a6cd3a20960ba1b6b63c3e939f75acf42",
+        "motor_commands_sent": 0,
+        "note": "Replay/shadow are not grasp-success tests. Torque is NOT automatically disabled on disconnect."
+      },
+      "RF_started": false,
+      "serial_port_opened": false
+    },
+    "completed_unix": 1795091242.415393
+  },
+  "real_5G_replay": {
+    "case": "so101_select12",
+    "selection": {
+      "checkpoint": "080000",
+      "model_id": "cdc1c9b6a6e4b68b4c48659f655f4f0a6cd3a20960ba1b6b63c3e939f75acf42",
+      "action_steps": 25
+    },
+    "controller": {
+      "status": "complete",
+      "error": "",
+      "mode": "replay",
+      "completed_steps": 31,
+      "started_monotonic_ns": 680059733233448,
+      "finished_monotonic_ns": 680061491437588,
+      "elapsed_seconds": 1.75820414,
+      "requests": 2,
+      "responses": 2,
+      "model_id": "cdc1c9b6a6e4b68b4c48659f655f4f0a6cd3a20960ba1b6b63c3e939f75acf42",
+      "motor_commands_sent": 0,
+      "note": "Replay/shadow are not grasp-success tests. Torque is NOT automatically disabled on disconnect."
+    },
+    "response_statistics": {
+      "count": 2,
+      "mean_ms": 151.09824700000001,
+      "p95_nearest_rank_ms": 231.924903,
+      "max_ms": 231.924903,
+      "failed_requests": 0
+    },
+    "source_sha256": "39ce2ae004a285ee0cb9d9aff2c763d544ce123dd170bc4d76058fabc9b7d9ed"
+  },
+  "default_duration_seconds": 30,
+  "action_steps_range": [
+    1,
+    50
+  ],
+  "optional_total_steps": true,
+  "motor_commands_during_script_validation": 0,
+  "physical_model_success_not_validated": true,
+  "latency_problem_not_fixed": true,
+  "automatic_retry": false,
+  "automatic_standby": false,
+  "completed_unix": 1795091447.6644945
+}

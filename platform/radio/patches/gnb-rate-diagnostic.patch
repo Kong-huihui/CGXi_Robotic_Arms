@@ -1,0 +1,57 @@
+--- a/openair2/LAYER2/NR_MAC_gNB/main.c
++++ b/openair2/LAYER2/NR_MAC_gNB/main.c
+@@ -243,6 +243,18 @@
+     return (char *)end;
+ }
+ 
++/* Called only under sched_lock, only at the existing radio-stat cadence.
++ * No per-slot or per-PDSCH work is added. Exact value "1" enables reporting. */
++static bool mac_rate_diag_is_enabled(void)
++{
++  static int enabled = -1;
++  if (enabled < 0) {
++    const char *value = getenv("OAI_MAC_RATE_DIAG");
++    enabled = value && strcmp(value, "1") == 0;
++  }
++  return enabled != 0;
++}
++
+ size_t dump_mac_stats(gNB_MAC_INST *gNB, char *output, size_t strlen, bool reset_rsrp)
+ {
+   const char *begin = output;
+@@ -324,6 +336,35 @@
+                        sched_ctrl->dl_bler_stats.mcs,
+                        sched_ctrl->dl_cce_fail,
+                        UE->dl_thr_ue_display / 1e6);
++    /* reset_rsrp identifies the existing 128-frame radio-log call; exclude
++     * the one-second nrMAC_stats.log worker. Counters are cumulative per UE
++     * context (or since clear_mac_stats), not interval rates or delivered
++     * goodput. RB sums count PRBs per PDSCH, without OFDM-symbol weighting.
++     * total_bytes includes MAC headers/CE/padding, only first HARQ attempts.
++     * total_sdu_bytes is RLC PDU bytes (including RLC retransmissions), also
++     * only first HARQ attempts. pending_bytes is the last cached RLC status,
++     * not a fresh queue query. No counters are changed by this report. */
++    if (reset_rsrp && mac_rate_diag_is_enabled()) {
++      uint64_t retx_pdsch = 0;
++      for (int i = 1; i < 8; ++i)
++        retx_pdsch += stats->dl.rounds[i];
++      output = st_append(output,
++                         end,
++                         "OAI_MAC_RATE_DIAG rnti=%04x new_pdsch=%" PRIu64
++                         " retx_pdsch=%" PRIu64 " new_rb=%" PRIu32 " retx_rb=%" PRIu32
++                         " tbs_bytes=%" PRIu64 " rlc_pdu_bytes=%" PRIu64
++                         " rlc_pdus=%" PRIu32 " pending_cached_bytes=%" PRIu32 " bwp_rb=%d\n",
++                         UE->rnti,
++                         stats->dl.rounds[0],
++                         retx_pdsch,
++                         stats->dl.total_rbs,
++                         stats->dl.total_rbs_retx,
++                         stats->dl.total_bytes,
++                         stats->dl.total_sdu_bytes,
++                         stats->dl.num_mac_sdu,
++                         sched_ctrl->num_total_bytes,
++                         UE->current_DL_BWP.BWPSize);
++    }
+     if (reset_rsrp) {
+       stats->num_rsrp_meas = 0;
+       stats->cumul_rsrp = 0;

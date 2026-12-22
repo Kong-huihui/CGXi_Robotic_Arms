@@ -1,0 +1,120 @@
+--- a/radio_session.py
++++ b/radio_session.py
+@@ -106,6 +106,7 @@
+ p.add_argument('--dl-min-mcs',type=int,default=0)
+ p.add_argument('--dl-max-mcs',type=int,choices=range(29),help='Optional owned gNB DL MCS ceiling')
+ p.add_argument('--ul-lower-band-only',action='store_true',help='Diagnostic273PRB scheduler exclusion: allow UL0..134, retain full BWP/PRACH/HARQ')
++p.add_argument('--gnb-ul-outcome-diag',action='store_true',help='Registered default-OFF bounded UL CRC/allocation counters; export only at exit')
+ p.add_argument('--pdcp-reordering-ms',type=int,choices=[100,200],help='Explicit DRB timer; UE logs received ASN.1 for the case verification gate')
+ p.add_argument('--min-rxtxtime',type=int,choices=[6,8],default=6)
+ p.add_argument('--ue-reference',action='store_true')
+@@ -144,6 +145,9 @@
+ assert 0<=a.rx_shift<=4
+ assert 0<=a.dl_min_mcs<=20
+ if a.dl_max_mcs is not None: assert a.role=='gnb' and not a.gnb_reference and a.dl_min_mcs<=a.dl_max_mcs
++if a.gnb_ul_outcome_diag:
++ assert a.role=='gnb' and a.gnb_rlc_poll_stage and not a.gnb_reference and not a.ue_reference and not a.reference_current_io
++ assert a.driver=='rebuilt' and a.dpdk_haswell and values(a.rf_plan)['prbs']==273
+ if a.ul_lower_band_only:
+  assert not a.gnb_reference and not a.ue_reference and not a.reference_current_io and values(a.rf_plan)['prbs']==273
+  assert a.role=='gnb'
+@@ -252,6 +256,7 @@
+ env.pop('DPDKRF_UE_SYNC_IQ_GAIN',None)  # Only the explicit, registered launch flag may enable it.
+ env.pop('DPDKRF_PRACH_LINEAR_AMP',None)
+ env.pop('OAI_FO_PHASE_CONTINUOUS',None)
++env.pop('OAI_UL_OUTCOME_DIAG',None)
+ # These experimental transport paths require an explicit CLI selection.
+ for experimental_key in ('DPDKRF_GNB_TX_ZERO_CACHE','DPDKRF_GNB_REUSE_RX_MBUF','OAI_RLC_POLL_HIGHEST_SN'):
+  env.pop(experimental_key,None)
+@@ -292,6 +297,7 @@
+ if a.gnb_reuse_rx_mbuf: env['DPDKRF_GNB_REUSE_RX_MBUF']='1'
+ if a.gnb_tx_zero_cache: env['DPDKRF_GNB_TX_ZERO_CACHE']='1'
+ if a.gnb_rlc_poll_highest: env['OAI_RLC_POLL_HIGHEST_SN']='1'
++if a.gnb_ul_outcome_diag: env['OAI_UL_OUTCOME_DIAG']='1'
+ if a.role=='ue': env['DPDKRF_RX_SHIFT']=str(a.rx_shift)
+ if a.ue_ldpc_input_shift is not None: env['DPDKRF_LDPC_INPUT_SHIFT']=str(a.ue_ldpc_input_shift)
+ if a.role=='ue' and a.rx_after_sync_shift is not None:
+@@ -413,13 +419,17 @@
+ if a.prach_capture:
+  from prach_capture import activate
+  capture_binding=activate(root,work,a,env)
+-manifest={'role':a.role,'command':command,'env':{k:v for k,v in env.items() if k.startswith('DPDKRF') or k.startswith('OAI_MAC_') or k.startswith('OAI_HARQ_') or k.startswith('OAI_RLC_') or k.startswith('OAI_PRIVATE_LLR_') or k in ('LD_LIBRARY_PATH','OAI_FO_PHASE_CONTINUOUS')},
++manifest={'role':a.role,'command':command,'env':{k:v for k,v in env.items() if k.startswith('DPDKRF') or k.startswith('OAI_MAC_') or k.startswith('OAI_HARQ_') or k.startswith('OAI_RLC_') or k.startswith('OAI_PRIVATE_LLR_') or k in ('LD_LIBRARY_PATH','OAI_FO_PHASE_CONTINUOUS','OAI_UL_OUTCOME_DIAG')},
+  'rf_channel_plan':manifest_binding(a.rf_plan),
+  'experiment_options':{'gnb_tpool_split':a.gnb_tpool_split,'mlx5_no_cqe_comp':a.mlx5_no_cqe_comp,'mlx5_safe':a.mlx5_safe,'reference_current_io':a.reference_current_io,'ue_pipeline_variant':a.ue_pipeline_variant,'ue_worker_profile':a.ue_worker_profile,'ue_ldpc_iterations':a.ue_ldpc_iterations,'dl_max_mcs':a.dl_max_mcs},
+  'started_unix':time.time(),'maximum_seconds':a.seconds,'source_head':subprocess.check_output(['git','-C',str(root/'ran'),'rev-parse','HEAD'],text=True).strip(),
+  'source_status':subprocess.check_output(['git','-C',str(root/'ran'),'status','--porcelain'],text=True),
+  'files':{str(x):hashlib.sha256(x.read_bytes()).hexdigest() for x in [exe,loader_dir/'liboai_dpdkrfdevif.so',driverdir/'libdpdkrf.so',config]}}
+ bind_ul_lower_band_only(manifest,config,a.ul_lower_band_only,a.rf_plan)
++if a.gnb_ul_outcome_diag:
++ from gnb_ul_outcome_diag import launch_binding as ul_outcome_binding
++ manifest['experiment_options']['gnb_ul_outcome_diag']=True
++ manifest['gnb_ul_outcome_diag']=ul_outcome_binding(root,work,manifest)
+ if capture_binding:
+  manifest['prach_capture']=capture_binding
+  manifest['experiment_options']['prach_capture']=True
+--- a/platform_control.py
++++ b/platform_control.py
+@@ -124,6 +124,7 @@
+ p.add_argument('--dl-min-mcs',type=int,default=0)
+ p.add_argument('--dl-max-mcs',type=int,choices=range(29),help='Optional owned gNB DL MCS ceiling; default config unchanged')
+ p.add_argument('--ul-lower-band-only',action='store_true',help='Diagnostic273PRB scheduler exclusion: allow UL0..134, retain full BWP/PRACH/HARQ')
++p.add_argument('--gnb-ul-outcome-diag',action='store_true',help='Registered default-OFF bounded UL CRC/allocation counters; export only at exit')
+ p.add_argument('--pdcp-reordering-ms',type=int,choices=[100,200],help='Explicit DRB reordering timer and verified UE receive ASN.1; omitted leaves baseline unchanged')
+ p.add_argument('--min-rxtxtime',type=int,choices=[6,8],default=6)
+ p.add_argument('--rxgain',type=int,default=30)
+@@ -205,6 +206,9 @@
+  assert re.fullmatch('rlc-poll-highest-v2-[A-Za-z0-9_-]+',a.gnb_rlc_poll_stage)
+  assert not a.gnb_reference and not a.ue_reference and not a.ue_pipeline_variant
+ if a.dl_max_mcs is not None: assert not a.gnb_reference and a.dl_min_mcs<=a.dl_max_mcs
++if a.gnb_ul_outcome_diag:
++ assert a.gnb_rlc_poll_stage and not a.gnb_reference and not a.ue_reference and not a.reference_current_io
++ assert a.driver=='rebuilt' and a.dpdk_haswell and values(a.rf_plan)['prbs']==273
+ if a.ul_lower_band_only:
+  assert not a.gnb_reference and not a.ue_reference and not a.reference_current_io and values(a.rf_plan)['prbs']==273
+ if a.pdcp_reordering_ms is not None: assert not a.gnb_reference and not a.ue_reference, 'PDCP timer experiment requires both owned stacks'
+@@ -255,6 +259,7 @@
+    if role=='gnb': command=command.replace(' > ',f' --packet-lead {a.packet_lead} --tx-backoff {a.tx_backoff} --dl-min-mcs {a.dl_min_mcs} > ',1)
+    if role=='gnb' and a.dl_max_mcs is not None: command=command.replace(' > ',f' --dl-max-mcs {a.dl_max_mcs} > ',1)
+    if role=='gnb' and a.ul_lower_band_only: command=command.replace(' > ',' --ul-lower-band-only > ',1)
++   if role=='gnb' and a.gnb_ul_outcome_diag: command=command.replace(' > ',' --gnb-ul-outcome-diag > ',1)
+    if a.pdcp_reordering_ms is not None: command=command.replace(' > ',f' --pdcp-reordering-ms {a.pdcp_reordering_ms} > ',1)
+    if role=='gnb' and a.min_rxtxtime!=6: command=command.replace(' > ',f' --min-rxtxtime {a.min_rxtxtime} > ',1)
+    if role=='ue': command=command.replace(' > ',f' --rx-shift {a.rx_shift} --rxgain {a.rxgain} > ',1)
+@@ -355,6 +360,10 @@
+      assert burst.get('limit')==a.rx_burst_limit and (burst.get('verified') is True or pending),burst
+      print(('GNB_RX_BURST_LIVE_BOUND_PENDING_FINAL_INIT' if pending else 'GNB_RX_BURST_VERIFIED')
+            +' limit='+str(a.rx_burst_limit),flush=True)
++    if a.gnb_ul_outcome_diag:
++     observed=json.loads(call('gnb',f'sudo -n python3 {ROOTS["gnb"]}/scripts/gnb_ul_outcome_diag.py {a.name}',15))
++     assert observed.get('state_verified') is True,observed
++     print('GNB_UL_OUTCOME_OBSERVATION_INITIALIZED',flush=True)
+     print('PDU_SESSION_READY',addr.strip(),flush=True)
+     break
+    time.sleep(1)
+--- a/run_link_trial.py
++++ b/run_link_trial.py
+@@ -33,6 +33,7 @@
+ p.add_argument('--ldpc-input-shift',type=int,choices=[0,1])
+ p.add_argument('--ue-chest-freq',type=int,choices=[0,1],help='Optional owned UE frequency-domain channel estimator; omitted preserves native default0')
+ p.add_argument('--ul-lower-band-only',action='store_true',help='273PRB-only UL lower-half allocation diagnostic; leaves full BWP and real CRC intact')
++p.add_argument('--gnb-ul-outcome-diag',action='store_true',help='Registered default-OFF bounded UL CRC/allocation counters; export only at exit')
+ p.add_argument('--ldpc-iterations',type=int,choices=[8,12,16])
+ p.add_argument('--pdcp-reordering-ms',type=int,choices=[100,200])
+ p.add_argument('--ue-pdcp-cpu12',action='store_true')
+@@ -70,6 +71,7 @@
+     assert a.prach_linear_amp is not None and a.ue_sync_iq_gain2 and a.software_fo and a.fixed_rx_shift==1
+     assert not a.gnb_reference and not a.reference_reliable_v2
+ if a.ul_lower_band_only: assert not a.gnb_reference and not a.reference_reliable_v2 and values(a.rf_plan)['prbs']==273
++if a.gnb_ul_outcome_diag: assert a.rlc_poll_stage and not a.gnb_reference and not a.reference_reliable_v2 and values(a.rf_plan)['prbs']==273
+ if a.private_llr_capture:
+     assert a.prach_linear_amp is not None and a.ue_sync_iq_gain2 and a.software_fo and a.fixed_rx_shift==1
+     assert a.ldpc_input_shift==0 and not a.prach_capture and not a.iq_diagnostics and not a.gnb_reference and not a.reference_reliable_v2
+@@ -117,6 +119,7 @@
+ if a.fo_phase_continuous:args+=['--ue-fo-phase-continuous']
+ if a.ue_chest_freq is not None:args+=['--ue-chest-freq',str(a.ue_chest_freq)]
+ if a.ul_lower_band_only:args+=['--ul-lower-band-only']
++if a.gnb_ul_outcome_diag:args+=['--gnb-ul-outcome-diag']
+ if a.private_llr_capture:args+=['--ue-private-llr-capture']
+ if a.rlc_poll_stage: args+=['--gnb-rlc-poll-stage',a.rlc_poll_stage]
+ if a.rlc_poll_highest: args+=['--gnb-rlc-poll-highest']

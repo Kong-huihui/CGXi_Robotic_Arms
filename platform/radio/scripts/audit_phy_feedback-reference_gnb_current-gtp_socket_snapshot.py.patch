@@ -1,0 +1,16 @@
+--- a/audit_timing/gtp_socket_snapshot.py
++++ b/audit_timing/gtp_socket_snapshot.py
+@@ -51,7 +51,12 @@
+     work = ROOT / 'private' / session
+     pid = int((work / 'radio.pid').read_text())
+     info = process_identity(pid)
+-    require(info['exe'] == str(ROOT / 'ran/build-dpdkrf/nr-softmodem'), 'Owned gNB executable mismatch')
++    if info['exe'] == str(ROOT / 'reference-gnb/build-reference/nr-softmodem'):
++        from reference_gnb_live import verify_live
++        proof=verify_live(ROOT,work)
++        require(proof['pid']==pid and proof['start_ticks']==info['start_ticks'], 'Reference PID generation changed')
++    else:
++        require(info['exe'] == str(ROOT / 'ran/build-dpdkrf/nr-softmodem'), 'Owned gNB executable mismatch')
+     require(Path(info['cwd']).resolve() == work.resolve(), 'Owned gNB case cwd mismatch')
+     require(info['netns'] == os.readlink('/proc/1/ns/net'), 'Expected gNB host net namespace')
+     return info

@@ -1,0 +1,82 @@
+--- a/OAI_IF/oai_if.c
++++ b/OAI_IF/oai_if.c
+@@ -12,6 +12,10 @@
+ #include <rte_memcpy.h>
+ #include "../dpdkrf_lib.h"
+ #include "dpdkrf_if.h"
++#define DPDKRF_UE_TX_LAYOUT_DEFINE
++#include "../vendor_rf_ue_tx_layout.h"
++#define DPDKRF_UE_RXGEN_DEFINE
++#include "../vendor_rf_ue_rx_generation.h"
+ 
+ 
+ extern int64_t lastFrameIdxRx[2];
+@@ -33,7 +37,7 @@
+ int delay_cnt[10] = {0};
+ int wait_cnt[10] = {0};
+ 
+-uint64_t txtime_late = 0;
++int64_t txtime_late = 0;
+ int txlate_cnt = 0;
+ int txlate_cnt1 = 0;
+ 
+@@ -224,6 +228,8 @@
+ 	{ 
+         nsamps_left = rx_addr_offet + nsamps - g_frame_samples_num;
+ 	}
++    static ue_rxgen_read_window ue_rxgen_window;
++    ue_rxgen_read_begin(&ue_rxgen_window,rx_stamps_old,(unsigned)rx_addr_offet,nsamps,cc);
+ 	clock_gettime(CLOCK_REALTIME,&time_start1);
+ 	for (int i = 0; i < cc; i++)
+ 	{
+@@ -238,6 +244,7 @@
+ 		}
+ 		//printf("rx nsamps_left %d\n", nsamps_left);
+ 	}
++    ue_rxgen_read_end(&ue_rxgen_window);
+ 	*timestamp = rx_stamps_old;
+ 	rx_stamps_old += nsamps;
+     rx_addr_offet += nsamps;
+@@ -320,6 +327,8 @@
+ 		return 0;
+ 	}
+ 
++    txaddr_offset=dpdkrf_ue_tx_layout_writer_offset(txaddr_offset,nsamps,cc,gloopBackDataDelay);
++
+ 	if (txaddr_offset + nsamps >= g_frame_samples_num)
+ 	{
+        nsamps_left = txaddr_offset + nsamps - g_frame_samples_num;
+@@ -336,10 +345,22 @@
+     	}
+ 		//printf("tx nsamps left %d\n", nsamps_left);
+ 	}
+-	txtime_late =  timestamp  - lastFrameIdxTx[0] * SAMPLE_PER_PACKAGE;
++	txtime_late = (int64_t)timestamp - lastFrameIdxTx[0] * SAMPLE_PER_PACKAGE;
++    if (getenv("DPDKRF_IQ_DIAGNOSTICS")) {
++        static _Thread_local unsigned calls, late;
++        static _Thread_local int64_t minimum = INT64_MAX, maximum = INT64_MIN;
++        if (txtime_late < minimum) minimum = txtime_late;
++        if (txtime_late > maximum) maximum = txtime_late;
++        late += txtime_late < 0;
++        if (++calls == 2000) {
++            printf("DPDKRF_TX_MARGIN calls=%u late=%u min_samples=%ld max_samples=%ld current_samples=%ld nsamps=%d\n",
++                   calls,late,minimum,maximum,txtime_late,nsamps);
++            calls=late=0; minimum=INT64_MAX; maximum=INT64_MIN;
++        }
++    }
+ 	if ( txtime_late < 0)
+ 	{
+-		printf("tx data is late %ld\n", txtime_late);
++		if (txlate_cnt < 8) printf("tx data is late %ld\n", txtime_late);
+ 		txlate_cnt++;
+ 	}
+ 	else if ( txtime_late < g_slot_samples_num/8)
+@@ -445,6 +466,8 @@
+ 	//{
+ 	//	gloopBackDataDelay = 1420;
+ 	//} 
++	ue_rxgen_configure(antTxNum,antRxNum,dataRate,attl,g_frame_samples_num,SAMPLE_PER_PACKAGE);
++	dpdkrf_ue_tx_layout_configure(antTxNum,antRxNum,dataRate,attl,g_frame_samples_num,SAMPLE_PER_PACKAGE);
+ 	Dpdk_device_init(tx_buff, rx_buff, dpdkLoopCoreId0, startDelay );
+ 
+ 	printf("dpdk_device_start 2026 0812 for cuphy, ant tx %d, rx %d, dataRate %d, loopdelay %d, attl %d\n", antTxNum, antRxNum, dataRate, gloopBackDataDelay, attl);

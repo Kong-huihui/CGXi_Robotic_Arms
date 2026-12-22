@@ -1,0 +1,7 @@
+{
+  "linux_unit_tests": "test_dead_process_and_replaced_log (test_radio_guard.RadioGuardTests.test_dead_process_and_replaced_log) ... ok\ntest_decode_error_alone_not_recovery (test_radio_guard.RadioGuardTests.test_decode_error_alone_not_recovery) ... ok\ntest_fragmented_recovery_latches_both_stops (test_radio_guard.RadioGuardTests.test_fragmented_recovery_latches_both_stops) ... ok\ntest_heartbeat_in_memory_and_terminal_record (test_radio_guard.RadioGuardTests.test_heartbeat_in_memory_and_terminal_record) ... ok\ntest_old_startup_not_a_new_epoch (test_radio_guard.RadioGuardTests.test_old_startup_not_a_new_epoch) ... ok\ntest_stale_guard_rejected (test_radio_guard.RadioGuardTests.test_stale_guard_rejected) ... ok\n\n----------------------------------------------------------------------\nRan 6 tests in 0.003s\n\nOK",
+  "cross_user": "root owner and unprivileged reader verified",
+  "deadline_ns": 500000000,
+  "RF_started": false,
+  "motor_commands_sent": 0
+}

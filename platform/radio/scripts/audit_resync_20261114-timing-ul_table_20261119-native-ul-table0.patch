@@ -1,0 +1,392 @@
+--- a/radio_session.py
++++ b/radio_session.py
+@@ -110,6 +110,7 @@
+ p.add_argument('--gnb-chest-freq',type=int,choices=[0,1],help='Optional native gNB UL estimator; 0 interpolation, 1 per-PRB average; requires registered UL diagnostic')
+ p.add_argument('--gnb-ldpc-iterations',type=int,choices=[8,16],help='Optional gNB L1 decoder budget; omitted keeps implicit8; real CRC/HARQ retained')
+ p.add_argument('--ul-bler-target-lower',type=float,choices=[0.05,0.11],help='Explicit native UL BLER lower threshold; upper0.15, configured MCS0..28 and HARQ4 retained')
++p.add_argument('--force-ul-64qam',action='store_true',help='Bounded native UL table0 diagnostic; requires received PUSCH RRC and actual UL table proof')
+ p.add_argument('--pdcp-reordering-ms',type=int,choices=[100,200],help='Explicit DRB timer; UE logs received ASN.1 for the case verification gate')
+ p.add_argument('--min-rxtxtime',type=int,choices=[6,8],default=6)
+ p.add_argument('--ue-reference',action='store_true')
+@@ -148,6 +149,11 @@
+ assert 0<=a.rx_shift<=4
+ assert 0<=a.dl_min_mcs<=20
+ if a.dl_max_mcs is not None: assert a.role=='gnb' and not a.gnb_reference and a.dl_min_mcs<=a.dl_max_mcs
++if a.force_ul_64qam:
++ assert not (a.gnb_reference or a.ue_reference or a.reference_current_io or a.prach_capture or a.ue_private_llr_capture or a.iq_diagnostics), 'UL table test excludes reference and capture modes'
++ assert a.pdcp_reordering_ms in (100,200), 'Received full ASN.1 proof requires current PDCP verification logging'
++ if a.role=='gnb': assert a.gnb_ul_outcome_diag
++ else: assert a.ue_prach_linear_amp is not None and a.ue_sync_iq_gain2 and a.ue_control_reliable
+ if a.ul_bler_target_lower is not None:
+  assert a.gnb_ul_outcome_diag, 'UL BLER comparison requires the registered UL diagnostic'
+  assert a.role=='gnb', 'UL BLER option is gNB-only'
+@@ -402,6 +408,9 @@
+  if a.ul_bler_target_lower is not None:
+   from gnb_ul_outcome_diag import configure_ul_bler_target_lower
+   config.write_text(configure_ul_bler_target_lower(config.read_text(),a.ul_bler_target_lower))
++ if a.force_ul_64qam:
++  from ul_mcs_table_guard import configure as configure_ul_table
++  config.write_text(configure_ul_table(config.read_text(),True))
+  if a.gnb_ru_cpus:
+   text=config.read_text()
+   assert 'ru_thread_core = 8;' in text
+@@ -533,6 +542,10 @@
+  manifest['source_head']=subprocess.check_output(['git','-C',str(root/'reference-gnb'),'rev-parse','HEAD'],text=True).strip()
+  manifest['source_status']=subprocess.check_output(['git','-C',str(root/'reference-gnb'),'status','--porcelain'],text=True)
+  manifest['reference_source_manifest']=json.loads((root/'evidence/reference-gnb-source-manifest.json').read_text())
++if a.force_ul_64qam:
++ from ul_mcs_table_guard import bind as ul_table_binding
++ manifest['experiment_options']['force_ul_64qam']=True
++ manifest['ul_mcs_table']=ul_table_binding(root,work,manifest)
+ (work/'manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
+ stop=False
+ def stopping(*unused):
+--- a/platform_control.py
++++ b/platform_control.py
+@@ -128,6 +128,7 @@
+ p.add_argument('--gnb-chest-freq',type=int,choices=[0,1],help='Optional native gNB UL estimator; 0 interpolation, 1 per-PRB average; requires registered UL diagnostic')
+ p.add_argument('--gnb-ldpc-iterations',type=int,choices=[8,16],help='Optional gNB L1 decoder budget; omitted keeps implicit8; real CRC/HARQ retained')
+ p.add_argument('--ul-bler-target-lower',type=float,choices=[0.05,0.11],help='Explicit native UL BLER lower threshold; upper0.15, configured MCS0..28 and HARQ4 retained')
++p.add_argument('--force-ul-64qam',action='store_true',help='Bounded native UL table0 diagnostic; requires received PUSCH RRC and actual UL table proof')
+ p.add_argument('--pdcp-reordering-ms',type=int,choices=[100,200],help='Explicit DRB reordering timer and verified UE receive ASN.1; omitted leaves baseline unchanged')
+ p.add_argument('--min-rxtxtime',type=int,choices=[6,8],default=6)
+ p.add_argument('--rxgain',type=int,default=30)
+@@ -209,6 +210,10 @@
+  assert re.fullmatch('rlc-poll-highest-v2-[A-Za-z0-9_-]+',a.gnb_rlc_poll_stage)
+  assert not a.gnb_reference and not a.ue_reference and not a.ue_pipeline_variant
+ if a.dl_max_mcs is not None: assert not a.gnb_reference and a.dl_min_mcs<=a.dl_max_mcs
++if a.force_ul_64qam:
++ assert not (a.gnb_reference or a.ue_reference or a.reference_current_io or a.prach_capture or a.ue_private_llr_capture or a.iq_diagnostics), 'UL table test excludes reference and capture modes'
++ assert a.pdcp_reordering_ms in (100,200), 'Received full ASN.1 proof requires current PDCP verification logging'
++ assert a.gnb_ul_outcome_diag and a.ue_prach_linear_amp is not None and a.ue_sync_iq_gain2
+ if a.ul_bler_target_lower is not None:
+  assert a.gnb_ul_outcome_diag, 'UL BLER comparison requires the registered UL diagnostic'
+ if a.gnb_ldpc_iterations is not None:
+@@ -310,6 +315,7 @@
+    if role=='gnb' and a.poll_diag: command=command.replace(' > ',' --poll-diag > ',1)
+    if role=='gnb' and a.tx_generation_diag: command=command.replace(' > ',' --tx-generation-diag > ',1)
+    if role=='gnb' and a.force_dl_64qam: command=command.replace(' > ',' --force-dl-64qam > ',1)
++   if a.force_ul_64qam: command=command.replace(' > ',' --force-ul-64qam > ',1)
+    print(role,'supervisor launch',call(role,command).strip(),flush=True)
+    if role=='gnb':
+     time.sleep(15)
+@@ -380,6 +386,11 @@
+       configured=adaptation.get('observed_config',{})
+       assert adaptation.get('state_verified') is True and adaptation.get('requested')==a.ul_bler_target_lower and configured.get('case')==a.name,observed
+       assert configured.get('effective_config')=={'ul_bler_target_lower':a.ul_bler_target_lower,'ul_bler_target_upper':0.15,'ul_min_mcs':0,'ul_max_mcs':28,'ul_harq_round_max':4},observed
++     if a.force_ul_64qam:
++      table=observed.get('ul_mcs_table_verification',{})
++      assert table.get('state_verified') is True and table.get('binding',{}).get('case')==a.name and table.get('observed',{}).get('actual_ul_table')==0,observed
++      received=json.loads(call('ue',f'sudo -n python3 {ROOTS["ue"]}/scripts/ul_mcs_table_guard.py {a.name}',20))
++      assert received.get('state_verified') is True and received.get('case')==a.name and received.get('role')=='ue' and received.get('observed',{}).get('native_default_table')==0,received
+      print('GNB_UL_OUTCOME_OBSERVATION_INITIALIZED',flush=True)
+     print('PDU_SESSION_READY',addr.strip(),flush=True)
+     break
+--- a/run_link_trial.py
++++ b/run_link_trial.py
+@@ -37,6 +37,7 @@
+ p.add_argument('--gnb-chest-freq',type=int,choices=[0,1],help='Optional native gNB UL estimator; 0 interpolation, 1 per-PRB average; requires registered UL diagnostic')
+ p.add_argument('--gnb-ldpc-iterations',type=int,choices=[8,16],help='Optional gNB L1 decoder budget; omitted keeps implicit8; real CRC/HARQ retained')
+ p.add_argument('--ul-bler-target-lower',type=float,choices=[0.05,0.11],help='Explicit native UL BLER lower threshold; upper0.15, configured MCS0..28 and HARQ4 retained')
++p.add_argument('--force-ul-64qam',action='store_true',help='Bounded native UL table0 diagnostic; requires received PUSCH RRC and actual UL table proof')
+ p.add_argument('--ldpc-iterations',type=int,choices=[8,12,16])
+ p.add_argument('--pdcp-reordering-ms',type=int,choices=[100,200])
+ p.add_argument('--ue-pdcp-cpu12',action='store_true')
+@@ -74,6 +75,9 @@
+     assert a.prach_linear_amp is not None and a.ue_sync_iq_gain2 and a.software_fo and a.fixed_rx_shift==1
+     assert not a.gnb_reference and not a.reference_reliable_v2
+ if a.ul_lower_band_only: assert not a.gnb_reference and not a.reference_reliable_v2 and values(a.rf_plan)['prbs']==273
++if a.force_ul_64qam:
++ assert a.gnb_ul_outcome_diag and a.prach_linear_amp is not None and a.ue_sync_iq_gain2 and a.pdcp_reordering_ms in (100,200)
++ assert not (a.recovery_cycles or a.pre_recovery_tcp_seconds or a.followup_congestion or a.gnb_reference or a.reference_reliable_v2 or a.prach_capture or a.private_llr_capture or a.iq_diagnostics), 'UL table diagnostic supports one owned generation only'
+ if a.ul_bler_target_lower is not None:
+  assert a.gnb_ul_outcome_diag, 'UL BLER comparison requires the registered UL diagnostic'
+ if a.gnb_ldpc_iterations is not None:
+@@ -132,6 +136,7 @@
+ if a.gnb_chest_freq is not None:args+=['--gnb-chest-freq',str(a.gnb_chest_freq)]
+ if a.gnb_ldpc_iterations is not None:args+=['--gnb-ldpc-iterations',str(a.gnb_ldpc_iterations)]
+ if a.ul_bler_target_lower is not None:args+=['--ul-bler-target-lower',format(a.ul_bler_target_lower,'.2f')]
++if a.force_ul_64qam:args+=['--force-ul-64qam']
+ if a.private_llr_capture:args+=['--ue-private-llr-capture']
+ if a.rlc_poll_stage: args+=['--gnb-rlc-poll-stage',a.rlc_poll_stage]
+ if a.rlc_poll_highest: args+=['--gnb-rlc-poll-highest']
+--- a/run_communication_profile.py
++++ b/run_communication_profile.py
+@@ -193,6 +193,26 @@
+                 {'ul_bler_target_lower':lower,'ul_bler_target_upper':0.15,'ul_min_mcs':0,'ul_max_mcs':28,'ul_harq_round_max':4}))
+            for case,proof in ul.get('cases',{}).items())))
+     passed=passed and ul_verified
++    table_requested=getattr(args,'force_ul_64qam',False)
++    table_final=outcome.get('ue_ul_table_final',{})
++    table_helper_sha=hashlib.sha256((Path(__file__).resolve().parent/'ul_mcs_table_guard.py').read_bytes()).hexdigest() if table_requested else None
++    table_verified=(not table_requested or (args.recovery_cycles==0 and ul_requested and ul_verified and
++       table_final.get('role')=='ue' and table_final.get('binding',{}).get('case')==args.case and
++       table_final.get('binding',{}).get('role')=='ue' and table_final.get('binding',{}).get('helper_sha256')==table_helper_sha and
++       table_final.get('verified') is True and table_final.get('case')==args.case and table_final.get('phase')=='after_stop' and
++       table_final.get('same_generation_stopped') is True and table_final.get('log_prefix_verified') is True and
++       table_final.get('observed',{}).get('native_default_table')==0 and
++       all(proof.get('live',{}).get('ul_mcs_table_verification',{}).get('binding',{}).get('case')==args.case and
++           proof['live']['ul_mcs_table_verification']['binding'].get('role')=='gnb' and
++           proof['live']['ul_mcs_table_verification']['binding'].get('helper_sha256')==table_helper_sha and
++           proof['live']['ul_mcs_table_verification']['binding'].get('force_UL256qam_off')==1 and
++           proof.get('final',{}).get('ul_mcs_table_verification',{}).get('binding')==proof['live']['ul_mcs_table_verification']['binding'] and
++           proof.get('live',{}).get('ul_mcs_table_verification',{}).get('state_verified') is True and
++           proof['live']['ul_mcs_table_verification'].get('observed',{}).get('actual_ul_table')==0 and
++           proof.get('final',{}).get('ul_mcs_table_verification',{}).get('verified') is True and
++           proof['final']['ul_mcs_table_verification'].get('observed',{}).get('actual_ul_table')==0
++           for proof in ul.get('cases',{}).values())))
++    passed=passed and table_verified
+     paired_requested=bool(getattr(args,'pre_recovery_tcp_seconds',0) or getattr(args,'followup_congestion',[]))
+     paired=outcome.get('paired_measurements') if paired_requested else None
+     if paired_requested:passed=passed and bool(paired and paired.get('identity_verified') is True)
+@@ -210,6 +230,7 @@
+             **({'paired_measurements':paired,'primary_acceptance_window':args.case+'-tcp',
+                 'supplementary_throughput_used_for_primary_acceptance':False,
+                 'supplementary_identity_scope':'Before/after endpoint ledger only; primary continuity monitor does not certify followup coverage'} if paired_requested else {}),
++            **({'force_ul_64qam':True,'ul_table_live_and_final_verified':table_verified,'ul_table_scope':'Single-generation exploratory native configuration; not a modulation-forcing or capacity claim'} if table_requested else {}),
+             'rf_power_calibrated':False,'conformance_certification':False,
+             'receiver_mbps':result.get('receiver_mbps'),'cleanup_verified':cleanup,
+             'recovery_verified':recovery if args.recovery_cycles else None,
+@@ -238,11 +259,13 @@
+     p.add_argument('--gnb-chest-freq',type=int,choices=[0,1])
+     p.add_argument('--gnb-ldpc-iterations',type=int,choices=[8,16])
+     p.add_argument('--ul-bler-target-lower',type=float,choices=[0.05,0.11],help='Explicit native UL BLER lower threshold; upper0.15, configured MCS0..28 and HARQ4 retained')
++    p.add_argument('--force-ul-64qam',action='store_true',help='Bounded native UL table0 diagnostic; requires received PUSCH RRC and actual UL table proof')
+     p.add_argument('--pdcp-reordering-ms',type=int,choices=[100,200],default=100,help='Explicit PDCP reordering timer; 200ms permits longer gap waiting and is reported separately')
+     p.add_argument('--rlc-poll-stage',help='Explicit registered stage; UL diagnostic selects its sealed stage if omitted')
+     p.add_argument('--outage-seconds',type=int,choices=range(10,61),default=30)
+     p.add_argument('--dry-run',action='store_true')
+     a=p.parse_args(argv)
++    if a.force_ul_64qam and (not a.gnb_ul_outcome_diag or not a.ue_sync_iq_gain2 or a.prach_linear_amp is None or a.recovery_cycles or a.pre_recovery_tcp_seconds or a.followup_congestion):p.error('UL table diagnostic requires registered own UE/UL observation and one unpaired generation')
+     if not re.fullmatch('[A-Za-z0-9_-]+',a.case) or not 10<=a.seconds<=3600:
+         p.error('Use an alphanumeric case name and a duration from10 to3600seconds')
+     if a.recovery_cycles and a.direction!='dl':p.error('Recovery validation uses downlink')
+@@ -272,6 +295,7 @@
+     if a.gnb_chest_freq is not None:args+=['--gnb-chest-freq',str(a.gnb_chest_freq)]
+     if a.gnb_ldpc_iterations is not None:args+=['--gnb-ldpc-iterations',str(a.gnb_ldpc_iterations)]
+     if a.ul_bler_target_lower is not None:args+=['--ul-bler-target-lower',format(a.ul_bler_target_lower,'.2f')]
++    if a.force_ul_64qam:args+=['--force-ul-64qam']
+     if a.dry_run:args.append('--dry-run')
+     else:
+         suffixes=['-tcp','-control']
+--- a/run_controlled_case.py
++++ b/run_controlled_case.py
+@@ -31,6 +31,10 @@
+ assert len(a.thread_profile)==len(set(a.thread_profile)), 'Duplicate thread profiles would invalidate the saved original settings'
+ assert 0<=a.udp_mbps<=300 and (not a.udp_mbps or a.streams==1)
+ assert '--seconds' not in a.radio_options
++if '--force-ul-64qam' in a.radio_options:
++ assert not (a.recovery_cycles or a.pre_recovery_tcp_seconds or a.followup_congestion), 'UL table diagnostic is one generation only'
++ assert '--gnb-ul-outcome-diag' in a.radio_options
++ assert not any(x in a.radio_options for x in ('--gnb-reference','--ue-reference','--reference-current-io','--prach-capture','--ue-private-llr-capture','--iq-diagnostics'))
+ bridge=r'''
+ import sys,json,subprocess,time
+ for line in sys.stdin:
+@@ -287,6 +291,14 @@
+     except Exception as error:
+      final_ul['cases'][radio_case]={'verified':False,'case':radio_case,'error':type(error).__name__+': '+str(error)}
+    final_ul['passed']=all(x.get('verified') is True for x in final_ul['cases'].values())
++  if '--force-ul-64qam' in a.radio_options:
++   try:
++    checked=persistent_run('ue',f'sudo -n python3 /home/kong/fix_oran/hardware_migration_20261113/scripts/ul_mcs_table_guard.py {a.name} --final-only',25)
++    final=json.loads(checked['stdout'])
++    assert checked.get('exit')==0 and final.get('verified') is True and final.get('phase')=='after_stop' and final.get('case')==a.name and final.get('same_generation_stopped') is True and final.get('log_prefix_verified') is True,final
++    outcome['ue_ul_table_final']=final
++   except Exception as error:
++    outcome['ue_ul_table_final']={'verified':False,'error':type(error).__name__+': '+str(error)}
+   if '--ue-private-llr-capture' in a.radio_options:
+    # Runs only after both-radio cleanup and UPF restoration attempts. Any
+    # diagnostic failure is recorded, never allowed to bypass those operations.
+--- a/gnb_ul_outcome_diag.py
++++ b/gnb_ul_outcome_diag.py
+@@ -245,6 +245,13 @@
+         for fd in ('1','2'):assert identity((proc/'fd'/fd).stat())==identity(info)
+         raw=stream.read(info.st_size)
+     observed=verify_init(raw)
++    table=None
++    if manifest.get('experiment_options',{}).get('force_ul_64qam'):
++        from ul_mcs_table_guard import bind,gnb_tables,post_pdu_gnb_row
++        assert manifest['ul_mcs_table']==bind(root,work,manifest)
++        assert argv==manifest['command'][3:]
++        raw,fresh=post_pdu_gnb_row(log,raw,identity(info))
++        table={'state_verified':True,'binding':manifest['ul_mcs_table'],'observed':gnb_tables(raw),'post_pdu':fresh}
+     assert start(proc)==prior['start_ticks'] and int((work/'radio.pid').read_text())==pid
+     assert (proc/'exe').resolve()==MAIN and (proc/'cwd').resolve()==work and sha(proc/'exe')==EXPECTED_MAIN_SHA256
+     result={'state_verified':True,'configuration_verified':True,'case':work.name,'pid':pid,'start_ticks':prior['start_ticks'],
+@@ -255,6 +262,7 @@
+     if chest is not None:result['channel_estimator_verification']=chest
+     if iterations is not None:result['ldpc_iteration_verification']=iterations
+     if bler is not None:result['ul_bler_target_verification']=bler
++    if table is not None:result['ul_mcs_table_verification']=table
+     return result
+ 
+ def parse_shutdown(raw):
+@@ -291,6 +299,11 @@
+         raw=f.read()
+     n=live['prefix_bytes'];assert len(raw)>=n and hashlib.sha256(raw[:n]).hexdigest()==live['prefix_sha256']
+     result=parse_shutdown(raw);result.update(case=work.name,log_sha256=hashlib.sha256(raw).hexdigest(),live_identity_verified=True)
++    if manifest.get('experiment_options',{}).get('force_ul_64qam'):
++        from ul_mcs_table_guard import bind,gnb_tables
++        expected=bind(root,work,manifest)
++        assert live['ul_mcs_table_verification']['state_verified'] is True and live['ul_mcs_table_verification']['binding']==manifest['ul_mcs_table']==expected
++        result['ul_mcs_table_verification']={'verified':True,'binding':expected,'observed':gnb_tables(raw)}
+     return result
+ 
+ def main():
+--- /dev/null
++++ b/ul_mcs_table_guard.py
+@@ -0,0 +1,154 @@
++"""Read-only proof for the native UL table0 option; no radio or protocol mutation."""
++import argparse,hashlib,json,os,re,time,xml.etree.ElementTree as ET
++from pathlib import Path
++ROOTS={'gnb':Path('/home/yuzhuo/fix_oran/hardware_migration_20261113'),'ue':Path('/home/kong/fix_oran/hardware_migration_20261113')}
++MAIN_SHA={'gnb':'c797f8bf48e1a108627fc765f1d39b7e58df73d1cac9074d77a1a521598efb43','ue':'46099b95669dcd506dd0e7b7ef919057428b673394512afe8fc4fc8c00151234'}
++NATIVE={
++ 'openair2/GNB_APP/gnb_config.c':'8532a4eb8c978be6bb7ed814225d46342ad1db70b785523c3ef337b8f94f5f71',
++ 'openair2/GNB_APP/gnb_paramdef.h':'6db3f5dbf52382b0f613328ba40bfaf6cb1bfc4dde9c7f196dfb948dc54500cd',
++ 'openair2/LAYER2/NR_MAC_gNB/nr_radio_config.c':'b3667aabc279c4af3ddbe1b18760f2b90e1a9ac4754b692f7c924039eafbcaa6',
++ 'openair2/LAYER2/NR_MAC_COMMON/nr_mac_common.c':'8b765c9436a48882b57940eae1da82fa80f471e1ac8553bae5b3e699e5b63e7d'}
++MAX_LOG=512*1024*1024
++def sha(p):return hashlib.sha256(Path(p).read_bytes()).hexdigest()
++def ident(st):return [st.st_dev,st.st_ino]
++def ticks(proc):return int((proc/'stat').read_text().rsplit(')',1)[1].split()[19])
++def mask(text):
++ return re.sub(r'"(?:\\.|[^"\\])*"|/\*.*?\*/|//[^\n]*|\#[^\n]*',lambda m:''.join('\n' if x=='\n' else ' ' for x in m[0]),text,flags=re.S)
++def gnb_block(text):
++ clean=mask(text);found=list(re.finditer(r'\bgNBs\s*=\s*\(\s*\{',clean));assert len(found)==1,'Exactly one gNBs list required'
++ opening=clean.rfind('{',found[0].start(),found[0].end());depth=1;closing=None
++ for i in range(opening+1,len(clean)):
++  depth+=(clean[i]=='{')-(clean[i]=='}')
++  if depth==0:closing=i;break
++ assert closing is not None and re.match(r'\s*\)\s*;',clean[closing+1:]),'Single gNB instance required'
++ assert clean[:found[0].start()].count('{')==clean[:found[0].start()].count('}'),'gNBs must be top-level'
++ direct=list(clean)
++ depth=0
++ for i in range(opening+1,closing):
++  if clean[i]=='{':depth+=1
++  if depth:direct[i]=' '
++  if clean[i]=='}':depth-=1
++ return clean,''.join(direct),opening,closing
++def value(text):
++ clean,direct,o,c=gnb_block(text);matches=list(re.finditer(r'\bforce_UL256qam_off\b',clean))
++ assert len(matches)==1 and o<matches[0].start()<c,'Missing/duplicate/wrong-scope UL table key'
++ assert re.findall(r'\bforce_UL256qam_off\s*=\s*(\d+)\s*;',direct[o+1:c])==['1'],'Native UL table value/scope mismatch'
++ return 1
++def configure(text,enabled):
++ assert type(enabled) is bool
++ if not enabled:return text
++ clean,direct,o,c=gnb_block(text)
++ assert not re.search(r'\bforce_UL256qam_off\b',clean),'Refusing existing UL override'
++ anchors=list(re.finditer(r'\bmin_rxtxtime\s*=\s*[68]\s*;',direct[o+1:c]));assert len(anchors)==1,'Missing native anchor'
++ pos=o+1+anchors[0].end();addition='\n  force_UL256qam_off = 1;'
++ changed=text[:pos]+addition+text[pos:];assert value(changed)==1
++ assert changed[:pos]+changed[pos+len(addition):]==text
++ return changed
++def bind(root,work,m):
++ root,work=Path(root),Path(work);role=m['role'];assert role in ROOTS and root==ROOTS[role]
++ assert work.parent==root/'private' and work.resolve()==work and re.fullmatch('[A-Za-z0-9_-]+',work.name)
++ assert m['experiment_options'].get('force_ul_64qam') is True
++ exe=root/'ran/build-dpdkrf'/('nr-softmodem' if role=='gnb' else 'nr-uesoftmodem')
++ cmd=m['command'];assert cmd[:2]==['taskset','-c'] and cmd[3]==str(exe) and m['files'][str(exe)]==MAIN_SHA[role]
++ assert sha(exe)==MAIN_SHA[role] and not exe.is_symlink()
++ result={'schema':1,'case':work.name,'role':role,'mode':'native-ul-table0-v1','helper_sha256':sha(__file__),'main_sha256':MAIN_SHA[role]}
++ if role=='gnb':
++  cfg=work/'run.conf';assert cmd.count('-O')==1 and cmd[cmd.index('-O')+1]==str(cfg)
++  assert not any('force_UL256qam_off' in x or x.startswith('--gNBs') for x in cmd),'Conflicting native override'
++  assert not cfg.is_symlink() and cfg.resolve()==cfg and sha(cfg)==m['files'][str(cfg)] and value(cfg.read_text())==1
++  sources={str(root/'ran'/k):v for k,v in NATIVE.items()}
++  for name,digest in sources.items():assert sha(name)==digest and not Path(name).is_symlink(),'Native UL config source changed'
++  result.update(config_path=str(cfg),config_sha256=sha(cfg),force_UL256qam_off=1,native_sources=sources)
++ else:
++  assert cmd.count('--log_config.ASN1_debug')==1 and cmd[cmd.index('--log_config.ASN1_debug')+1]=='1','Full received ASN.1 required'
++  assert m['experiment_options'].get('ue_prach_linear_amp') in (32,64,128),'Registered current UE required'
++ return result
++def gnb_tables(raw):
++ assert isinstance(raw,bytes)
++ rows=[]
++ for line in raw.splitlines(keepends=True):
++  if b'ulsch_rounds' not in line:continue
++  assert line.endswith(b'\n'),'Partial UL table record'
++  text=re.sub(rb'\x1b\[[0-9;]*m',b'',line)
++  m=re.search(rb'UE ([0-9a-f]+): ulsch_rounds \d+/\d+/\d+/\d+,.*? MCS \((\d+)\) (\d+) \(Qm (\d+)',text)
++  assert m,'Malformed native UL periodic record'
++  rnti,table,index,qm=int(m[1],16),int(m[2]),int(m[3]),int(m[4]);assert table==0 and 0<=index<=28 and qm in (2,4,6),'Actual gNB UL table is not0'
++  rows.append({'rnti':rnti,'table':table,'mcs':index,'qm':qm})
++ assert rows,'No positive native UL table evidence'
++ return {'state_verified':True,'actual_ul_table':0,'periodic_records':len(rows),'rntis':sorted({r['rnti'] for r in rows}),'scope':'Native UL-specific MCS(table) print; not DL modulation or forced MCS proof'}
++def post_pdu_gnb_row(log,prefix,identity):
++ """Called by the PDU-ready gate; require a newly appended complete UL row."""
++ offset=len(prefix);deadline=time.monotonic()+4
++ while True:
++  assert not log.is_symlink()
++  with log.open('rb') as f:
++   st=os.fstat(f.fileno());assert ident(st)==identity and st.st_size<=MAX_LOG;raw=f.read(st.st_size)
++  assert raw.startswith(prefix),'PDU gate log prefix changed'
++  fresh=raw[offset:]
++  # Exclude any line straddling the initial fstat byte boundary.
++  if not prefix.endswith(b'\n'):fresh=fresh.split(b'\n',1)[1] if b'\n' in fresh else b''
++  fresh=fresh[:fresh.rfind(b'\n')+1]
++  if b'ulsch_rounds' in fresh:
++   observed=gnb_tables(fresh)
++   observed.update(after_pdu_gate_offset=offset,new_periodic_records=observed['periodic_records'])
++   return raw[:raw.rfind(b'\n')+1],observed
++  assert time.monotonic()<deadline,'No fresh UL table record after PDU-ready gate'
++  time.sleep(.2)
++def ue_rrc(raw):
++ assert isinstance(raw,bytes)
++ text=re.sub(r'\x1b\[[0-9;]*m','',raw.decode('utf8',errors='strict'))
++ start=list(re.finditer(r'<CellGroupConfig>',text));complete=list(re.finditer(r'<CellGroupConfig>.*?</CellGroupConfig>',text,re.S))
++ assert start and len(start)==len(complete),'Missing or incomplete received CellGroupConfig'
++ assert len(re.findall(r'</CellGroupConfig>',text))==len(complete),'Orphan or nested CellGroupConfig'
++ records=[]
++ for match in complete:
++  root=ET.fromstring(match[0]);assert root.tag=='CellGroupConfig'
++  ul=root.findall('./spCellConfig/spCellConfigDedicated/uplinkConfig');assert len(ul)==1,'Explicit received UL context required'
++  u=ul[0];active=u.findall('firstActiveUplinkBWP-Id');assert len(active)==1 and (active[0].text or '').strip()=='0','Only actual initial UL BWP0 supported'
++  assert not u.findall('uplinkBWP-ToAddModList') and not u.findall('uplinkBWP-ToReleaseList'),'Additional UL BWPs unsupported'
++  bwps=u.findall('initialUplinkBWP');assert len(bwps)==1,'Unique initial UL BWP required'
++  choices=bwps[0].findall('pusch-Config');assert len(choices)==1 and len(u.findall('.//pusch-Config'))==1,'Unique PUSCH configuration required'
++  assert [x.tag for x in choices[0]]==['setup'],'PUSCH SetupRelease must contain setup only'
++  p=choices[0][0];assert p.find('mcs-Table') is None and p.find('mcs-TableTransformPrecoder') is None,'Received UL table override is present'
++  tp=p.findall('transformPrecoder');assert not tp or (len(tp)==1 and [x.tag for x in tp[0]]==['disabled']),'Transform-precoded case unsupported'
++  assert not root.findall('.//msg3-transformPrecoder') and not root.findall('.//msg3-TransformPrecoder'),'Msg3 transform precoding unsupported'
++  ra=p.findall('resourceAllocation');tx=p.findall('txConfig')
++  assert len(ra)==1 and [x.tag for x in ra[0]]==['resourceAllocationType1'],'Unique resourceAllocationType1 required'
++  assert len(tx)==1 and [x.tag for x in tx[0]]==['codebook'],'Unique codebook txConfig required'
++  assert len(p.findall('maxRank'))==1 and p.findtext('maxRank').strip()=='1','Unexpected UL layer context'
++  records.append({'start':match.start(),'end':match.end(),'active_bwp':0,'pusch_table_field_absent':True})
++ tail=text[complete[-1].end():]
++ assert '[MAC]    [UE 0] Applying CellGroupConfig from gNodeB' in tail,'Latest received cell config lacks application evidence'
++ assert 'Generating RRCReconfigurationComplete' in tail,'Latest received reconfiguration not completed'
++ return {'state_verified':True,'received_cell_group_records':len(records),'latest_active_ul_bwp':0,'pusch_mcs_table_absent':True,'native_default_table':0,'latest_reconfiguration_complete':True,
++         'scope':'Complete UE-received initial UL BWP/PUSCH setup with absent optional table and actual apply/complete logs; not absence of qam256 in arbitrary text'}
++def ue_live(root,work,m):
++ from ue_prach_linear_amp import verify_live as registered
++ assert m['ul_mcs_table']==bind(root,work,m)
++ log=work/'radio.log';assert not log.is_symlink()
++ with log.open('rb') as f:
++  st=os.fstat(f.fileno());assert st.st_size<=MAX_LOG;raw=f.read(st.st_size)
++ proof=registered(root,work,m,raw.decode('utf8',errors='strict'));assert proof['state_verified'] is True
++ pid=proof['identity']['pid'];proc=Path('/proc')/str(pid);start=proof['identity']['start_ticks']
++ observed=ue_rrc(raw);assert ticks(proc)==start and ident(log.stat())==ident(st)
++ return {'state_verified':True,'case':work.name,'role':'ue','binding':m['ul_mcs_table'],'identity':proof['identity'],'log_identity':ident(st),
++         'prefix_bytes':len(raw),'prefix_sha256':hashlib.sha256(raw).hexdigest(),'observed':observed,'final_required':True}
++def ue_final(root,work,m,live):
++ assert live['state_verified'] is True and live['case']==work.name and live['role']=='ue'
++ assert live['binding']==m['ul_mcs_table']==bind(root,work,m)
++ identity=live['identity'];proc=Path('/proc')/str(identity['pid'])
++ assert not proc.exists() or ticks(proc)!=identity['start_ticks'],'Same UE generation still alive'
++ log=work/'radio.log';assert not log.is_symlink()
++ with log.open('rb') as f:
++  st=os.fstat(f.fileno());assert ident(st)==live['log_identity'] and st.st_size<=MAX_LOG;raw=f.read(st.st_size)
++ assert len(raw)>=live['prefix_bytes'] and hashlib.sha256(raw[:live['prefix_bytes']]).hexdigest()==live['prefix_sha256']
++ observed=ue_rrc(raw)
++ return {'verified':True,'phase':'after_stop','case':work.name,'role':'ue','same_generation_stopped':True,'log_prefix_verified':True,'binding':live['binding'],'observed':observed,'log_sha256':hashlib.sha256(raw).hexdigest()}
++def main():
++ p=argparse.ArgumentParser();p.add_argument('case');p.add_argument('--final-only',action='store_true');a=p.parse_args()
++ assert re.fullmatch('[A-Za-z0-9_-]+',a.case);root=ROOTS['ue'];work=root/'private'/a.case;m=json.loads((work/'manifest.json').read_text())
++ if a.final_only:
++  result=ue_final(root,work,m,json.loads((work/'ul-table-verification.json').read_text()));name='ul-table-final.json'
++ else:result=ue_live(root,work,m);name='ul-table-verification.json'
++ (work/name).write_text(json.dumps(result,indent=2)+'\n');print(json.dumps(result),flush=True)
++if __name__=='__main__':main()

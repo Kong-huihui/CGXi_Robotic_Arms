@@ -1,0 +1,33 @@
+--- a/radio_session.py
++++ b/radio_session.py
+@@ -112,6 +112,7 @@
+ p.add_argument('--ul-bler-target-lower',type=float,choices=[0.05,0.11],help='Explicit native UL BLER lower threshold; upper0.15, configured MCS0..28 and HARQ4 retained')
+ p.add_argument('--force-ul-64qam',action='store_true',help='Bounded native UL table0 diagnostic; requires received PUSCH RRC and actual UL table proof')
+ p.add_argument('--ue-freeze-frequency-loop',action='store_true',help='Diagnostic native freq-sync-P/I=0; preserves initial FO and power')
++p.add_argument('--gnb-rx-control-value',type=int,choices=[0,6,12],help='Explicit native receive-only hardware gain/control diagnostic; actual readback required')
+ p.add_argument('--pdcp-reordering-ms',type=int,choices=[100,200],help='Explicit DRB timer; UE logs received ASN.1 for the case verification gate')
+ p.add_argument('--min-rxtxtime',type=int,choices=[6,8],default=6)
+ p.add_argument('--ue-reference',action='store_true')
+@@ -412,6 +413,12 @@
+  if a.force_ul_64qam:
+   from ul_mcs_table_guard import configure as configure_ul_table
+   config.write_text(configure_ul_table(config.read_text(),True))
++ if a.gnb_rx_control_value is not None:
++  assert not a.gnb_reference and a.driver=='rebuilt'
++  text=config.read_text();pattern=r'(?m)^(\s*max_rxgain\s*=\s*)0(\s*;)'
++  text,count=re.subn(pattern,lambda m:m[1]+str(a.gnb_rx_control_value)+m[2],text);assert count==1
++  assert re.search(r'(?m)^\s*att_rx\s*=\s*0\s*;',text)
++  config.write_text(text)
+  if a.gnb_ru_cpus:
+   text=config.read_text()
+   assert 'ru_thread_core = 8;' in text
+@@ -463,6 +470,9 @@
+  for name,digest in {'executables/nr-uesoftmodem.h': '2f21ecb0cfc34012c05d338206f9e40ef89f833a4fd6a8076f7ab63095c84325', 'openair1/SCHED_NR_UE/phy_procedures_nr_ue.c': '39c2f91ff114d80198ad53cd67f3b54bb9d68d483948da4b25eb3fffe261c744'}.items():
+   source=root/'ran'/name;assert hashlib.sha256(source.read_bytes()).hexdigest()==digest
+   manifest['files'][str(source)]=digest
++if a.gnb_rx_control_value is not None:
++ assert a.role=='gnb'
++ manifest['experiment_options']['gnb_rx_control_value']=a.gnb_rx_control_value
+ bind_ul_lower_band_only(manifest,config,a.ul_lower_band_only,a.rf_plan)
+ if a.gnb_ldpc_iterations is not None:
+  from gnb_ul_outcome_diag import bind_gnb_ldpc_iterations

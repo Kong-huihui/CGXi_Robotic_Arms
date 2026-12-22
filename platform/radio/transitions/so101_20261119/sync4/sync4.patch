@@ -1,0 +1,44 @@
+--- nr_initial_sync.c
++++ nr_initial_sync.c
+@@ -405,3 +405,4 @@
+-  const bool sync_private_iq_x2 = sync_iq_option != NULL;
+-  if (sync_private_iq_x2) {
+-    AssertFatal(strcmp(sync_iq_option, "2") == 0, "DPDKRF_UE_SYNC_IQ_GAIN must be absent or exactly 2\n");
++  const bool sync_private_iq_enabled = sync_iq_option != NULL;
++  const int sync_private_iq_gain = sync_iq_option && strcmp(sync_iq_option, "4") == 0 ? 4 : 2;
++  if (sync_private_iq_enabled) {
++    AssertFatal((strcmp(sync_iq_option, "2") == 0 || strcmp(sync_iq_option, "4") == 0), "DPDKRF_UE_SYNC_IQ_GAIN must be absent, 2 or 4\n");
+@@ -414 +415 @@
+-                "Sync-private IQ x2 requires registered software FO, fixed RX1, reliable SISO and two-frame single-GSCN search\n");
++                "Sync-private IQ scaling requires registered software FO, fixed RX1, reliable SISO and two-frame single-GSCN search\n");
+@@ -441 +442 @@
+-      if (sync_private_iq_x2) {
++      if (sync_private_iq_enabled) {
+@@ -443 +444 @@
+-        const oai_sync_private_iq_stats stats = oai_sync_private_iq_x2(ssbInfo->rxdata[ant], search_samples);
++        const oai_sync_private_iq_stats stats = oai_sync_private_iq_scale(ssbInfo->rxdata[ant], search_samples, sync_private_iq_gain);
+@@ -445,4 +446,4 @@
+-              "DPDKRF_UE_SYNC_IQ_GAIN gain=2 samples=%zu clipped_components=%zu "
+-              "components=%zu input_rx_shift=1 effective_shift=2 peak_input=%d peak_output=%d antenna=%d gscn=%d\n",
+-              stats.complex_samples, stats.clipped_components, stats.component_samples,
+-              stats.peak_input, stats.peak_output, ant, s);
++              "DPDKRF_UE_SYNC_IQ_GAIN gain=%d samples=%zu clipped_components=%zu "
++              "components=%zu input_rx_shift=1 effective_shift=%d peak_input=%d peak_output=%d antenna=%d gscn=%d\n",
++              sync_private_iq_gain, stats.complex_samples, stats.clipped_components, stats.component_samples,
++              sync_private_iq_gain == 4 ? 3 : 2, stats.peak_input, stats.peak_output, ant, s);
+--- oai_sync_private_iq.h
++++ oai_sync_private_iq.h
+@@ -17 +17 @@
+-static inline int16_t oai_sync_private_iq_x2_component(int16_t in,
++static inline int16_t oai_sync_private_iq_scale_component(int16_t in, int gain,
+@@ -20 +20 @@
+-  int32_t value = (int32_t)in * 2;
++  int32_t value = (int32_t)in * gain;
+@@ -31 +31 @@
+-static inline oai_sync_private_iq_stats oai_sync_private_iq_x2(c16_t *data, size_t samples)
++static inline oai_sync_private_iq_stats oai_sync_private_iq_scale(c16_t *data, size_t samples, int gain)
+@@ -35,2 +35,2 @@
+-    data[i].r = oai_sync_private_iq_x2_component(data[i].r, &stats);
+-    data[i].i = oai_sync_private_iq_x2_component(data[i].i, &stats);
++    data[i].r = oai_sync_private_iq_scale_component(data[i].r, gain, &stats);
++    data[i].i = oai_sync_private_iq_scale_component(data[i].i, gain, &stats);

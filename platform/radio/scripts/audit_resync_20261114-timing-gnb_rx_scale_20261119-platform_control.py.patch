@@ -1,0 +1,18 @@
+--- a/platform_control.py
++++ b/platform_control.py
+@@ -131,6 +131,7 @@
+ p.add_argument('--force-ul-64qam',action='store_true',help='Bounded native UL table0 diagnostic; requires received PUSCH RRC and actual UL table proof')
+ p.add_argument('--ue-freeze-frequency-loop',action='store_true',help='Diagnostic native freq-sync-P/I=0; preserves initial FO and power')
+ p.add_argument('--gnb-rx-control-value',type=int,choices=[0,6,12],help='Explicit native receive-only hardware gain/control diagnostic; actual readback required')
++p.add_argument('--gnb-rx-digital-shift',type=int,choices=range(5),help='Bounded receive-only numeric scaling candidate; explicit0..4, registered adapter required')
+ p.add_argument('--pdcp-reordering-ms',type=int,choices=[100,200],help='Explicit DRB reordering timer and verified UE receive ASN.1; omitted leaves baseline unchanged')
+ p.add_argument('--min-rxtxtime',type=int,choices=[6,8],default=6)
+ p.add_argument('--rxgain',type=int,default=30)
+@@ -278,6 +279,7 @@
+    if role=='gnb' and a.gnb_ul_outcome_diag: command=command.replace(' > ',' --gnb-ul-outcome-diag > ',1)
+    if role=='gnb' and a.gnb_chest_freq is not None: command=command.replace(' > ',f' --gnb-chest-freq {a.gnb_chest_freq} > ',1)
+    if role=='gnb' and a.gnb_rx_control_value is not None: command=command.replace(' > ',f' --gnb-rx-control-value {a.gnb_rx_control_value} > ',1)
++   if role=='gnb' and a.gnb_rx_digital_shift is not None: command=command.replace(' > ',f' --gnb-rx-digital-shift {a.gnb_rx_digital_shift} > ',1)
+    if role=='gnb' and a.gnb_ldpc_iterations is not None: command=command.replace(' > ',f' --gnb-ldpc-iterations {a.gnb_ldpc_iterations} > ',1)
+    if role=='gnb' and a.ul_bler_target_lower is not None: command=command.replace(' > ',f' --ul-bler-target-lower {a.ul_bler_target_lower:.2f} > ',1)
+    if a.pdcp_reordering_ms is not None: command=command.replace(' > ',f' --pdcp-reordering-ms {a.pdcp_reordering_ms} > ',1)

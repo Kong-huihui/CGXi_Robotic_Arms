@@ -1,0 +1,29 @@
+--- audit_vendor_rf\bearer_source_gnb\openair2\LAYER2\NR_MAC_gNB\gNB_scheduler_ulsch.c
++++ candidate/gNB_scheduler_ulsch.c
+@@ -1,3 +1,4 @@
++#include "oai_ul_outcome_diag.h"
+ /*
+  * SPDX-License-Identifier: LicenseRef-CSSL-1.0
+  */
+@@ -997,6 +998,21 @@
+               UE->UE_sched_ctrl.pusch_consecutive_dtx_cnt);
+         nr_mac_trigger_ul_failure(&UE->UE_sched_ctrl, UE->current_UL_BWP.scs);
+       }
++    }
++    /* Default-off metadata only; existing sched_lock serializes this producer.
++     * Use the receive indication identity and pre-update HARQ round. */
++    if (oai_ul_diag_enabled()) {
++      AssertFatal(UE->current_UL_BWP.scs == 1, "UL outcome diagnostic requires mu=1\n");
++      const NR_UE_ul_harq_t *diag_h = &UE_scheduling_control->ul_harq_processes[harq_pid];
++      const NR_sched_pusch_t *diag_p = &diag_h->sched_pusch;
++      oai_ul_diag_observe((oai_ul_diag_record){
++        .f=frameP, .s=slotP, .rnti=current_rnti, .pid=harq_pid, .round=diag_h->round,
++        .pass=sduP!=NULL, .dtx=sduP==NULL && (ul_cqi==0xff || ul_cqi<=128),
++        .cqi=ul_cqi, .rssi=rssi, .mcs=diag_p->mcs,
++        .rb_start=diag_p->rbStart, .rb_size=diag_p->rbSize, .tbs=diag_p->tb_size,
++        .start=diag_p->tda_info.startSymbolIndex, .len=diag_p->tda_info.nrOfSymbols,
++        .dmrs=diag_p->dmrs_info.ul_dmrs_symb_pos, .k2=diag_p->tda_info.k2,
++        .tda=diag_p->time_domain_allocation, .grant_f=diag_p->frame, .grant_s=diag_p->slot});
+     }
+     handle_nr_ul_harq(gNB_mac, UE, current_rnti, harq_pid, sduP == NULL);
+   } else { 

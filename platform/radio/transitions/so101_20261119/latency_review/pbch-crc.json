@@ -1,0 +1,228 @@
+{
+  "receiver": "py3gpp 0.6.0; offline at PCI 0 hypothesis, periods decoded separately, no CRC overrides. No live attachment.",
+  "cases": {
+    "so101_iq04": [
+      {
+        "pss_time_difference_samples": 8,
+        "ch0": {
+          "ibar": 0,
+          "dmrs_score": 0.7175483054123957,
+          "crc_pass": true,
+          "sfn_if_crc_pass": 42
+        },
+        "ch1": {
+          "ibar": 0,
+          "dmrs_score": 0.35872094771110763,
+          "crc_pass": true,
+          "sfn_if_crc_pass": 42
+        },
+        "combined": {
+          "ibar": 0,
+          "dmrs_score": 0.5381346265617517,
+          "crc_pass": true,
+          "sfn_if_crc_pass": 42
+        }
+      },
+      {
+        "pss_time_difference_samples": 11,
+        "ch0": {
+          "ibar": 0,
+          "dmrs_score": 0.6763567207244829,
+          "crc_pass": true,
+          "sfn_if_crc_pass": 44
+        },
+        "ch1": {
+          "ibar": 0,
+          "dmrs_score": 0.3462133481042309,
+          "crc_pass": true,
+          "sfn_if_crc_pass": 44
+        },
+        "combined": {
+          "ibar": 0,
+          "dmrs_score": 0.5112850344143569,
+          "crc_pass": true,
+          "sfn_if_crc_pass": 44
+        }
+      }
+    ],
+    "lat25_sync_iq": [
+      {
+        "pss_time_difference_samples": -2,
+        "ch0": {
+          "ibar": 0,
+          "dmrs_score": 0.40238728712139743,
+          "crc_pass": true,
+          "sfn_if_crc_pass": 102
+        },
+        "ch1": {
+          "ibar": 0,
+          "dmrs_score": 0.10073807195369282,
+          "crc_pass": false,
+          "sfn_if_crc_pass": null
+        },
+        "combined": {
+          "ibar": 0,
+          "dmrs_score": 0.25156267953754513,
+          "crc_pass": true,
+          "sfn_if_crc_pass": 102
+        }
+      },
+      {
+        "pss_time_difference_samples": -10,
+        "ch0": {
+          "ibar": 0,
+          "dmrs_score": 0.47950548733609705,
+          "crc_pass": true,
+          "sfn_if_crc_pass": 104
+        },
+        "ch1": {
+          "ibar": 0,
+          "dmrs_score": 0.14615349677186001,
+          "crc_pass": false,
+          "sfn_if_crc_pass": null
+        },
+        "combined": {
+          "ibar": 0,
+          "dmrs_score": 0.31282949205397853,
+          "crc_pass": true,
+          "sfn_if_crc_pass": 104
+        }
+      }
+    ],
+    "lat30_background": {
+      "skipped": "constant input"
+    },
+    "lat31_broadcast": [
+      {
+        "pss_time_difference_samples": -11,
+        "ch0": {
+          "ibar": 0,
+          "dmrs_score": 0.36808381819489144,
+          "crc_pass": true,
+          "sfn_if_crc_pass": 10
+        },
+        "ch1": {
+          "ibar": 1,
+          "dmrs_score": 0.05229130907515121,
+          "crc_pass": false,
+          "sfn_if_crc_pass": null
+        },
+        "combined": {
+          "ibar": 0,
+          "dmrs_score": 0.2074527170407383,
+          "crc_pass": true,
+          "sfn_if_crc_pass": 10
+        }
+      },
+      {
+        "pss_time_difference_samples": -7,
+        "ch0": {
+          "ibar": 0,
+          "dmrs_score": 0.44771677133598187,
+          "crc_pass": true,
+          "sfn_if_crc_pass": 12
+        },
+        "ch1": {
+          "ibar": 0,
+          "dmrs_score": 0.11854279267454085,
+          "crc_pass": false,
+          "sfn_if_crc_pass": null
+        },
+        "combined": {
+          "ibar": 0,
+          "dmrs_score": 0.28312978200526134,
+          "crc_pass": true,
+          "sfn_if_crc_pass": 12
+        }
+      }
+    ],
+    "lat32_post_background": [
+      {
+        "pss_time_difference_samples": -1802369,
+        "ch0": {
+          "ibar": 6,
+          "dmrs_score": 0.048756388406029146,
+          "crc_pass": false,
+          "sfn_if_crc_pass": null
+        },
+        "ch1": {
+          "ibar": 6,
+          "dmrs_score": 0.05181421054753618,
+          "crc_pass": false,
+          "sfn_if_crc_pass": null
+        },
+        "combined": {
+          "ibar": 6,
+          "dmrs_score": 0.05028529947678266,
+          "crc_pass": false,
+          "sfn_if_crc_pass": null
+        }
+      },
+      {
+        "pss_time_difference_samples": -1802375,
+        "ch0": {
+          "ibar": 3,
+          "dmrs_score": 0.06178234418229711,
+          "crc_pass": false,
+          "sfn_if_crc_pass": null
+        },
+        "ch1": {
+          "ibar": 4,
+          "dmrs_score": 0.09336038322427404,
+          "crc_pass": false,
+          "sfn_if_crc_pass": null
+        },
+        "combined": {
+          "ibar": 5,
+          "dmrs_score": 0.05875308898800952,
+          "crc_pass": false,
+          "sfn_if_crc_pass": null
+        }
+      }
+    ],
+    "lat33_vendor_backoff": [
+      {
+        "pss_time_difference_samples": -1774772,
+        "ch0": {
+          "ibar": 6,
+          "dmrs_score": 0.07086410032188234,
+          "crc_pass": false,
+          "sfn_if_crc_pass": null
+        },
+        "ch1": {
+          "ibar": 4,
+          "dmrs_score": 0.052138190394251466,
+          "crc_pass": false,
+          "sfn_if_crc_pass": null
+        },
+        "combined": {
+          "ibar": 6,
+          "dmrs_score": 0.044034248765639224,
+          "crc_pass": false,
+          "sfn_if_crc_pass": null
+        }
+      },
+      {
+        "pss_time_difference_samples": -1774756,
+        "ch0": {
+          "ibar": 5,
+          "dmrs_score": 0.02946279275157235,
+          "crc_pass": false,
+          "sfn_if_crc_pass": null
+        },
+        "ch1": {
+          "ibar": 1,
+          "dmrs_score": 0.04101054695918216,
+          "crc_pass": false,
+          "sfn_if_crc_pass": null
+        },
+        "combined": {
+          "ibar": 5,
+          "dmrs_score": 0.031520211406912725,
+          "crc_pass": false,
+          "sfn_if_crc_pass": null
+        }
+      }
+    ]
+  }
+}

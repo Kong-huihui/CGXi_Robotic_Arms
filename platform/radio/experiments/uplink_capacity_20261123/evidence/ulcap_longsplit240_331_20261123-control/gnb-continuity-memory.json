@@ -1,0 +1,38 @@
+{
+  "schema_version": 2,
+  "case": "ulcap_longsplit240_331_20261123",
+  "role": "gnb",
+  "pid": 983663,
+  "start_ticks": 9831700,
+  "exe_sha256": "2910025cddd22730f58ff88e587890431d9bca48bd9355e0e90397b94a6c9612",
+  "exe": "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/nr-softmodem",
+  "cwd": "/home/yuzhuo/fix_oran/hardware_migration_20261113/private/ulcap_longsplit240_331_20261123",
+  "boot_id": "578702e2-f202-4907-ad48-e2ea2cb72c33",
+  "helper_sha256": "e0f176ee9b654c16e9d7d3eb27d42d246a964aa99b0958c0b9acae24faf1e1c1",
+  "started_unix": 1795424871.9539838,
+  "period_seconds": 5,
+  "requested_seconds": 990,
+  "samples": 181,
+  "identity_errors": [],
+  "max_sample_gap_seconds": 5.076921736006625,
+  "max_wall_clock_step_seconds": 7.887720130383968e-07,
+  "scope": "Five-second process identity and memory samples; not proof of uninterrupted packet service",
+  "first": {
+    "unix": 1795424871.9544382,
+    "elapsed": 0.000451354993856512,
+    "VmHWM": 2129060,
+    "VmRSS": 2129060,
+    "Threads": 28
+  },
+  "last": {
+    "unix": 1795425778.068649,
+    "elapsed": 906.1146633530007,
+    "VmHWM": 2138128,
+    "VmRSS": 2138128,
+    "Threads": 28
+  },
+  "max_rss_kib": 2138128,
+  "ended_reason": "radio_exited",
+  "ended_unix": 1795425783.0931532,
+  "elapsed_seconds": 911.1391667769931
+}

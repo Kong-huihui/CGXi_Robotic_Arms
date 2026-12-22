@@ -1,0 +1,287 @@
+--- a/radio_session.py
++++ b/radio_session.py
+@@ -109,6 +109,7 @@
+ p.add_argument('--gnb-ul-outcome-diag',action='store_true',help='Registered default-OFF bounded UL CRC/allocation counters; export only at exit')
+ p.add_argument('--gnb-chest-freq',type=int,choices=[0,1],help='Optional native gNB UL estimator; 0 interpolation, 1 per-PRB average; requires registered UL diagnostic')
+ p.add_argument('--gnb-ldpc-iterations',type=int,choices=[8,16],help='Optional gNB L1 decoder budget; omitted keeps implicit8; real CRC/HARQ retained')
++p.add_argument('--ul-bler-target-lower',type=float,choices=[0.05,0.11],help='Explicit native UL BLER lower threshold; upper0.15, configured MCS0..28 and HARQ4 retained')
+ p.add_argument('--pdcp-reordering-ms',type=int,choices=[100,200],help='Explicit DRB timer; UE logs received ASN.1 for the case verification gate')
+ p.add_argument('--min-rxtxtime',type=int,choices=[6,8],default=6)
+ p.add_argument('--ue-reference',action='store_true')
+@@ -147,6 +148,9 @@
+ assert 0<=a.rx_shift<=4
+ assert 0<=a.dl_min_mcs<=20
+ if a.dl_max_mcs is not None: assert a.role=='gnb' and not a.gnb_reference and a.dl_min_mcs<=a.dl_max_mcs
++if a.ul_bler_target_lower is not None:
++ assert a.gnb_ul_outcome_diag, 'UL BLER comparison requires the registered UL diagnostic'
++ assert a.role=='gnb', 'UL BLER option is gNB-only'
+ if a.gnb_ldpc_iterations is not None:
+  assert a.gnb_ul_outcome_diag, 'gNB iteration comparison requires the registered UL diagnostic'
+  assert a.role=='gnb'
+@@ -395,6 +399,9 @@
+  if a.gnb_ldpc_iterations is not None:
+   from gnb_ul_outcome_diag import configure_gnb_ldpc_iterations
+   config.write_text(configure_gnb_ldpc_iterations(config.read_text(),a.gnb_ldpc_iterations))
++ if a.ul_bler_target_lower is not None:
++  from gnb_ul_outcome_diag import configure_ul_bler_target_lower
++  config.write_text(configure_ul_bler_target_lower(config.read_text(),a.ul_bler_target_lower))
+  if a.gnb_ru_cpus:
+   text=config.read_text()
+   assert 'ru_thread_core = 8;' in text
+@@ -445,6 +452,9 @@
+  from gnb_ul_outcome_diag import launch_binding as ul_outcome_binding
+  manifest['experiment_options']['gnb_ul_outcome_diag']=True
+  manifest['gnb_ul_outcome_diag']=ul_outcome_binding(root,work,manifest)
++if a.ul_bler_target_lower is not None:
++ from gnb_ul_outcome_diag import bind_ul_bler_target_lower
++ bind_ul_bler_target_lower(manifest,config,a.ul_bler_target_lower)
+ if capture_binding:
+  manifest['prach_capture']=capture_binding
+  manifest['experiment_options']['prach_capture']=True
+--- a/platform_control.py
++++ b/platform_control.py
+@@ -127,6 +127,7 @@
+ p.add_argument('--gnb-ul-outcome-diag',action='store_true',help='Registered default-OFF bounded UL CRC/allocation counters; export only at exit')
+ p.add_argument('--gnb-chest-freq',type=int,choices=[0,1],help='Optional native gNB UL estimator; 0 interpolation, 1 per-PRB average; requires registered UL diagnostic')
+ p.add_argument('--gnb-ldpc-iterations',type=int,choices=[8,16],help='Optional gNB L1 decoder budget; omitted keeps implicit8; real CRC/HARQ retained')
++p.add_argument('--ul-bler-target-lower',type=float,choices=[0.05,0.11],help='Explicit native UL BLER lower threshold; upper0.15, configured MCS0..28 and HARQ4 retained')
+ p.add_argument('--pdcp-reordering-ms',type=int,choices=[100,200],help='Explicit DRB reordering timer and verified UE receive ASN.1; omitted leaves baseline unchanged')
+ p.add_argument('--min-rxtxtime',type=int,choices=[6,8],default=6)
+ p.add_argument('--rxgain',type=int,default=30)
+@@ -208,6 +209,8 @@
+  assert re.fullmatch('rlc-poll-highest-v2-[A-Za-z0-9_-]+',a.gnb_rlc_poll_stage)
+  assert not a.gnb_reference and not a.ue_reference and not a.ue_pipeline_variant
+ if a.dl_max_mcs is not None: assert not a.gnb_reference and a.dl_min_mcs<=a.dl_max_mcs
++if a.ul_bler_target_lower is not None:
++ assert a.gnb_ul_outcome_diag, 'UL BLER comparison requires the registered UL diagnostic'
+ if a.gnb_ldpc_iterations is not None:
+  assert a.gnb_ul_outcome_diag, 'gNB iteration comparison requires the registered UL diagnostic'
+ if a.gnb_chest_freq is not None:
+@@ -268,6 +271,7 @@
+    if role=='gnb' and a.gnb_ul_outcome_diag: command=command.replace(' > ',' --gnb-ul-outcome-diag > ',1)
+    if role=='gnb' and a.gnb_chest_freq is not None: command=command.replace(' > ',f' --gnb-chest-freq {a.gnb_chest_freq} > ',1)
+    if role=='gnb' and a.gnb_ldpc_iterations is not None: command=command.replace(' > ',f' --gnb-ldpc-iterations {a.gnb_ldpc_iterations} > ',1)
++   if role=='gnb' and a.ul_bler_target_lower is not None: command=command.replace(' > ',f' --ul-bler-target-lower {a.ul_bler_target_lower:.2f} > ',1)
+    if a.pdcp_reordering_ms is not None: command=command.replace(' > ',f' --pdcp-reordering-ms {a.pdcp_reordering_ms} > ',1)
+    if role=='gnb' and a.min_rxtxtime!=6: command=command.replace(' > ',f' --min-rxtxtime {a.min_rxtxtime} > ',1)
+    if role=='ue': command=command.replace(' > ',f' --rx-shift {a.rx_shift} --rxgain {a.rxgain} > ',1)
+@@ -371,6 +375,11 @@
+     if a.gnb_ul_outcome_diag:
+      observed=json.loads(call('gnb',f'sudo -n python3 {ROOTS["gnb"]}/scripts/gnb_ul_outcome_diag.py {a.name}',15))
+      assert observed.get('state_verified') is True,observed
++     if a.ul_bler_target_lower is not None:
++      adaptation=observed.get('ul_bler_target_verification',{})
++      configured=adaptation.get('observed_config',{})
++      assert adaptation.get('state_verified') is True and adaptation.get('requested')==a.ul_bler_target_lower and configured.get('case')==a.name,observed
++      assert configured.get('effective_config')=={'ul_bler_target_lower':a.ul_bler_target_lower,'ul_bler_target_upper':0.15,'ul_min_mcs':0,'ul_max_mcs':28,'ul_harq_round_max':4},observed
+      print('GNB_UL_OUTCOME_OBSERVATION_INITIALIZED',flush=True)
+     print('PDU_SESSION_READY',addr.strip(),flush=True)
+     break
+--- a/run_link_trial.py
++++ b/run_link_trial.py
+@@ -36,6 +36,7 @@
+ p.add_argument('--gnb-ul-outcome-diag',action='store_true',help='Registered default-OFF bounded UL CRC/allocation counters; export only at exit')
+ p.add_argument('--gnb-chest-freq',type=int,choices=[0,1],help='Optional native gNB UL estimator; 0 interpolation, 1 per-PRB average; requires registered UL diagnostic')
+ p.add_argument('--gnb-ldpc-iterations',type=int,choices=[8,16],help='Optional gNB L1 decoder budget; omitted keeps implicit8; real CRC/HARQ retained')
++p.add_argument('--ul-bler-target-lower',type=float,choices=[0.05,0.11],help='Explicit native UL BLER lower threshold; upper0.15, configured MCS0..28 and HARQ4 retained')
+ p.add_argument('--ldpc-iterations',type=int,choices=[8,12,16])
+ p.add_argument('--pdcp-reordering-ms',type=int,choices=[100,200])
+ p.add_argument('--ue-pdcp-cpu12',action='store_true')
+@@ -73,6 +74,8 @@
+     assert a.prach_linear_amp is not None and a.ue_sync_iq_gain2 and a.software_fo and a.fixed_rx_shift==1
+     assert not a.gnb_reference and not a.reference_reliable_v2
+ if a.ul_lower_band_only: assert not a.gnb_reference and not a.reference_reliable_v2 and values(a.rf_plan)['prbs']==273
++if a.ul_bler_target_lower is not None:
++ assert a.gnb_ul_outcome_diag, 'UL BLER comparison requires the registered UL diagnostic'
+ if a.gnb_ldpc_iterations is not None:
+  assert a.gnb_ul_outcome_diag, 'gNB iteration comparison requires the registered UL diagnostic'
+ if a.gnb_chest_freq is not None:
+@@ -128,6 +131,7 @@
+ if a.gnb_ul_outcome_diag:args+=['--gnb-ul-outcome-diag']
+ if a.gnb_chest_freq is not None:args+=['--gnb-chest-freq',str(a.gnb_chest_freq)]
+ if a.gnb_ldpc_iterations is not None:args+=['--gnb-ldpc-iterations',str(a.gnb_ldpc_iterations)]
++if a.ul_bler_target_lower is not None:args+=['--ul-bler-target-lower',format(a.ul_bler_target_lower,'.2f')]
+ if a.private_llr_capture:args+=['--ue-private-llr-capture']
+ if a.rlc_poll_stage: args+=['--gnb-rlc-poll-stage',a.rlc_poll_stage]
+ if a.rlc_poll_highest: args+=['--gnb-rlc-poll-highest']
+--- a/run_communication_profile.py
++++ b/run_communication_profile.py
+@@ -176,6 +176,7 @@
+     ul=outcome.get('gnb_ul_outcome_final',{})
+     chest=getattr(args,'gnb_chest_freq',None)
+     ldpc=getattr(args,'gnb_ldpc_iterations',None)
++    lower=getattr(args,'ul_bler_target_lower',None)
+     ul_verified=(not ul_requested or (ul.get('passed') is True and set(ul.get('cases',{}))==set(burst_cases)
+        and all(proof.get('verified') is True and proof.get('case')==case and
+            proof.get('live',{}).get('state_verified') is True and proof['live'].get('case')==case and
+@@ -184,7 +185,12 @@
+               proof['live']['channel_estimator_verification'].get('observed_native_argument')==chest)) and
+            (ldpc is None or (proof['live'].get('ldpc_iteration_verification',{}).get('state_verified') is True and
+               proof['live']['ldpc_iteration_verification'].get('requested')==ldpc and
+-              proof['live']['ldpc_iteration_verification'].get('observed_config',{}).get('max_ldpc_iterations')==ldpc))
++              proof['live']['ldpc_iteration_verification'].get('observed_config',{}).get('max_ldpc_iterations')==ldpc)) and
++           (lower is None or (proof['live'].get('ul_bler_target_verification',{}).get('state_verified') is True and
++              proof['live']['ul_bler_target_verification'].get('requested')==lower and
++              proof['live']['ul_bler_target_verification'].get('observed_config',{}).get('case')==case and
++              proof['live']['ul_bler_target_verification'].get('observed_config',{}).get('effective_config')==
++                {'ul_bler_target_lower':lower,'ul_bler_target_upper':0.15,'ul_min_mcs':0,'ul_max_mcs':28,'ul_harq_round_max':4}))
+            for case,proof in ul.get('cases',{}).items())))
+     passed=passed and ul_verified
+     paired_requested=bool(getattr(args,'pre_recovery_tcp_seconds',0) or getattr(args,'followup_congestion',[]))
+@@ -199,6 +205,7 @@
+             'fo_phase_continuous':getattr(args,'fo_phase_continuous',False),
+             'ul_lower_band_only':getattr(args,'ul_lower_band_only',False),
+             'gnb_chest_freq':chest,'gnb_ldpc_iterations':ldpc,'gnb_ul_outcome_final_verified':ul_verified if ul_requested else None,
++            **({'ul_bler_target_lower':lower,'ul_bler_target_upper':0.15,'ul_configured_mcs_range':[0,28],'ul_harq_round_max':4} if lower is not None else {}),
+             'ul_diagnostic_scope':'Requested observation must have live identity and cold export for every gNB generation; CRC rate is diagnostic, not fabricated throughput',
+             **({'paired_measurements':paired,'primary_acceptance_window':args.case+'-tcp',
+                 'supplementary_throughput_used_for_primary_acceptance':False,
+@@ -230,6 +237,7 @@
+     p.add_argument('--gnb-ul-outcome-diag',action='store_true')
+     p.add_argument('--gnb-chest-freq',type=int,choices=[0,1])
+     p.add_argument('--gnb-ldpc-iterations',type=int,choices=[8,16])
++    p.add_argument('--ul-bler-target-lower',type=float,choices=[0.05,0.11],help='Explicit native UL BLER lower threshold; upper0.15, configured MCS0..28 and HARQ4 retained')
+     p.add_argument('--pdcp-reordering-ms',type=int,choices=[100,200],default=100,help='Explicit PDCP reordering timer; 200ms permits longer gap waiting and is reported separately')
+     p.add_argument('--rlc-poll-stage',help='Explicit registered stage; UL diagnostic selects its sealed stage if omitted')
+     p.add_argument('--outage-seconds',type=int,choices=range(10,61),default=30)
+@@ -238,7 +246,7 @@
+     if not re.fullmatch('[A-Za-z0-9_-]+',a.case) or not 10<=a.seconds<=3600:
+         p.error('Use an alphanumeric case name and a duration from10 to3600seconds')
+     if a.recovery_cycles and a.direction!='dl':p.error('Recovery validation uses downlink')
+-    if (a.gnb_chest_freq is not None or a.gnb_ldpc_iterations is not None) and not a.gnb_ul_outcome_diag:p.error('gNB estimator/decoder requires registered UL diagnostic')
++    if (a.gnb_chest_freq is not None or a.gnb_ldpc_iterations is not None or a.ul_bler_target_lower is not None) and not a.gnb_ul_outcome_diag:p.error('gNB estimator/decoder/UL BLER option requires registered UL diagnostic')
+     if (a.ul_lower_band_only or a.gnb_ul_outcome_diag) and values(a.rf_plan)['prbs']!=273:p.error('UL resource/diagnostic profile requires273PRB')
+     a.rlc_poll_stage=a.rlc_poll_stage or ('rlc-poll-highest-v2-ul-outcome01' if a.gnb_ul_outcome_diag else 'rlc-poll-highest-v2-initial')
+     if not re.fullmatch('rlc-poll-highest-v2-[A-Za-z0-9_-]+',a.rlc_poll_stage):p.error('Invalid registered RLC stage')
+@@ -263,6 +271,7 @@
+     if a.gnb_ul_outcome_diag:args+=['--gnb-ul-outcome-diag']
+     if a.gnb_chest_freq is not None:args+=['--gnb-chest-freq',str(a.gnb_chest_freq)]
+     if a.gnb_ldpc_iterations is not None:args+=['--gnb-ldpc-iterations',str(a.gnb_ldpc_iterations)]
++    if a.ul_bler_target_lower is not None:args+=['--ul-bler-target-lower',format(a.ul_bler_target_lower,'.2f')]
+     if a.dry_run:args.append('--dry-run')
+     else:
+         suffixes=['-tcp','-control']
+--- a/recovery_probe.py
++++ b/recovery_probe.py
+@@ -384,6 +384,12 @@
+                     expected=int(original_args[original_args.index('--gnb-ldpc-iterations')+1])
+                     decoder=diag.get('ldpc_iteration_verification',{})
+                     assert decoder.get('state_verified') is True and decoder.get('requested')==expected and decoder.get('observed_config',{}).get('max_ldpc_iterations')==expected,diag
++                if '--ul-bler-target-lower' in original_args:
++                    expected=float(original_args[original_args.index('--ul-bler-target-lower')+1])
++                    adaptation=diag.get('ul_bler_target_verification',{})
++                    observed=adaptation.get('observed_config',{})
++                    assert adaptation.get('state_verified') is True and adaptation.get('requested')==expected and observed.get('case')==current,diag
++                    assert observed.get('effective_config')=={'ul_bler_target_lower':expected,'ul_bler_target_upper':0.15,'ul_min_mcs':0,'ul_max_mcs':28,'ul_harq_round_max':4},diag
+             # Each post-outage measurement is kept separately, including failures.
+             measurement = case+'-recovery'+str(index+1)+'-tcp'
+             invoke('measure_throughput.py', [measurement, '--seconds', '20', '--streams', '1',
+--- a/gnb_ul_outcome_diag.py
++++ b/gnb_ul_outcome_diag.py
+@@ -139,6 +139,90 @@
+             'proof':'Known parser and registered main, actual -O argv and SHA-bound run.conf; no invented decoder INIT or performance claim'}
+ 
+ 
++UL_BLER_SOURCE_FILES={
++ str(ROOT/'ran/openair2/GNB_APP/gnb_config.c'):'8532a4eb8c978be6bb7ed814225d46342ad1db70b785523c3ef337b8f94f5f71',
++ str(ROOT/'ran/openair2/GNB_APP/MACRLC_nr_paramdef.h'):'2480d1c4aac0019c9ccb6241155012a9e1b6eefeeb4420a4b106b2c9bbe76754',
++ str(ROOT/'ran/openair2/LAYER2/NR_MAC_gNB/gNB_scheduler_ulsch_default_policies.c'):'c95961a0819d006c06d51c907aedad9039d411c874b65017dfe66a3bad995307'}
++
++def _ul_mac_block(text):
++    clean=re.sub(r'"(?:\\.|[^"\\])*"|/\*.*?\*/|//[^\n]*|\#[^\n]*',
++                 lambda m:''.join('\n' if c=='\n' else ' ' for c in m[0]),text,flags=re.S)
++    found=list(re.finditer(r'\bMACRLCs\s*=\s*\(\s*\{',clean))
++    assert len(found)==1,'Exactly one MACRLCs list is required'
++    match=found[0];opening=clean.rfind('{',match.start(),match.end());closing=clean.find('}',opening+1)
++    assert closing>opening and '{' not in clean[opening+1:closing],'Nested MAC blocks unsupported'
++    assert re.match(r'\s*\)\s*;',clean[closing+1:]),'Exactly one MAC instance is required'
++    assert clean[:match.start()].count('{')==clean[:match.start()].count('}'),'MACRLCs must be top-level'
++    assert re.findall(r'\bnum_cc\s*=\s*([0-9]+)\s*;',clean[opening+1:closing])==['1'],'Unexpected MAC carrier count'
++    assert not re.search(r'\bdisable_harq\b',clean),'Refusing independent HARQ disabling config'
++    return clean,opening,closing
++
++def _ul_key(clean,opening,closing,key,required=True):
++    matches=list(re.finditer(r'\b'+re.escape(key)+r'\b',clean))
++    if not matches and not required:return None
++    assert len(matches)==1 and opening<matches[0].start()<closing,'Missing, duplicate or misplaced '+key
++    values=re.findall(r'\b'+re.escape(key)+r'\s*=\s*([0-9]+(?:\.[0-9]+)?)\s*;',clean[opening+1:closing])
++    assert len(values)==1,'Malformed '+key
++    return values[0]
++
++def ul_bler_config_values(text):
++    clean,opening,closing=_ul_mac_block(text)
++    keys=('ul_bler_target_lower','ul_bler_target_upper','ul_min_mcs','ul_max_mcs','ul_harq_round_max')
++    raw={key:_ul_key(clean,opening,closing,key) for key in keys}
++    assert raw['ul_bler_target_lower'] in ('0.05','0.11') and raw['ul_bler_target_upper']=='0.15','Unexpected UL BLER thresholds'
++    assert raw['ul_min_mcs']=='0' and raw['ul_max_mcs']=='28' and raw['ul_harq_round_max']=='4','Unexpected UL MCS/HARQ limits'
++    return {k:(float(v) if 'bler' in k else int(v)) for k,v in raw.items()}
++
++def configure_ul_bler_target_lower(text,value):
++    if value is None:return text
++    assert type(value) is float and value in (0.05,0.11),'Unsupported UL BLER lower threshold'
++    clean,opening,closing=_ul_mac_block(text)
++    assert _ul_key(clean,opening,closing,'ul_max_mcs')=='28','Expected existing UL max28'
++    for key in ('ul_bler_target_lower','ul_bler_target_upper','ul_min_mcs','ul_harq_round_max'):
++        assert _ul_key(clean,opening,closing,key,False) is None,'Expected reviewed implicit default for '+key
++    addition='\n  ul_bler_target_lower = '+format(value,'.2f')+';\n  ul_bler_target_upper = 0.15;\n  ul_min_mcs = 0;\n  ul_harq_round_max = 4;'
++    changed=text[:opening+1]+addition+text[opening+1:]
++    assert changed[:opening+1]+changed[opening+1+len(addition):]==text,'Unexpected config changes'
++    assert ul_bler_config_values(changed)['ul_bler_target_lower']==value
++    return changed
++
++def bind_ul_bler_target_lower(manifest,config,value):
++    assert type(value) is float and value in (0.05,0.11) and manifest['role']=='gnb'
++    assert manifest['experiment_options'].get('gnb_ul_outcome_diag') is True,'UL BLER comparison needs registered diagnostic'
++    config=Path(config);work=config.parent
++    assert config.name=='run.conf' and work.parent==ROOT/'private' and re.fullmatch('[A-Za-z0-9_-]+',work.name)
++    assert not config.is_symlink() and config.resolve()==config
++    command=manifest['command']
++    assert command[:2]==['taskset','-c'] and command[3]==str(MAIN)
++    assert command.count('-O')==1 and command[command.index('-O')+1]==str(config),'Wrong effective config path'
++    forbidden=('ul_bler','ul-bler','ul_min_mcs','ul_max_mcs','ul_harq_round_max','disable-harq','disable_harq','--MACRLCs','--phy-test')
++    assert not any(any(k in a for k in forbidden) for a in command),'Conflicting native UL override'
++    raw=config.read_bytes();digest=hashlib.sha256(raw).hexdigest()
++    assert manifest['files'][str(config)]==digest and manifest['files'][str(MAIN)]==EXPECTED_MAIN_SHA256
++    values=ul_bler_config_values(raw.decode());assert values['ul_bler_target_lower']==value
++    for name,expected in UL_BLER_SOURCE_FILES.items():
++        p=Path(name);assert p.resolve()==p and not p.is_symlink() and sha(p)==expected,'Native configuration loader changed'
++    binding={'schema':1,'case':work.name,'config_path':str(config),'config_sha256':digest,'MACRLC_index':0,
++             'effective_config':values,'main_sha256':EXPECTED_MAIN_SHA256,'native_parser_files':dict(UL_BLER_SOURCE_FILES),
++             'mcs_limit_scope':'Configured maximum28; the native modulation-table maximum can be lower (current table1 caps at27)',
++             'proof':'Registered native main, exact single-MAC config and standard TYPE_DOUBLE loader; real CRC and HARQ unchanged'}
++    manifest['experiment_options']['ul_bler_target_lower']=value
++    manifest['ul_bler_target_diagnostic']=binding
++    return binding
++
++def verify_ul_bler_config(root,work,manifest,actual_argv,prior):
++    value=manifest.get('experiment_options',{}).get('ul_bler_target_lower')
++    if value is None:return None
++    assert Path(root)==ROOT and prior['state_verified'] is True and prior['executable_sha256']==EXPECTED_MAIN_SHA256
++    assert actual_argv==manifest['command'][3:],'Actual UL config-loading argv mismatch'
++    expected=manifest['ul_bler_target_diagnostic']
++    shadow={**manifest,'experiment_options':dict(manifest['experiment_options'])}
++    observed=bind_ul_bler_target_lower(shadow,Path(work)/'run.conf',value)
++    assert observed==expected,'UL BLER configuration changed after launch'
++    return {'state_verified':True,'requested':value,'observed_config':observed,
++            'proof':'Strict process/argv identity plus native parser provenance and SHA-bound run.conf; no invented BLER measurement'}
++
++
+ def verify_live(root,work,manifest):
+     from verify_gnb_rlc_poll import verify_live as verify_registered_rlc
+     root,work=Path(root),Path(work)
+@@ -152,6 +236,7 @@
+     argv=[x.decode() for x in (proc/'cmdline').read_bytes().rstrip(b'\0').split(b'\0')]
+     chest=verify_chest_argument(manifest,argv,prior)
+     iterations=verify_ldpc_config(root,work,manifest,argv,prior)
++    bler=verify_ul_bler_config(root,work,manifest,argv,prior)
+     actual=[x.split(b'=',1)[1] for x in (proc/'environ').read_bytes().split(b'\0') if x.startswith((ENV+'=').encode())]
+     assert actual==[b'1'] and manifest['env'][ENV]=='1', 'Actual UL diagnostic environment mismatch'
+     log=work/'radio.log';assert not log.is_symlink()
+@@ -169,6 +254,7 @@
+             'cleanup_gate':False}
+     if chest is not None:result['channel_estimator_verification']=chest
+     if iterations is not None:result['ldpc_iteration_verification']=iterations
++    if bler is not None:result['ul_bler_target_verification']=bler
+     return result
+ 
+ def parse_shutdown(raw):

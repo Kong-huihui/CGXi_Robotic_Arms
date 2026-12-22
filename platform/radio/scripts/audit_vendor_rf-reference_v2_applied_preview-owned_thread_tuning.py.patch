@@ -1,0 +1,31 @@
+--- C:\Users\11563\Desktop\ORAN_Robotics\audit_timing\owned_thread_tuning.py
++++ owned_thread_tuning.py
+@@ -1,3 +1,4 @@
++# REFERENCE_RELIABLE_V2_REGISTERED
+ """Tune only a verified active migration session; restore exact thread settings.
+ 
+ Deploy beside radio_session.py. Does not change IRQs, RCU, governors or RT budget.
+@@ -97,8 +98,14 @@
+ assert (proc/'cwd').resolve()==session.resolve()
+ runtime_exe=(proc/'exe').resolve()
+ session_manifest=json.loads((session/'manifest.json').read_text())
++reference_v2_proof=None
++if session_manifest.get('reference_reliable_v2') or runtime_exe.is_relative_to(root/'reference-ue-bin'):
++    assert a.role=='ue' and a.profile=='uerxnormal','Registered reference v2 supports only the matching RX-normal profile'
++    from reference_reliable_v2 import verify_live
++    reference_v2_proof=verify_live(root,session,session_manifest)
+ variant_record=session_manifest.get('ue_pipeline_variant')
+ executable_identity={'path':str(runtime_exe)}
++if reference_v2_proof:executable_identity.update(reference_registration_sha256=reference_v2_proof['registration_sha256'])
+ if variant_record:
+     assert a.role=='ue' and variant_record.get('runtime_verified') is True, 'Variant runtime must pass launcher mapping verification first'
+     variant=verified_ue_pipeline_variant(root,variant_record['name'])
+@@ -154,7 +161,7 @@
+         os.sched_setscheduler(t['tid'],t['scheduler'],os.sched_param(t['priority']))
+ if a.action=='restore':
+     d=json.loads(save.read_text());assert d['pid']==pid and d['process_start']==process_start
+-    if variant_record:assert d.get('executable_identity')==executable_identity, 'Variant executable identity changed after tuning'
++    if variant_record or reference_v2_proof:assert d.get('executable_identity')==executable_identity, 'Variant executable identity changed after tuning'
+     restore(d['before']);d['restored_unix']=time.time()
+     save.write_text(json.dumps(d,indent=2)+'\n')
+     print('Restored',a.role,a.session,a.profile,len(d['before']))

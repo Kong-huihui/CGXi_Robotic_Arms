@@ -1,0 +1,18 @@
+{
+  "case": "blind54_al8_long",
+  "last_reply_request_id": 233,
+  "failed_request": 234,
+  "gnb_owner_error": "AssertionError: Radio epoch guard heartbeat expired",
+  "gnb_last_reply_to_owner_exit_ms": 1330.129177125,
+  "ue_previous_receipt_to_new_observation_ms": 2455.336373,
+  "failed_observation_ms": 503.40014,
+  "gnb_inference_for_failed_request": false,
+  "ue_epoch_guard_after_timeout_ms": 3060.842735,
+  "timeout_and_gap_ms": [
+    500,
+    250
+  ],
+  "old_watchdog_deadline_ms": 500,
+  "new_watchdog_deadline_ms": 500,
+  "interpretation": "The outbound action precedes its receipt. The gNB supervisor exited sooner after publishing that action than the UE waited after receipt before starting the next observation. The later UE T310 did not trigger the original gNB application stop. I/O pressure is circumstantial."
+}

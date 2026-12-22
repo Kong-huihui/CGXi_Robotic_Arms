@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "mode": "prach-digital-reference-v1",
+  "files": {
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/nr-uesoftmodem": "ee64cf51af3c9f515ab1385e96687b0a387b50e1cd5b44a726a67a401545febe",
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/executables/nr-ue.c": "90c95772dd3fefae15018d56980d27e7175c7d0e4c4be30ebd2d6c0cc0e45461",
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/openair1/PHY/NR_UE_TRANSPORT/nr_initial_sync.c": "6d4e9736ac289c75c2f77db47a04e4b0bd9050e8d1e0d61d99c8a461d8c9c85a",
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/openair1/PHY/NR_UE_TRANSPORT/oai_sync_private_iq.h": "c1d363d45aded2f41d194b7fd39ef92940b199f7353a18be357e773a99b37889",
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/openair1/PHY/NR_UE_TRANSPORT/nr_prach.c": "4d5c1f4a13292ca14bd458931bc3d42c735439554275da383e12df6ba1ee6941",
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/common/utils/oai_prach_linear_amp.h": "7a308018f4945ba6908b06b00a4ffcfe7c4279f5a0dd90bd80a15a3031199a18"
+  },
+  "operation": "/home/kong/fix_oran/hardware_migration_20261113/private/ue-prach-linear-amp-20261114T103421",
+  "build_manifest_sha256": "4f246cc27a1a366a8fdf3db11a37b2a6add89cf8e5fbdd939365e739cea945c9",
+  "default_without_flag": "OFF",
+  "allowed_coefficients": [
+    32,
+    64,
+    128
+  ],
+  "scope": "Explicit fixed PRACH digital coefficient only; requested dBm unchanged; not calibrated RF power or power-ramping proof."
+}

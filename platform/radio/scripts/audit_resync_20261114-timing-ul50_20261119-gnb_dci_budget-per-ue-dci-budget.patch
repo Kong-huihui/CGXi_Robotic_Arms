@@ -1,0 +1,43 @@
+--- a/openair2/LAYER2/NR_MAC_gNB/gNB_scheduler_ulsch.c
++++ b/openair2/LAYER2/NR_MAC_gNB/gNB_scheduler_ulsch.c
+@@ -2501,6 +2501,22 @@
+   return numUE;
+ }
+ 
++/* Count already committed UL grants for this UE in the current DL slot.
++ * Candidate capacity must not implicitly determine UE processing capability.
++ * Use the basic single-cell budget: two UL DCIs for TDD, one for FDD.
++ * This is deliberately conservative for UEs with optional higher capability. */
++static unsigned nr_ul_slot_dci_count(const post_process_pusch_t *pp, rnti_t rnti)
++{
++  unsigned count = 0;
++  for (unsigned c = 0; c < sizeofArray(pp->pdcch_pdu_coreset); c++) {
++    const nfapi_nr_dl_tti_pdcch_pdu_rel15_t *pdcch = pp->pdcch_pdu_coreset[c];
++    if (pdcch)
++      for (unsigned d = 0; d < pdcch->numDlDci; d++)
++        count += pdcch->dci_pdu[d].RNTI == rnti;
++  }
++  return count;
++}
++
+ void nr_ulsch_preprocessor(gNB_MAC_INST *nr_mac, post_process_pusch_t *pp_pusch)
+ {
+   int frame = pp_pusch->frame;
+@@ -2582,6 +2598,17 @@
+                                        k2,
+                                        sched_frame,
+                                        sched_slot);
++    const unsigned ul_dci_budget = fs->frame_type == TDD ? 2 : 1;
++    int budget_eligible = 0;
++    for (int i = 0; i < n_cand; i++) {
++      if (nr_ul_slot_dci_count(pp_pusch, candidates[i].UE->rnti) < ul_dci_budget)
++        candidates[budget_eligible++] = candidates[i];
++    }
++    /* No further grant is legal for the current candidates in this slot.
++     * Leave ul_next for the next DL slot instead of consuming future slots. */
++    if (n_cand > 0 && budget_eligible == 0)
++      break;
++    n_cand = budget_eligible;
+     if (n_cand == 0 && !last_dl)
+       break;
+ 

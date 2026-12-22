@@ -55,7 +55,7 @@ def camera(item):
         stop.set()
         pipe.stop()
 with ThreadPoolExecutor(2) as pool:
-    list(pool.map(camera, [('beam','BEAM_CAMERA_SERIAL'),('right_wrist','WRIST_CAMERA_SERIAL')]))
+    list(pool.map(camera, [('beam','262422302578'),('right_wrist','262422303690')]))
 try:
     save_review(job, histories)
 except Exception as exc:

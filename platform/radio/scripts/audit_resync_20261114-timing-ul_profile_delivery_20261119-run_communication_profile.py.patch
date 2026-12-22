@@ -1,0 +1,69 @@
+--- a/run_communication_profile.py
++++ b/run_communication_profile.py
+@@ -165,12 +165,19 @@
+     burst_limit=getattr(args,'gnb_rx_burst_limit',64)
+     burst=outcome.get('gnb_rx_burst_final',{})
+     burst_cases=[args.case,*[args.case+'-g'+str(i) for i in range(1,args.recovery_cycles+1)]]
+-    burst_verified=(burst_limit==64 or (burst.get('passed') is True and burst.get('limit')==burst_limit and
++    rx_scale=getattr(args,'gnb_rx_digital_shift',None)
++    burst_required=burst_limit!=64 or rx_scale is not None
++    burst_verified=(not burst_required or (burst.get('passed') is True and burst.get('limit')==burst_limit and
+         set(burst.get('cases',{}))==set(burst_cases) and all(
+           proof.get('verified') is True and proof.get('phase')=='after_stop' and proof.get('case')==case and
+           proof.get('limit')==burst_limit and proof.get('log_prefix_verified') is True and
+           proof.get('same_generation_stopped') is True and proof.get('live_binding_verified') is True
+           for case,proof in burst['cases'].items())))
++    if rx_scale is not None:
++        burst_verified=burst_verified and all(
++            proof.get('rx_digital_scale',{}).get('verified') is True and
++            proof['rx_digital_scale'].get('shift')==rx_scale
++            for proof in burst.get('cases',{}).values())
+     passed=passed and burst_verified
+     ul_requested=getattr(args,'gnb_ul_outcome_diag',False)
+     ul=outcome.get('gnb_ul_outcome_final',{})
+@@ -213,6 +220,13 @@
+            proof.get('final',{}).get('ul_mcs_table_verification',{}).get('verified') is True and
+            proof['final']['ul_mcs_table_verification'].get('observed',{}).get('actual_ul_table')==0
+            for proof in ul.get('cases',{}).values())))
++    tdd=getattr(args,'tdd_profile',None)
++    tdd_verified=None
++    if tdd is not None:
++        from nr_tdd_profile import binding
++        received=table_final.get('observed',{}).get('tdd_received',{})
++        tdd_verified=received.get('verified') is True and received.get('profile')==binding(tdd)
++        passed=passed and tdd_verified
+     passed=passed and table_verified
+     paired_requested=bool(getattr(args,'pre_recovery_tcp_seconds',0) or getattr(args,'followup_congestion',[]))
+     paired=outcome.get('paired_measurements') if paired_requested else None
+@@ -222,7 +236,8 @@
+             'dl_mcs_ceiling':getattr(args,'mcs_ceiling',19),
+             'pdcp_reordering_ms':getattr(args,'pdcp_reordering_ms',100),
+             'gnb_rx_burst_limit':getattr(args,'gnb_rx_burst_limit',64),
+-            'gnb_rx_burst_final_verified':burst_verified if burst_limit!=64 else None,
++            'gnb_rx_burst_final_verified':burst_verified if burst_required else None,
++            'gnb_rx_digital_shift':rx_scale,'tdd_profile':tdd,'tdd_received_verified':tdd_verified,
+             'fo_phase_continuous':getattr(args,'fo_phase_continuous',False),
+             'ul_lower_band_only':getattr(args,'ul_lower_band_only',False),
+             'gnb_chest_freq':chest,'gnb_ldpc_iterations':ldpc,'gnb_ul_outcome_final_verified':ul_verified if ul_requested else None,
+@@ -265,6 +280,8 @@
+     p.add_argument('--force-ul-64qam',action='store_true',help='Bounded native UL table0 diagnostic; requires received PUSCH RRC and actual UL table proof')
+     p.add_argument('--ue-freeze-frequency-loop',action='store_true',help='Diagnostic native freq-sync-P/I=0; preserves initial FO and power')
+     p.add_argument('--gnb-rx-control-value',type=int,choices=[0,6,12],help='Explicit native receive-only hardware gain/control diagnostic; actual readback required')
++    p.add_argument('--gnb-rx-digital-shift',type=int,choices=range(5),help='Explicit verified receive scaling candidate;0=control,3=x8')
++    p.add_argument('--tdd-profile',choices=['dl7ul2','dl5ul4'],help='Native5ms TDD; failed dl3ul6 is excluded from service wrapper')
+     p.add_argument('--pdcp-reordering-ms',type=int,choices=[100,200],default=100,help='Explicit PDCP reordering timer; 200ms permits longer gap waiting and is reported separately')
+     p.add_argument('--rlc-poll-stage',help='Explicit registered stage; UL diagnostic selects its sealed stage if omitted')
+     p.add_argument('--outage-seconds',type=int,choices=range(10,61),default=30)
+@@ -301,6 +318,12 @@
+     if a.gnb_ldpc_iterations is not None:args+=['--gnb-ldpc-iterations',str(a.gnb_ldpc_iterations)]
+     if a.ul_bler_target_lower is not None:args+=['--ul-bler-target-lower',format(a.ul_bler_target_lower,'.2f')]
+     if a.force_ul_64qam:args+=['--force-ul-64qam']
++    if a.gnb_rx_digital_shift is not None:
++     assert a.gnb_ul_outcome_diag and not a.recovery_cycles
++     args+=['--gnb-rx-digital-shift',str(a.gnb_rx_digital_shift)]
++    if a.tdd_profile is not None:
++     assert a.force_ul_64qam and a.gnb_rx_digital_shift is not None
++     args+=['--tdd-profile',a.tdd_profile]
+     if a.gnb_rx_control_value is not None:
+         if not a.gnb_ul_outcome_diag or a.recovery_cycles or a.followup_congestion or a.seconds>120:p.error('Receive control diagnostic requires one bounded <=120s generation')
+         args+=['--gnb-rx-control-value',str(a.gnb_rx_control_value)]

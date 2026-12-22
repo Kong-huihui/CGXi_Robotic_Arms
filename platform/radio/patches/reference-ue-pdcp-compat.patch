@@ -1,0 +1,111 @@
+diff --git a/openair2/LAYER2/nr_pdcp/nr_pdcp_entity.c b/openair2/LAYER2/nr_pdcp/nr_pdcp_entity.c
+index 2d83588..734f2ae 100644
+--- a/openair2/LAYER2/nr_pdcp/nr_pdcp_entity.c
++++ b/openair2/LAYER2/nr_pdcp/nr_pdcp_entity.c
+@@ -67,17 +67,7 @@ static void nr_pdcp_entity_recv_pdu(nr_pdcp_entity_t *entity,
+ 
+   if (entity->has_sdap_rx) sdap_header_size = 1; // SDAP Header is one byte
+ 
+-  if (entity->sn_size == SHORT_SN_SIZE) {
+-    rcvd_sn = ((buffer[0] & 0xf) <<  8) |
+-                buffer[1];
+-    header_size = SHORT_PDCP_HEADER_SIZE;
+-  } else {
+-    rcvd_sn = ((buffer[0] & 0x3) << 16) |
+-               (buffer[1]        <<  8) |
+-                buffer[2];
+-    header_size = LONG_PDCP_HEADER_SIZE;
+-  }
+-  entity->stats.rxpdu_sn = rcvd_sn;
++  header_size = entity->sn_size == SHORT_SN_SIZE ? SHORT_PDCP_HEADER_SIZE : LONG_PDCP_HEADER_SIZE;
+ 
+   /* SRBs always have MAC-I, even if integrity is not active */
+   if (entity->has_integrity || entity->type == NR_PDCP_SRB) {
+@@ -86,7 +76,14 @@ static void nr_pdcp_entity_recv_pdu(nr_pdcp_entity_t *entity,
+     integrity_size = 0;
+   }
+ 
+-  if (size < header_size + sdap_header_size + integrity_size + 1) {
++  /* TS 37.324 6.2.3: an UL SDAP End-Marker consists only of its one-octet
++   * header. Unlike a data SDU, it has no payload after the unciphered SDAP
++   * header. Only the gNB can receive this format; DL header-only data remains
++   * invalid. Check lengths before reading either the SN or the SDAP header. */
++  const int minimum_size = header_size + sdap_header_size + integrity_size;
++  const bool sdap_end_marker = entity->type != NR_PDCP_SRB && entity->is_gnb && entity->has_sdap_rx
++                               && size == minimum_size && (buffer[header_size] & 0x80) == 0;
++  if (size < minimum_size + (sdap_end_marker ? 0 : 1)) {
+     LOG_E(PDCP, "bad PDU received (size = %d)\n", size);
+ 
+     entity->stats.rxpdu_dd_pkts++;
+@@ -95,6 +92,12 @@ static void nr_pdcp_entity_recv_pdu(nr_pdcp_entity_t *entity,
+     return;
+   }
+ 
++  if (entity->sn_size == SHORT_SN_SIZE)
++    rcvd_sn = ((buffer[0] & 0xf) << 8) | buffer[1];
++  else
++    rcvd_sn = ((buffer[0] & 0x3) << 16) | (buffer[1] << 8) | buffer[2];
++  entity->stats.rxpdu_sn = rcvd_sn;
++
+   rx_deliv_sn  = entity->rx_deliv & entity->sn_max;
+   rx_deliv_hfn = entity->rx_deliv >> entity->sn_size;
+ 
+@@ -118,10 +121,11 @@ static void nr_pdcp_entity_recv_pdu(nr_pdcp_entity_t *entity,
+     memcpy(msg_integrity.header, buffer, header_size);
+   }
+ 
+-  if (entity->has_ciphering)
++  const int cipher_size = size - header_size - sdap_header_size;
++  if (entity->has_ciphering && cipher_size > 0)
+     entity->decipher(entity->security_context,
+                      buffer + header_size + sdap_header_size,
+-                     size - (header_size + sdap_header_size),
++                     cipher_size,
+                      entity->rb_id, rcvd_count, entity->is_gnb ? 0 : 1);
+ 
+   if (entity->has_integrity) {
+@@ -210,9 +214,17 @@ static int nr_pdcp_entity_process_sdu(nr_pdcp_entity_t *entity,
+   int      integrity_size;
+   int      sdap_header_size = 0;
+   char    *buf = pdu_buffer;
+-  DevAssert(nr_max_pdcp_pdu_size(size) <= pdu_max_size);
+   int      dc_bit;
+ 
++  if (entity->has_sdap_tx) sdap_header_size = 1;
++  const bool sdap_end_marker = entity->type != NR_PDCP_SRB && !entity->is_gnb && entity->has_sdap_tx
++                               && size == 1 && (((unsigned char *)buffer)[0] & 0x80) == 0;
++  if (size <= sdap_header_size && !sdap_end_marker) {
++    LOG_E(PDCP, "bad SDU submitted (size = %d)\n", size);
++    return -1;
++  }
++  DevAssert(nr_max_pdcp_pdu_size(size) <= pdu_max_size);
++
+   if (entity->entity_suspended) {
+     LOG_W(PDCP,
+           "PDCP entity (%s) %d is suspended. Quit SDU processing.\n",
+@@ -228,8 +240,6 @@ static int nr_pdcp_entity_process_sdu(nr_pdcp_entity_t *entity,
+   count = entity->tx_next;
+   sn = entity->tx_next & entity->sn_max;
+ 
+-  if (entity->has_sdap_tx) sdap_header_size = 1; // SDAP header is one byte
+-
+   /* D/C bit is only to be set for DRBs */
+   if (entity->type == NR_PDCP_DRB_AM || entity->type == NR_PDCP_DRB_UM) {
+     dc_bit = 0x80;
+@@ -270,10 +280,14 @@ static int nr_pdcp_entity_process_sdu(nr_pdcp_entity_t *entity,
+     memset(buf + header_size + size, 0, PDCP_INTEGRITY_SIZE);
+   }
+ 
+-  if (entity->has_ciphering) {
++  /* An unprotected SDAP End-Marker has an empty ciphering span. Its header
++   * remains clear as required by TS 38.323 5.8. When integrity is enabled,
++   * MAC-I is present and is still ciphered and checked by the normal path. */
++  const int cipher_size = size + integrity_size - sdap_header_size;
++  if (entity->has_ciphering && cipher_size > 0) {
+     entity->cipher(entity->security_context,
+                    (unsigned char *)buf + header_size + sdap_header_size,
+-                   size + integrity_size - sdap_header_size,
++                   cipher_size,
+                    entity->rb_id, count, entity->is_gnb ? 1 : 0);
+   }
+ 

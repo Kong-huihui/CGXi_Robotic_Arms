@@ -1,0 +1,38 @@
+{
+  "gnb": {
+    "files_checked": 6865,
+    "unexpected_changed_files": [],
+    "installed_transaction_files_verified": 0,
+    "intentional_existing_changes": [],
+    "old_application_clean": true,
+    "owned_active_processes": [],
+    "checked_unix": 1795092763.7150428,
+    "check_exit": 0
+  },
+  "ue": {
+    "files_checked": 5878,
+    "unexpected_changed_files": [],
+    "installed_transaction_files_verified": 16,
+    "intentional_existing_changes": [
+      "/home/kong/fix_oran/hardware_migration_20261113/ran/openair1/PHY/NR_UE_TRANSPORT/nr_initial_sync.c",
+      "/home/kong/fix_oran/hardware_migration_20261113/ran/openair1/PHY/NR_UE_TRANSPORT/oai_sync_private_iq.h",
+      "/home/kong/fix_oran/hardware_migration_20261113/configs/private-llr-registry.json",
+      "/home/kong/fix_oran/hardware_migration_20261113/configs/ue-fo-phase-continuous-registry.json",
+      "/home/kong/fix_oran/hardware_migration_20261113/configs/ue-prach-linear-amp-registry.json",
+      "/home/kong/fix_oran/hardware_migration_20261113/configs/ue-sync-iq-gain2-registry.json",
+      "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/nr-uesoftmodem",
+      "/home/kong/fix_oran/hardware_migration_20261113/scripts/private_llr_runtime.py",
+      "/home/kong/fix_oran/hardware_migration_20261113/scripts/radio_session.py",
+      "/home/kong/fix_oran/hardware_migration_20261113/scripts/ue_fo_phase_continuous.py",
+      "/home/kong/fix_oran/hardware_migration_20261113/scripts/ue_prach_linear_amp.py",
+      "/home/kong/fix_oran/hardware_migration_20261113/scripts/ue_sync_iq_gain.py",
+      "/home/kong/fix_oran/hardware_migration_20261113/scripts/ue_tx_observer.py",
+      "/home/kong/fix_oran/hardware_migration_20261113/scripts/ul_mcs_table_guard.py",
+      "/home/kong/fix_oran/hardware_migration_20261113/scripts/verify_ue_control.py"
+    ],
+    "old_application_clean": true,
+    "owned_active_processes": [],
+    "checked_unix": 1795092920.2090137,
+    "check_exit": 0
+  }
+}

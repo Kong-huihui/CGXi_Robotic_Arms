@@ -1,0 +1,3407 @@
+{
+  "case": "ulcap_recover200_332_20261123",
+  "scope": "gNB service outage and restart with unchanged UE process",
+  "cycles_requested": 1,
+  "outage_seconds": 30,
+  "cycles": [
+    {
+      "index": 1,
+      "old_gnb_case": "ulcap_recover200_332_20261123",
+      "observations": [
+        {
+          "identity": {
+            "pid": 201091,
+            "start_ticks": 9935618,
+            "boot_id": "42c2dc66-99df-425f-ab86-a872befda4a5",
+            "executable": "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/nr-uesoftmodem",
+            "exe_sha256": "ee64cf51af3c9f515ab1385e96687b0a387b50e1cd5b44a726a67a401545febe",
+            "log_identity": [
+              66306,
+              100545593
+            ]
+          },
+          "log_from_offset": 416883,
+          "log_offset": 467634,
+          "log_size_observed": 467638,
+          "log_complete": true,
+          "event_schema": 2,
+          "event_counts": {
+            "t310": 0,
+            "idle": 0,
+            "sync_request": 0,
+            "resync_detection": 3,
+            "sync_success": 0,
+            "rx_resynchronization": 0,
+            "rrc_fallback_setup": 0,
+            "reestablishment": 0,
+            "rrc_setup": 0,
+            "rrc_reconfiguration": 0,
+            "pdu_accept": 0,
+            "pbch_error": 75,
+            "fatal": 0
+          },
+          "events": [
+            {
+              "kind": "resync_detection",
+              "from_byte": 464520,
+              "to_byte": 464587,
+              "values": {
+                "pci": 0
+              }
+            },
+            {
+              "kind": "resync_detection",
+              "from_byte": 465824,
+              "to_byte": 465891,
+              "values": {
+                "pci": 0
+              }
+            },
+            {
+              "kind": "resync_detection",
+              "from_byte": 467128,
+              "to_byte": 467195,
+              "values": {
+                "pci": 0
+              }
+            }
+          ],
+          "event_limit_exceeded": false,
+          "parsed_to_byte": 467634,
+          "frequency_changes_hz": [],
+          "memory_kib_and_threads": {
+            "VmHWM": 1029280,
+            "VmRSS": 1029280,
+            "Threads": 32
+          },
+          "remote_unix": 1795425997.2380002
+        },
+        {
+          "identity": {
+            "pid": 201091,
+            "start_ticks": 9935618,
+            "boot_id": "42c2dc66-99df-425f-ab86-a872befda4a5",
+            "executable": "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/nr-uesoftmodem",
+            "exe_sha256": "ee64cf51af3c9f515ab1385e96687b0a387b50e1cd5b44a726a67a401545febe",
+            "log_identity": [
+              66306,
+              100545593
+            ]
+          },
+          "log_from_offset": 467634,
+          "log_offset": 472127,
+          "log_size_observed": 472131,
+          "log_complete": true,
+          "event_schema": 2,
+          "event_counts": {
+            "t310": 0,
+            "idle": 0,
+            "sync_request": 0,
+            "resync_detection": 4,
+            "sync_success": 0,
+            "rx_resynchronization": 0,
+            "rrc_fallback_setup": 0,
+            "reestablishment": 0,
+            "rrc_setup": 0,
+            "rrc_reconfiguration": 0,
+            "pdu_accept": 0,
+            "pbch_error": 0,
+            "fatal": 0
+          },
+          "events": [
+            {
+              "kind": "resync_detection",
+              "from_byte": 468432,
+              "to_byte": 468499,
+              "values": {
+                "pci": 0
+              }
+            },
+            {
+              "kind": "resync_detection",
+              "from_byte": 469736,
+              "to_byte": 469803,
+              "values": {
+                "pci": 0
+              }
+            },
+            {
+              "kind": "resync_detection",
+              "from_byte": 470317,
+              "to_byte": 470384,
+              "values": {
+                "pci": 0
+              }
+            },
+            {
+              "kind": "resync_detection",
+              "from_byte": 471621,
+              "to_byte": 471688,
+              "values": {
+                "pci": 0
+              }
+            }
+          ],
+          "event_limit_exceeded": false,
+          "parsed_to_byte": 472127,
+          "frequency_changes_hz": [],
+          "memory_kib_and_threads": {
+            "VmHWM": 1058320,
+            "VmRSS": 1058320,
+            "Threads": 32
+          },
+          "remote_unix": 1795426000.272101
+        },
+        {
+          "identity": {
+            "pid": 201091,
+            "start_ticks": 9935618,
+            "boot_id": "42c2dc66-99df-425f-ab86-a872befda4a5",
+            "executable": "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/nr-uesoftmodem",
+            "exe_sha256": "ee64cf51af3c9f515ab1385e96687b0a387b50e1cd5b44a726a67a401545febe",
+            "log_identity": [
+              66306,
+              100545593
+            ]
+          },
+          "log_from_offset": 472127,
+          "log_offset": 476797,
+          "log_size_observed": 476801,
+          "log_complete": true,
+          "event_schema": 2,
+          "event_counts": {
+            "t310": 0,
+            "idle": 0,
+            "sync_request": 0,
+            "resync_detection": 3,
+            "sync_success": 0,
+            "rx_resynchronization": 0,
+            "rrc_fallback_setup": 0,
+            "reestablishment": 0,
+            "rrc_setup": 0,
+            "rrc_reconfiguration": 0,
+            "pdu_accept": 0,
+            "pbch_error": 0,
+            "fatal": 0
+          },
+          "events": [
+            {
+              "kind": "resync_detection",
+              "from_byte": 472925,
+              "to_byte": 472992,
+              "values": {
+                "pci": 0
+              }
+            },
+            {
+              "kind": "resync_detection",
+              "from_byte": 474229,
+              "to_byte": 474296,
+              "values": {
+                "pci": 0
+              }
+            },
+            {
+              "kind": "resync_detection",
+              "from_byte": 475533,
+              "to_byte": 475600,
+              "values": {
+                "pci": 0
+              }
+            }
+          ],
+          "event_limit_exceeded": false,
+          "parsed_to_byte": 476797,
+          "frequency_changes_hz": [],
+          "memory_kib_and_threads": {
+            "VmHWM": 1058320,
+            "VmRSS": 1058320,
+            "Threads": 32
+          },
+          "remote_unix": 1795426003.3079228
+        },
+        {
+          "identity": {
+            "pid": 201091,
+            "start_ticks": 9935618,
+            "boot_id": "42c2dc66-99df-425f-ab86-a872befda4a5",
+            "executable": "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/nr-uesoftmodem",
+            "exe_sha256": "ee64cf51af3c9f515ab1385e96687b0a387b50e1cd5b44a726a67a401545febe",
+            "log_identity": [
+              66306,
+              100545593
+            ]
+          },
+          "log_from_offset": 476797,
+          "log_offset": 481259,
+          "log_size_observed": 481259,
+          "log_complete": true,
+          "event_schema": 2,
+          "event_counts": {
+            "t310": 0,
+            "idle": 0,
+            "sync_request": 0,
+            "resync_detection": 4,
+            "sync_success": 0,
+            "rx_resynchronization": 0,
+            "rrc_fallback_setup": 0,
+            "reestablishment": 0,
+            "rrc_setup": 0,
+            "rrc_reconfiguration": 0,
+            "pdu_accept": 0,
+            "pbch_error": 0,
+            "fatal": 0
+          },
+          "events": [
+            {
+              "kind": "resync_detection",
+              "from_byte": 476837,
+              "to_byte": 476904,
+              "values": {
+                "pci": 0
+              }
+            },
+            {
+              "kind": "resync_detection",
+              "from_byte": 477418,
+              "to_byte": 477485,
+              "values": {
+                "pci": 0
+              }
+            },
+            {
+              "kind": "resync_detection",
+              "from_byte": 478722,
+              "to_byte": 478789,
+              "values": {
+                "pci": 0
+              }
+            },
+            {
+              "kind": "resync_detection",
+              "from_byte": 480026,
+              "to_byte": 480093,
+              "values": {
+                "pci": 0
+              }
+            }
+          ],
+          "event_limit_exceeded": false,
+          "parsed_to_byte": 481259,
+          "frequency_changes_hz": [],
+          "memory_kib_and_threads": {
+            "VmHWM": 1058320,
+            "VmRSS": 1058320,
+            "Threads": 32
+          },
+          "remote_unix": 1795426006.3418922
+        },
+        {
+          "identity": {
+            "pid": 201091,
+            "start_ticks": 9935618,
+            "boot_id": "42c2dc66-99df-425f-ab86-a872befda4a5",
+            "executable": "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/nr-uesoftmodem",
+            "exe_sha256": "ee64cf51af3c9f515ab1385e96687b0a387b50e1cd5b44a726a67a401545febe",
+            "log_identity": [
+              66306,
+              100545593
+            ]
+          },
+          "log_from_offset": 481259,
+          "log_offset": 486329,
+          "log_size_observed": 486333,
+          "log_complete": true,
+          "event_schema": 2,
+          "event_counts": {
+            "t310": 0,
+            "idle": 0,
+            "sync_request": 0,
+            "resync_detection": 5,
+            "sync_success": 0,
+            "rx_resynchronization": 0,
+            "rrc_fallback_setup": 0,
+            "reestablishment": 0,
+            "rrc_setup": 0,
+            "rrc_reconfiguration": 0,
+            "pdu_accept": 0,
+            "pbch_error": 0,
+            "fatal": 0
+          },
+          "events": [
+            {
+              "kind": "resync_detection",
+              "from_byte": 481330,
+              "to_byte": 481397,
+              "values": {
+                "pci": 0
+              }
+            },
+            {
+              "kind": "resync_detection",
+              "from_byte": 482634,
+              "to_byte": 482701,
+              "values": {
+                "pci": 0
+              }
+            },
+            {
+              "kind": "resync_detection",
+              "from_byte": 483215,
+              "to_byte": 483282,
+              "values": {
+                "pci": 0
+              }
+            },
+            {
+              "kind": "resync_detection",
+              "from_byte": 484519,
+              "to_byte": 484586,
+              "values": {
+                "pci": 0
+              }
+            },
+            {
+              "kind": "resync_detection",
+              "from_byte": 485823,
+              "to_byte": 485890,
+              "values": {
+                "pci": 0
+              }
+            }
+          ],
+          "event_limit_exceeded": false,
+          "parsed_to_byte": 486329,
+          "frequency_changes_hz": [],
+          "memory_kib_and_threads": {
+            "VmHWM": 1058320,
+            "VmRSS": 1058320,
+            "Threads": 32
+          },
+          "remote_unix": 1795426009.377137
+        },
+        {
+          "identity": {
+            "pid": 201091,
+            "start_ticks": 9935618,
+            "boot_id": "42c2dc66-99df-425f-ab86-a872befda4a5",
+            "executable": "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/nr-uesoftmodem",
+            "exe_sha256": "ee64cf51af3c9f515ab1385e96687b0a387b50e1cd5b44a726a67a401545febe",
+            "log_identity": [
+              66306,
+              100545593
+            ]
+          },
+          "log_from_offset": 486329,
+          "log_offset": 489664,
+          "log_size_observed": 489664,
+          "log_complete": true,
+          "event_schema": 2,
+          "event_counts": {
+            "t310": 0,
+            "idle": 0,
+            "sync_request": 0,
+            "resync_detection": 2,
+            "sync_success": 0,
+            "rx_resynchronization": 0,
+            "rrc_fallback_setup": 0,
+            "reestablishment": 0,
+            "rrc_setup": 0,
+            "rrc_reconfiguration": 0,
+            "pdu_accept": 0,
+            "pbch_error": 0,
+            "fatal": 0
+          },
+          "events": [
+            {
+              "kind": "resync_detection",
+              "from_byte": 487127,
+              "to_byte": 487194,
+              "values": {
+                "pci": 0
+              }
+            },
+            {
+              "kind": "resync_detection",
+              "from_byte": 488431,
+              "to_byte": 488498,
+              "values": {
+                "pci": 0
+              }
+            }
+          ],
+          "event_limit_exceeded": false,
+          "parsed_to_byte": 489664,
+          "frequency_changes_hz": [],
+          "memory_kib_and_threads": {
+            "VmHWM": 1058320,
+            "VmRSS": 1058320,
+            "Threads": 32
+          },
+          "remote_unix": 1795426012.4107966
+        },
+        {
+          "identity": {
+            "pid": 201091,
+            "start_ticks": 9935618,
+            "boot_id": "42c2dc66-99df-425f-ab86-a872befda4a5",
+            "executable": "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/nr-uesoftmodem",
+            "exe_sha256": "ee64cf51af3c9f515ab1385e96687b0a387b50e1cd5b44a726a67a401545febe",
+            "log_identity": [
+              66306,
+              100545593
+            ]
+          },
+          "log_from_offset": 489664,
+          "log_offset": 494738,
+          "log_size_observed": 494738,
+          "log_complete": true,
+          "event_schema": 2,
+          "event_counts": {
+            "t310": 0,
+            "idle": 0,
+            "sync_request": 0,
+            "resync_detection": 5,
+            "sync_success": 0,
+            "rx_resynchronization": 0,
+            "rrc_fallback_setup": 0,
+            "reestablishment": 0,
+            "rrc_setup": 0,
+            "rrc_reconfiguration": 0,
+            "pdu_accept": 0,
+            "pbch_error": 0,
+            "fatal": 0
+          },
+          "events": [
+            {
+              "kind": "resync_detection",
+              "from_byte": 489735,
+              "to_byte": 489802,
+              "values": {
+                "pci": 0
+              }
+            },
+            {
+              "kind": "resync_detection",
+              "from_byte": 490316,
+              "to_byte": 490383,
+              "values": {
+                "pci": 0
+              }
+            },
+            {
+              "kind": "resync_detection",
+              "from_byte": 491620,
+              "to_byte": 491687,
+              "values": {
+                "pci": 0
+              }
+            },
+            {
+              "kind": "resync_detection",
+              "from_byte": 492201,
+              "to_byte": 492268,
+              "values": {
+                "pci": 0
+              }
+            },
+            {
+              "kind": "resync_detection",
+              "from_byte": 493505,
+              "to_byte": 493572,
+              "values": {
+                "pci": 0
+              }
+            }
+          ],
+          "event_limit_exceeded": false,
+          "parsed_to_byte": 494738,
+          "frequency_changes_hz": [],
+          "memory_kib_and_threads": {
+            "VmHWM": 1058320,
+            "VmRSS": 1058320,
+            "Threads": 32
+          },
+          "remote_unix": 1795426015.4455998
+        },
+        {
+          "identity": {
+            "pid": 201091,
+            "start_ticks": 9935618,
+            "boot_id": "42c2dc66-99df-425f-ab86-a872befda4a5",
+            "executable": "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/nr-uesoftmodem",
+            "exe_sha256": "ee64cf51af3c9f515ab1385e96687b0a387b50e1cd5b44a726a67a401545febe",
+            "log_identity": [
+              66306,
+              100545593
+            ]
+          },
+          "log_from_offset": 494738,
+          "log_offset": 499227,
+          "log_size_observed": 499231,
+          "log_complete": true,
+          "event_schema": 2,
+          "event_counts": {
+            "t310": 0,
+            "idle": 0,
+            "sync_request": 0,
+            "resync_detection": 4,
+            "sync_success": 0,
+            "rx_resynchronization": 0,
+            "rrc_fallback_setup": 0,
+            "reestablishment": 0,
+            "rrc_setup": 0,
+            "rrc_reconfiguration": 0,
+            "pdu_accept": 0,
+            "pbch_error": 0,
+            "fatal": 0
+          },
+          "events": [
+            {
+              "kind": "resync_detection",
+              "from_byte": 494809,
+              "to_byte": 494876,
+              "values": {
+                "pci": 0
+              }
+            },
+            {
+              "kind": "resync_detection",
+              "from_byte": 496836,
+              "to_byte": 496903,
+              "values": {
+                "pci": 0
+              }
+            },
+            {
+              "kind": "resync_detection",
+              "from_byte": 497417,
+              "to_byte": 497484,
+              "values": {
+                "pci": 0
+              }
+            },
+            {
+              "kind": "resync_detection",
+              "from_byte": 498721,
+              "to_byte": 498788,
+              "values": {
+                "pci": 0
+              }
+            }
+          ],
+          "event_limit_exceeded": false,
+          "parsed_to_byte": 499227,
+          "frequency_changes_hz": [],
+          "memory_kib_and_threads": {
+            "VmHWM": 1058320,
+            "VmRSS": 1058320,
+            "Threads": 32
+          },
+          "remote_unix": 1795426018.4896553
+        },
+        {
+          "identity": {
+            "pid": 201091,
+            "start_ticks": 9935618,
+            "boot_id": "42c2dc66-99df-425f-ab86-a872befda4a5",
+            "executable": "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/nr-uesoftmodem",
+            "exe_sha256": "ee64cf51af3c9f515ab1385e96687b0a387b50e1cd5b44a726a67a401545febe",
+            "log_identity": [
+              66306,
+              100545593
+            ]
+          },
+          "log_from_offset": 499227,
+          "log_offset": 503143,
+          "log_size_observed": 503143,
+          "log_complete": true,
+          "event_schema": 2,
+          "event_counts": {
+            "t310": 0,
+            "idle": 0,
+            "sync_request": 0,
+            "resync_detection": 3,
+            "sync_success": 0,
+            "rx_resynchronization": 0,
+            "rrc_fallback_setup": 0,
+            "reestablishment": 0,
+            "rrc_setup": 0,
+            "rrc_reconfiguration": 0,
+            "pdu_accept": 0,
+            "pbch_error": 0,
+            "fatal": 0
+          },
+          "events": [
+            {
+              "kind": "resync_detection",
+              "from_byte": 499302,
+              "to_byte": 499369,
+              "values": {
+                "pci": 0
+              }
+            },
+            {
+              "kind": "resync_detection",
+              "from_byte": 500606,
+              "to_byte": 500673,
+              "values": {
+                "pci": 0
+              }
+            },
+            {
+              "kind": "resync_detection",
+              "from_byte": 501910,
+              "to_byte": 501977,
+              "values": {
+                "pci": 0
+              }
+            }
+          ],
+          "event_limit_exceeded": false,
+          "parsed_to_byte": 503143,
+          "frequency_changes_hz": [],
+          "memory_kib_and_threads": {
+            "VmHWM": 1058320,
+            "VmRSS": 1058320,
+            "Threads": 32
+          },
+          "remote_unix": 1795426021.5254562
+        },
+        {
+          "identity": {
+            "pid": 201091,
+            "start_ticks": 9935618,
+            "boot_id": "42c2dc66-99df-425f-ab86-a872befda4a5",
+            "executable": "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/nr-uesoftmodem",
+            "exe_sha256": "ee64cf51af3c9f515ab1385e96687b0a387b50e1cd5b44a726a67a401545febe",
+            "log_identity": [
+              66306,
+              100545593
+            ]
+          },
+          "log_from_offset": 503143,
+          "log_offset": 506909,
+          "log_size_observed": 506913,
+          "log_complete": true,
+          "event_schema": 2,
+          "event_counts": {
+            "t310": 0,
+            "idle": 0,
+            "sync_request": 0,
+            "resync_detection": 4,
+            "sync_success": 0,
+            "rx_resynchronization": 0,
+            "rrc_fallback_setup": 0,
+            "reestablishment": 0,
+            "rrc_setup": 0,
+            "rrc_reconfiguration": 0,
+            "pdu_accept": 0,
+            "pbch_error": 0,
+            "fatal": 0
+          },
+          "events": [
+            {
+              "kind": "resync_detection",
+              "from_byte": 503214,
+              "to_byte": 503281,
+              "values": {
+                "pci": 0
+              }
+            },
+            {
+              "kind": "resync_detection",
+              "from_byte": 504518,
+              "to_byte": 504585,
+              "values": {
+                "pci": 0
+              }
+            },
+            {
+              "kind": "resync_detection",
+              "from_byte": 505822,
+              "to_byte": 505889,
+              "values": {
+                "pci": 0
+              }
+            },
+            {
+              "kind": "resync_detection",
+              "from_byte": 506403,
+              "to_byte": 506470,
+              "values": {
+                "pci": 0
+              }
+            }
+          ],
+          "event_limit_exceeded": false,
+          "parsed_to_byte": 506909,
+          "frequency_changes_hz": [],
+          "memory_kib_and_threads": {
+            "VmHWM": 1058320,
+            "VmRSS": 1058320,
+            "Threads": 32
+          },
+          "remote_unix": 1795426024.232013
+        },
+        {
+          "identity": {
+            "pid": 201091,
+            "start_ticks": 9935618,
+            "boot_id": "42c2dc66-99df-425f-ab86-a872befda4a5",
+            "executable": "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/nr-uesoftmodem",
+            "exe_sha256": "ee64cf51af3c9f515ab1385e96687b0a387b50e1cd5b44a726a67a401545febe",
+            "log_identity": [
+              66306,
+              100545593
+            ]
+          },
+          "log_from_offset": 506909,
+          "log_offset": 507636,
+          "log_size_observed": 507636,
+          "log_complete": true,
+          "event_schema": 2,
+          "event_counts": {
+            "t310": 0,
+            "idle": 0,
+            "sync_request": 0,
+            "resync_detection": 0,
+            "sync_success": 0,
+            "rx_resynchronization": 0,
+            "rrc_fallback_setup": 0,
+            "reestablishment": 0,
+            "rrc_setup": 0,
+            "rrc_reconfiguration": 0,
+            "pdu_accept": 0,
+            "pbch_error": 0,
+            "fatal": 0
+          },
+          "events": [],
+          "event_limit_exceeded": false,
+          "parsed_to_byte": 507636,
+          "frequency_changes_hz": [],
+          "memory_kib_and_threads": {
+            "VmHWM": 1058320,
+            "VmRSS": 1058320,
+            "Threads": 32
+          },
+          "remote_unix": 1795426024.3053262
+        },
+        {
+          "identity": {
+            "pid": 201091,
+            "start_ticks": 9935618,
+            "boot_id": "42c2dc66-99df-425f-ab86-a872befda4a5",
+            "executable": "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/nr-uesoftmodem",
+            "exe_sha256": "ee64cf51af3c9f515ab1385e96687b0a387b50e1cd5b44a726a67a401545febe",
+            "log_identity": [
+              66306,
+              100545593
+            ]
+          },
+          "log_from_offset": 507636,
+          "log_offset": 514737,
+          "log_size_observed": 514737,
+          "log_complete": true,
+          "event_schema": 2,
+          "event_counts": {
+            "t310": 0,
+            "idle": 0,
+            "sync_request": 0,
+            "resync_detection": 6,
+            "sync_success": 0,
+            "rx_resynchronization": 0,
+            "rrc_fallback_setup": 0,
+            "reestablishment": 0,
+            "rrc_setup": 0,
+            "rrc_reconfiguration": 0,
+            "pdu_accept": 0,
+            "pbch_error": 0,
+            "fatal": 0
+          },
+          "events": [
+            {
+              "kind": "resync_detection",
+              "from_byte": 507707,
+              "to_byte": 507774,
+              "values": {
+                "pci": 0
+              }
+            },
+            {
+              "kind": "resync_detection",
+              "from_byte": 509011,
+              "to_byte": 509078,
+              "values": {
+                "pci": 0
+              }
+            },
+            {
+              "kind": "resync_detection",
+              "from_byte": 510315,
+              "to_byte": 510382,
+              "values": {
+                "pci": 0
+              }
+            },
+            {
+              "kind": "resync_detection",
+              "from_byte": 511619,
+              "to_byte": 511686,
+              "values": {
+                "pci": 0
+              }
+            },
+            {
+              "kind": "resync_detection",
+              "from_byte": 512200,
+              "to_byte": 512267,
+              "values": {
+                "pci": 0
+              }
+            },
+            {
+              "kind": "resync_detection",
+              "from_byte": 513504,
+              "to_byte": 513571,
+              "values": {
+                "pci": 0
+              }
+            }
+          ],
+          "event_limit_exceeded": false,
+          "parsed_to_byte": 514737,
+          "frequency_changes_hz": [],
+          "memory_kib_and_threads": {
+            "VmHWM": 1058320,
+            "VmRSS": 1058320,
+            "Threads": 32
+          },
+          "remote_unix": 1795426029.3451128
+        },
+        {
+          "identity": {
+            "pid": 201091,
+            "start_ticks": 9935618,
+            "boot_id": "42c2dc66-99df-425f-ab86-a872befda4a5",
+            "executable": "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/nr-uesoftmodem",
+            "exe_sha256": "ee64cf51af3c9f515ab1385e96687b0a387b50e1cd5b44a726a67a401545febe",
+            "log_identity": [
+              66306,
+              100545593
+            ]
+          },
+          "log_from_offset": 514737,
+          "log_offset": 758209,
+          "log_size_observed": 758209,
+          "log_complete": true,
+          "event_schema": 2,
+          "event_counts": {
+            "t310": 0,
+            "idle": 0,
+            "sync_request": 0,
+            "resync_detection": 4,
+            "sync_success": 1,
+            "rx_resynchronization": 1,
+            "rrc_fallback_setup": 1,
+            "reestablishment": 1,
+            "rrc_setup": 2,
+            "rrc_reconfiguration": 2,
+            "pdu_accept": 1,
+            "pbch_error": 0,
+            "fatal": 0
+          },
+          "events": [
+            {
+              "kind": "resync_detection",
+              "from_byte": 514808,
+              "to_byte": 514875,
+              "values": {
+                "pci": 0
+              }
+            },
+            {
+              "kind": "resync_detection",
+              "from_byte": 516112,
+              "to_byte": 516179,
+              "values": {
+                "pci": 0
+              }
+            },
+            {
+              "kind": "resync_detection",
+              "from_byte": 517416,
+              "to_byte": 517483,
+              "values": {
+                "pci": 0
+              }
+            },
+            {
+              "kind": "resync_detection",
+              "from_byte": 518720,
+              "to_byte": 518787,
+              "values": {
+                "pci": 0
+              }
+            },
+            {
+              "kind": "sync_success",
+              "from_byte": 519619,
+              "to_byte": 519682,
+              "values": {
+                "hw_slot_offset": 36,
+                "carrier_offset_hz": -448
+              }
+            },
+            {
+              "kind": "rx_resynchronization",
+              "from_byte": 521554,
+              "to_byte": 521605,
+              "values": {
+                "samples": 1102175
+              }
+            },
+            {
+              "kind": "rrc_fallback_setup",
+              "from_byte": 526262,
+              "to_byte": 526346,
+              "values": {
+                "ue_id": 0
+              }
+            }
+          ],
+          "event_limit_exceeded": false,
+          "parsed_to_byte": 758209,
+          "frequency_changes_hz": [],
+          "memory_kib_and_threads": {
+            "VmHWM": 1059340,
+            "VmRSS": 1059340,
+            "Threads": 32
+          },
+          "remote_unix": 1795426034.4050817
+        }
+      ],
+      "before_probe": {
+        "local_unix": 1795425824.6097586,
+        "exit": 0,
+        "transmitted": 2,
+        "received": 2
+      },
+      "before": {
+        "identity": {
+          "pid": 201091,
+          "start_ticks": 9935618,
+          "boot_id": "42c2dc66-99df-425f-ab86-a872befda4a5",
+          "executable": "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/nr-uesoftmodem",
+          "exe_sha256": "ee64cf51af3c9f515ab1385e96687b0a387b50e1cd5b44a726a67a401545febe",
+          "log_identity": [
+            66306,
+            100545593
+          ]
+        },
+        "log_from_offset": 375610,
+        "log_offset": 416883,
+        "log_size_observed": 416883,
+        "log_complete": true,
+        "event_schema": 2,
+        "event_counts": {
+          "t310": 0,
+          "idle": 0,
+          "sync_request": 0,
+          "resync_detection": 0,
+          "sync_success": 0,
+          "rx_resynchronization": 0,
+          "rrc_fallback_setup": 0,
+          "reestablishment": 0,
+          "rrc_setup": 0,
+          "rrc_reconfiguration": 0,
+          "pdu_accept": 0,
+          "pbch_error": 0,
+          "fatal": 0
+        },
+        "events": [],
+        "event_limit_exceeded": false,
+        "parsed_to_byte": 416883,
+        "frequency_changes_hz": [],
+        "memory_kib_and_threads": {
+          "VmHWM": 976176,
+          "VmRSS": 976176,
+          "Threads": 32
+        },
+        "remote_unix": 1795425992.3480744
+      },
+      "stop": {
+        "case": "ulcap_recover200_332_20261123",
+        "supervisor_argv": [
+          "python3",
+          "/home/yuzhuo/fix_oran/hardware_migration_20261113/scripts/radio_session.py",
+          "gnb",
+          "ulcap_recover200_332_20261123",
+          "--seconds",
+          "480",
+          "--security",
+          "nea2",
+          "--driver",
+          "rebuilt",
+          "--rf-plan",
+          "n78-100mhz-inband-20261114",
+          "--packet-lead",
+          "64",
+          "--tx-backoff",
+          "26",
+          "--dl-min-mcs",
+          "0",
+          "--dl-max-mcs",
+          "17",
+          "--so101-ul-mcs-range",
+          "--so101-control-al4",
+          "--so101-idle-frame",
+          "--so101-two-al8",
+          "--ul-capacity-profile",
+          "ul5-al8x3-prb200-bler11-ra70",
+          "--ul-lower-band-only",
+          "--gnb-ul-outcome-diag",
+          "--gnb-rx-digital-shift",
+          "3",
+          "--tdd-profile",
+          "dl5ul4",
+          "--pdcp-reordering-ms",
+          "100",
+          "--min-rxtxtime",
+          "8",
+          "--burst-tx",
+          "--gnb-tpool-split",
+          "--mac-rate-diag",
+          "--harq-link-diag",
+          "--harq-link-stride",
+          "31",
+          "--dpdk-haswell",
+          "--rx-burst-limit",
+          "64",
+          "--verify-gnb-rx-burst",
+          "--siso-copy-mode",
+          "both",
+          "--gnb-rlc-poll-stage",
+          "rlc-poll-highest-v2-ul-dci-budget01",
+          "--gnb-rlc-poll-highest",
+          "--force-dl-64qam",
+          "--force-ul-64qam"
+        ],
+        "supervisor_start_ticks": 9926545,
+        "stopped_unix": 1795425825.3798246,
+        "session": {
+          "exit": 0,
+          "elapsed": 29.640772161990753,
+          "external_stop": true,
+          "no_restart": true
+        }
+      },
+      "outage_probe": {
+        "local_unix": 1795425829.5065475,
+        "exit": 1,
+        "transmitted": 3,
+        "received": 0
+      },
+      "actual_off_seconds": 30.000411900007748,
+      "before_restart": {
+        "identity": {
+          "pid": 201091,
+          "start_ticks": 9935618,
+          "boot_id": "42c2dc66-99df-425f-ab86-a872befda4a5",
+          "executable": "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/nr-uesoftmodem",
+          "exe_sha256": "ee64cf51af3c9f515ab1385e96687b0a387b50e1cd5b44a726a67a401545febe",
+          "log_identity": [
+            66306,
+            100545593
+          ]
+        },
+        "log_from_offset": 503143,
+        "log_offset": 506909,
+        "log_size_observed": 506913,
+        "log_complete": true,
+        "event_schema": 2,
+        "event_counts": {
+          "t310": 0,
+          "idle": 0,
+          "sync_request": 0,
+          "resync_detection": 4,
+          "sync_success": 0,
+          "rx_resynchronization": 0,
+          "rrc_fallback_setup": 0,
+          "reestablishment": 0,
+          "rrc_setup": 0,
+          "rrc_reconfiguration": 0,
+          "pdu_accept": 0,
+          "pbch_error": 0,
+          "fatal": 0
+        },
+        "events": [
+          {
+            "kind": "resync_detection",
+            "from_byte": 503214,
+            "to_byte": 503281,
+            "values": {
+              "pci": 0
+            }
+          },
+          {
+            "kind": "resync_detection",
+            "from_byte": 504518,
+            "to_byte": 504585,
+            "values": {
+              "pci": 0
+            }
+          },
+          {
+            "kind": "resync_detection",
+            "from_byte": 505822,
+            "to_byte": 505889,
+            "values": {
+              "pci": 0
+            }
+          },
+          {
+            "kind": "resync_detection",
+            "from_byte": 506403,
+            "to_byte": 506470,
+            "values": {
+              "pci": 0
+            }
+          }
+        ],
+        "event_limit_exceeded": false,
+        "parsed_to_byte": 506909,
+        "frequency_changes_hz": [],
+        "memory_kib_and_threads": {
+          "VmHWM": 1058320,
+          "VmRSS": 1058320,
+          "Threads": 32
+        },
+        "remote_unix": 1795426024.232013
+      },
+      "start": {
+        "case": "ulcap_recover200_332_20261123-g1",
+        "launcher_pid": 987959,
+        "launch_unix": 1795425855.4513204,
+        "supervisor_argv": [
+          "python3",
+          "/home/yuzhuo/fix_oran/hardware_migration_20261113/scripts/radio_session.py",
+          "gnb",
+          "ulcap_recover200_332_20261123-g1",
+          "--seconds",
+          "6900",
+          "--security",
+          "nea2",
+          "--driver",
+          "rebuilt",
+          "--rf-plan",
+          "n78-100mhz-inband-20261114",
+          "--packet-lead",
+          "64",
+          "--tx-backoff",
+          "26",
+          "--dl-min-mcs",
+          "0",
+          "--dl-max-mcs",
+          "17",
+          "--so101-ul-mcs-range",
+          "--so101-control-al4",
+          "--so101-idle-frame",
+          "--so101-two-al8",
+          "--ul-capacity-profile",
+          "ul5-al8x3-prb200-bler11-ra70",
+          "--ul-lower-band-only",
+          "--gnb-ul-outcome-diag",
+          "--gnb-rx-digital-shift",
+          "3",
+          "--tdd-profile",
+          "dl5ul4",
+          "--pdcp-reordering-ms",
+          "100",
+          "--min-rxtxtime",
+          "8",
+          "--burst-tx",
+          "--gnb-tpool-split",
+          "--mac-rate-diag",
+          "--harq-link-diag",
+          "--harq-link-stride",
+          "31",
+          "--dpdk-haswell",
+          "--rx-burst-limit",
+          "64",
+          "--verify-gnb-rx-burst",
+          "--siso-copy-mode",
+          "both",
+          "--gnb-rlc-poll-stage",
+          "rlc-poll-highest-v2-ul-dci-budget01",
+          "--gnb-rlc-poll-highest",
+          "--force-dl-64qam",
+          "--force-ul-64qam"
+        ]
+      },
+      "recovery_probes": [
+        {
+          "local_unix": 1795425859.612478,
+          "exit": 1,
+          "transmitted": 3,
+          "received": 0
+        },
+        {
+          "local_unix": 1795425864.6535776,
+          "exit": 1,
+          "transmitted": 3,
+          "received": 0
+        },
+        {
+          "local_unix": 1795425867.7293112,
+          "exit": 0,
+          "transmitted": 2,
+          "received": 2
+        }
+      ],
+      "recovery_wall_seconds": 11.192901500005974,
+      "ul_outcome_after_recovery": {
+        "state_verified": true,
+        "configuration_verified": true,
+        "case": "ulcap_recover200_332_20261123-g1",
+        "pid": 987970,
+        "start_ticks": 9932577,
+        "executable_sha256": "2910025cddd22730f58ff88e587890431d9bca48bd9355e0e90397b94a6c9612",
+        "actual_environment": {
+          "OAI_UL_OUTCOME_DIAG": "1"
+        },
+        "observed": {
+          "initialized": true,
+          "scope": "UL observation enabled; no CRC success/throughput claim",
+          "warmup_calls": 5000
+        },
+        "binding": {
+          "schema": 1,
+          "case": "ulcap_recover200_332_20261123-g1",
+          "mode": "bounded-ul-outcome-v1",
+          "files": {
+            "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/nr-softmodem": "2910025cddd22730f58ff88e587890431d9bca48bd9355e0e90397b94a6c9612",
+            "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/openair2/LAYER2/NR_MAC_gNB/gNB_scheduler_ulsch.c": "85ebe6657a858334c107e31770c9aff9b29814d1153109e24fd411cc34720ae7",
+            "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/openair2/LAYER2/NR_MAC_gNB/oai_ul_outcome_diag.h": "be05797d798c9113fe417e8a98a122ae640db7659965b6ddbd52bd509204a949"
+          },
+          "helper_sha256": "d1c3f9e68cc45d92e13077ecf19e86755ecfd8ed2a3dc9ef013336bda9a7851e",
+          "log_path": "/home/yuzhuo/fix_oran/hardware_migration_20261113/private/ulcap_recover200_332_20261123-g1/radio.log"
+        },
+        "log_identity": [
+          66310,
+          28713134
+        ],
+        "prefix_bytes": 30073,
+        "prefix_sha256": "1f7fc87250300f7514daf1532d007bd2b34f3c808c56591226ee491f5be135f0",
+        "shutdown_snapshot_required_for_bucket_analysis": true,
+        "cleanup_gate": false,
+        "ul_mcs_table_verification": {
+          "state_verified": true,
+          "binding": {
+            "expected_table_index": 0,
+            "schema": 1,
+            "case": "ulcap_recover200_332_20261123-g1",
+            "role": "gnb",
+            "mode": "native-ul-table0-v1",
+            "helper_sha256": "7e3676721d3d9a9024df193be3bdeb4ea9b644a84b42e0baab38f770873b4dd6",
+            "main_sha256": "2910025cddd22730f58ff88e587890431d9bca48bd9355e0e90397b94a6c9612",
+            "config_path": "/home/yuzhuo/fix_oran/hardware_migration_20261113/private/ulcap_recover200_332_20261123-g1/run.conf",
+            "config_sha256": "b7b31b91f82c8da34ec7bcaea2a195435309bb45451ea91c770d2745579a6638",
+            "force_UL256qam_off": 1,
+            "native_sources": {
+              "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/openair2/GNB_APP/gnb_config.c": "8532a4eb8c978be6bb7ed814225d46342ad1db70b785523c3ef337b8f94f5f71",
+              "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/openair2/GNB_APP/gnb_paramdef.h": "6db3f5dbf52382b0f613328ba40bfaf6cb1bfc4dde9c7f196dfb948dc54500cd",
+              "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/openair2/LAYER2/NR_MAC_gNB/nr_radio_config.c": "b3667aabc279c4af3ddbe1b18760f2b90e1a9ac4754b692f7c924039eafbcaa6",
+              "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/openair2/LAYER2/NR_MAC_COMMON/nr_mac_common.c": "8b765c9436a48882b57940eae1da82fa80f471e1ac8553bae5b3e699e5b63e7d"
+            }
+          },
+          "observed": {
+            "state_verified": true,
+            "actual_ul_table": 0,
+            "periodic_records": 3,
+            "rntis": [
+              55224
+            ],
+            "scope": "Native UL-specific MCS(table) print; not DL modulation or forced MCS proof"
+          },
+          "post_pdu": {
+            "state_verified": true,
+            "actual_ul_table": 0,
+            "periodic_records": 1,
+            "rntis": [
+              55224
+            ],
+            "scope": "Native UL-specific MCS(table) print; not DL modulation or forced MCS proof",
+            "after_pdu_gate_offset": 28707,
+            "new_periodic_records": 1
+          }
+        }
+      },
+      "receiver": {
+        "full_window": true,
+        "error": null,
+        "receiver_mbps": 66.73893256086058,
+        "receiver": {
+          "start": 0,
+          "end": 20.000878,
+          "seconds": 20.000878,
+          "bytes": 166854656,
+          "bits_per_second": 66738932.560860574,
+          "sender": false
+        },
+        "ue_route": [
+          {
+            "dst": "10.45.0.1",
+            "from": "10.45.0.44",
+            "dev": "oaitun_ue1",
+            "table": "9999",
+            "flags": [],
+            "uid": 1001,
+            "cache": []
+          }
+        ],
+        "gnb_route": [
+          {
+            "dst": "10.45.0.44",
+            "from": "10.45.0.1",
+            "dev": "ogstun",
+            "flags": [],
+            "uid": 1001,
+            "cache": []
+          }
+        ]
+      },
+      "after": {
+        "identity": {
+          "pid": 201091,
+          "start_ticks": 9935618,
+          "boot_id": "42c2dc66-99df-425f-ab86-a872befda4a5",
+          "executable": "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/nr-uesoftmodem",
+          "exe_sha256": "ee64cf51af3c9f515ab1385e96687b0a387b50e1cd5b44a726a67a401545febe",
+          "log_identity": [
+            66306,
+            100545593
+          ]
+        },
+        "log_from_offset": 758209,
+        "log_offset": 2853183,
+        "log_size_observed": 2853183,
+        "log_complete": true,
+        "event_schema": 2,
+        "event_counts": {
+          "t310": 0,
+          "idle": 0,
+          "sync_request": 0,
+          "resync_detection": 0,
+          "sync_success": 0,
+          "rx_resynchronization": 0,
+          "rrc_fallback_setup": 0,
+          "reestablishment": 0,
+          "rrc_setup": 0,
+          "rrc_reconfiguration": 0,
+          "pdu_accept": 0,
+          "pbch_error": 0,
+          "fatal": 0
+        },
+        "events": [],
+        "event_limit_exceeded": false,
+        "parsed_to_byte": 2853183,
+        "frequency_changes_hz": [],
+        "memory_kib_and_threads": {
+          "VmHWM": 1073108,
+          "VmRSS": 1073108,
+          "Threads": 32
+        },
+        "remote_unix": 1795426058.604258
+      },
+      "loss_events": {
+        "t310": 0,
+        "idle": 0,
+        "sync_request": 0,
+        "resync_detection": 47,
+        "sync_success": 1,
+        "rx_resynchronization": 1,
+        "rrc_fallback_setup": 1,
+        "reestablishment": 1,
+        "rrc_setup": 2,
+        "rrc_reconfiguration": 2,
+        "pdu_accept": 1,
+        "pbch_error": 75,
+        "fatal": 0
+      },
+      "resynchronization_evidence": {
+        "state_verified": true,
+        "errors": [],
+        "event_schema": 2,
+        "chain": {
+          "request_and_execution_start": {
+            "kind": "resync_detection",
+            "from_byte": 518720,
+            "to_byte": 518787,
+            "values": {
+              "pci": 0
+            }
+          },
+          "synchronization_success": {
+            "kind": "sync_success",
+            "from_byte": 519619,
+            "to_byte": 519682,
+            "values": {
+              "hw_slot_offset": 36,
+              "carrier_offset_hz": -448
+            }
+          },
+          "rx_realignment": {
+            "kind": "rx_resynchronization",
+            "from_byte": 521554,
+            "to_byte": 521605,
+            "values": {
+              "samples": 1102175
+            }
+          },
+          "received_rrc_setup_fallback": {
+            "kind": "rrc_fallback_setup",
+            "from_byte": 526262,
+            "to_byte": 526346,
+            "values": {
+              "ue_id": 0
+            }
+          }
+        },
+        "from_byte": 416883,
+        "restart_from_byte": 506909,
+        "to_byte": 2853183,
+        "same_ue_process": true,
+        "recovery_kind": "same-process resynchronization followed by new RRCSetup fallback",
+        "rrc_context_preserved": false,
+        "t310_expiry_required": false,
+        "scope": "gNB service outage/restart and same UE process recovery. Fresh security and DRB configuration must still pass separately; retained RRC context is not claimed."
+      },
+      "hardware_after_recovery": {
+        "state_verified": true,
+        "errors": [],
+        "records": [
+          {
+            "phase": "startup",
+            "state_verified": true,
+            "queued_target": 6,
+            "completed": 6,
+            "attempts": 6,
+            "retries": 0,
+            "mismatch_mask": 0,
+            "expected": {
+              "rx_hz": 3350820000,
+              "tx_hz": 3350820000,
+              "rate": 1,
+              "rx_gain": [
+                30,
+                30,
+                30,
+                30
+              ],
+              "tx_att": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "trigger": 31
+            },
+            "observed": {
+              "rx_hz": 3350820000,
+              "tx_hz": 3350820000,
+              "rate": 1,
+              "rx_gain": [
+                30,
+                30,
+                30,
+                30
+              ],
+              "tx_att": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "trigger": 31
+            }
+          }
+        ],
+        "require_frequency": false,
+        "scope": "Verified owned-main argv/env/RX-scale and nominal hardware replies. No direct proof of software estimator/rotator execution or accuracy.",
+        "mode": "software-FO1-fixedRX1",
+        "observed_rx_shifts": [
+          1
+        ],
+        "nominal_resets": 0,
+        "initial_sync_count": 2,
+        "last_initial_cfo_hz": -448,
+        "software_fo_launch_verification": {
+          "pid": 201091,
+          "start_ticks": 9935618,
+          "exe_sha256": "ee64cf51af3c9f515ab1385e96687b0a387b50e1cd5b44a726a67a401545febe",
+          "actual_argv_and_environment_verified": true,
+          "fixed_rx_shift": 1,
+          "log_identity": [
+            66306,
+            100545593
+          ]
+        },
+        "sync_private_iq_gain_verification": {
+          "state_verified": true,
+          "errors": [],
+          "mode": "sync-private-copy-headroom-x4-business-rx1",
+          "operations": [
+            {
+              "requested_gain": 4,
+              "gain": 4,
+              "samples": 2457600,
+              "clipped_components": 0,
+              "components": 4915200,
+              "input_rx_shift": 1,
+              "effective_shift": 3,
+              "peak_input": 1714,
+              "peak_output": 6856,
+              "antenna": 0,
+              "gscn": 0
+            },
+            {
+              "requested_gain": 4,
+              "gain": 4,
+              "samples": 2457600,
+              "clipped_components": 0,
+              "components": 4915200,
+              "input_rx_shift": 1,
+              "effective_shift": 3,
+              "peak_input": 1956,
+              "peak_output": 7824,
+              "antenna": 0,
+              "gscn": 0
+            },
+            {
+              "requested_gain": 4,
+              "gain": 4,
+              "samples": 2457600,
+              "clipped_components": 0,
+              "components": 4915200,
+              "input_rx_shift": 1,
+              "effective_shift": 3,
+              "peak_input": 2008,
+              "peak_output": 8032,
+              "antenna": 0,
+              "gscn": 0
+            },
+            {
+              "requested_gain": 4,
+              "gain": 4,
+              "samples": 2457600,
+              "clipped_components": 0,
+              "components": 4915200,
+              "input_rx_shift": 1,
+              "effective_shift": 3,
+              "peak_input": 1928,
+              "peak_output": 7712,
+              "antenna": 0,
+              "gscn": 0
+            },
+            {
+              "requested_gain": 4,
+              "gain": 4,
+              "samples": 2457600,
+              "clipped_components": 0,
+              "components": 4915200,
+              "input_rx_shift": 1,
+              "effective_shift": 3,
+              "peak_input": 2134,
+              "peak_output": 8536,
+              "antenna": 0,
+              "gscn": 0
+            },
+            {
+              "requested_gain": 4,
+              "gain": 4,
+              "samples": 2457600,
+              "clipped_components": 0,
+              "components": 4915200,
+              "input_rx_shift": 1,
+              "effective_shift": 3,
+              "peak_input": 1774,
+              "peak_output": 7096,
+              "antenna": 0,
+              "gscn": 0
+            },
+            {
+              "requested_gain": 4,
+              "gain": 4,
+              "samples": 2457600,
+              "clipped_components": 0,
+              "components": 4915200,
+              "input_rx_shift": 1,
+              "effective_shift": 3,
+              "peak_input": 2112,
+              "peak_output": 8448,
+              "antenna": 0,
+              "gscn": 0
+            },
+            {
+              "requested_gain": 4,
+              "gain": 4,
+              "samples": 2457600,
+              "clipped_components": 0,
+              "components": 4915200,
+              "input_rx_shift": 1,
+              "effective_shift": 3,
+              "peak_input": 1548,
+              "peak_output": 6192,
+              "antenna": 0,
+              "gscn": 0
+            },
+            {
+              "requested_gain": 4,
+              "gain": 4,
+              "samples": 2457600,
+              "clipped_components": 0,
+              "components": 4915200,
+              "input_rx_shift": 1,
+              "effective_shift": 3,
+              "peak_input": 1140,
+              "peak_output": 4560,
+              "antenna": 0,
+              "gscn": 0
+            },
+            {
+              "requested_gain": 4,
+              "gain": 4,
+              "samples": 2457600,
+              "clipped_components": 0,
+              "components": 4915200,
+              "input_rx_shift": 1,
+              "effective_shift": 3,
+              "peak_input": 1160,
+              "peak_output": 4640,
+              "antenna": 0,
+              "gscn": 0
+            },
+            {
+              "requested_gain": 4,
+              "gain": 4,
+              "samples": 2457600,
+              "clipped_components": 0,
+              "components": 4915200,
+              "input_rx_shift": 1,
+              "effective_shift": 3,
+              "peak_input": 1168,
+              "peak_output": 4672,
+              "antenna": 0,
+              "gscn": 0
+            },
+            {
+              "requested_gain": 4,
+              "gain": 4,
+              "samples": 2457600,
+              "clipped_components": 0,
+              "components": 4915200,
+              "input_rx_shift": 1,
+              "effective_shift": 3,
+              "peak_input": 2038,
+              "peak_output": 8152,
+              "antenna": 0,
+              "gscn": 0
+            },
+            {
+              "requested_gain": 4,
+              "gain": 4,
+              "samples": 2457600,
+              "clipped_components": 0,
+              "components": 4915200,
+              "input_rx_shift": 1,
+              "effective_shift": 3,
+              "peak_input": 1750,
+              "peak_output": 7000,
+              "antenna": 0,
+              "gscn": 0
+            },
+            {
+              "requested_gain": 4,
+              "gain": 4,
+              "samples": 2457600,
+              "clipped_components": 0,
+              "components": 4915200,
+              "input_rx_shift": 1,
+              "effective_shift": 3,
+              "peak_input": 1986,
+              "peak_output": 7944,
+              "antenna": 0,
+              "gscn": 0
+            },
+            {
+              "requested_gain": 4,
+              "gain": 4,
+              "samples": 2457600,
+              "clipped_components": 0,
+              "components": 4915200,
+              "input_rx_shift": 1,
+              "effective_shift": 3,
+              "peak_input": 2034,
+              "peak_output": 8136,
+              "antenna": 0,
+              "gscn": 0
+            },
+            {
+              "requested_gain": 4,
+              "gain": 4,
+              "samples": 2457600,
+              "clipped_components": 0,
+              "components": 4915200,
+              "input_rx_shift": 1,
+              "effective_shift": 3,
+              "peak_input": 1986,
+              "peak_output": 7944,
+              "antenna": 0,
+              "gscn": 0
+            },
+            {
+              "requested_gain": 4,
+              "gain": 4,
+              "samples": 2457600,
+              "clipped_components": 0,
+              "components": 4915200,
+              "input_rx_shift": 1,
+              "effective_shift": 3,
+              "peak_input": 2090,
+              "peak_output": 8360,
+              "antenna": 0,
+              "gscn": 0
+            },
+            {
+              "requested_gain": 4,
+              "gain": 4,
+              "samples": 2457600,
+              "clipped_components": 0,
+              "components": 4915200,
+              "input_rx_shift": 1,
+              "effective_shift": 3,
+              "peak_input": 1168,
+              "peak_output": 4672,
+              "antenna": 0,
+              "gscn": 0
+            },
+            {
+              "requested_gain": 4,
+              "gain": 4,
+              "samples": 2457600,
+              "clipped_components": 0,
+              "components": 4915200,
+              "input_rx_shift": 1,
+              "effective_shift": 3,
+              "peak_input": 2026,
+              "peak_output": 8104,
+              "antenna": 0,
+              "gscn": 0
+            },
+            {
+              "requested_gain": 4,
+              "gain": 4,
+              "samples": 2457600,
+              "clipped_components": 0,
+              "components": 4915200,
+              "input_rx_shift": 1,
+              "effective_shift": 3,
+              "peak_input": 1078,
+              "peak_output": 4312,
+              "antenna": 0,
+              "gscn": 0
+            },
+            {
+              "requested_gain": 4,
+              "gain": 4,
+              "samples": 2457600,
+              "clipped_components": 0,
+              "components": 4915200,
+              "input_rx_shift": 1,
+              "effective_shift": 3,
+              "peak_input": 1394,
+              "peak_output": 5576,
+              "antenna": 0,
+              "gscn": 0
+            },
+            {
+              "requested_gain": 4,
+              "gain": 4,
+              "samples": 2457600,
+              "clipped_components": 0,
+              "components": 4915200,
+              "input_rx_shift": 1,
+              "effective_shift": 3,
+              "peak_input": 2196,
+              "peak_output": 8784,
+              "antenna": 0,
+              "gscn": 0
+            },
+            {
+              "requested_gain": 4,
+              "gain": 4,
+              "samples": 2457600,
+              "clipped_components": 0,
+              "components": 4915200,
+              "input_rx_shift": 1,
+              "effective_shift": 3,
+              "peak_input": 1256,
+              "peak_output": 5024,
+              "antenna": 0,
+              "gscn": 0
+            },
+            {
+              "requested_gain": 4,
+              "gain": 4,
+              "samples": 2457600,
+              "clipped_components": 0,
+              "components": 4915200,
+              "input_rx_shift": 1,
+              "effective_shift": 3,
+              "peak_input": 1982,
+              "peak_output": 7928,
+              "antenna": 0,
+              "gscn": 0
+            },
+            {
+              "requested_gain": 4,
+              "gain": 4,
+              "samples": 2457600,
+              "clipped_components": 0,
+              "components": 4915200,
+              "input_rx_shift": 1,
+              "effective_shift": 3,
+              "peak_input": 1498,
+              "peak_output": 5992,
+              "antenna": 0,
+              "gscn": 0
+            },
+            {
+              "requested_gain": 4,
+              "gain": 4,
+              "samples": 2457600,
+              "clipped_components": 0,
+              "components": 4915200,
+              "input_rx_shift": 1,
+              "effective_shift": 3,
+              "peak_input": 2140,
+              "peak_output": 8560,
+              "antenna": 0,
+              "gscn": 0
+            },
+            {
+              "requested_gain": 4,
+              "gain": 4,
+              "samples": 2457600,
+              "clipped_components": 0,
+              "components": 4915200,
+              "input_rx_shift": 1,
+              "effective_shift": 3,
+              "peak_input": 1910,
+              "peak_output": 7640,
+              "antenna": 0,
+              "gscn": 0
+            },
+            {
+              "requested_gain": 4,
+              "gain": 4,
+              "samples": 2457600,
+              "clipped_components": 0,
+              "components": 4915200,
+              "input_rx_shift": 1,
+              "effective_shift": 3,
+              "peak_input": 2006,
+              "peak_output": 8024,
+              "antenna": 0,
+              "gscn": 0
+            },
+            {
+              "requested_gain": 4,
+              "gain": 4,
+              "samples": 2457600,
+              "clipped_components": 0,
+              "components": 4915200,
+              "input_rx_shift": 1,
+              "effective_shift": 3,
+              "peak_input": 1860,
+              "peak_output": 7440,
+              "antenna": 0,
+              "gscn": 0
+            },
+            {
+              "requested_gain": 4,
+              "gain": 4,
+              "samples": 2457600,
+              "clipped_components": 0,
+              "components": 4915200,
+              "input_rx_shift": 1,
+              "effective_shift": 3,
+              "peak_input": 1768,
+              "peak_output": 7072,
+              "antenna": 0,
+              "gscn": 0
+            },
+            {
+              "requested_gain": 4,
+              "gain": 4,
+              "samples": 2457600,
+              "clipped_components": 0,
+              "components": 4915200,
+              "input_rx_shift": 1,
+              "effective_shift": 3,
+              "peak_input": 2044,
+              "peak_output": 8176,
+              "antenna": 0,
+              "gscn": 0
+            },
+            {
+              "requested_gain": 4,
+              "gain": 4,
+              "samples": 2457600,
+              "clipped_components": 0,
+              "components": 4915200,
+              "input_rx_shift": 1,
+              "effective_shift": 3,
+              "peak_input": 1618,
+              "peak_output": 6472,
+              "antenna": 0,
+              "gscn": 0
+            },
+            {
+              "requested_gain": 4,
+              "gain": 4,
+              "samples": 2457600,
+              "clipped_components": 0,
+              "components": 4915200,
+              "input_rx_shift": 1,
+              "effective_shift": 3,
+              "peak_input": 1712,
+              "peak_output": 6848,
+              "antenna": 0,
+              "gscn": 0
+            },
+            {
+              "requested_gain": 4,
+              "gain": 4,
+              "samples": 2457600,
+              "clipped_components": 0,
+              "components": 4915200,
+              "input_rx_shift": 1,
+              "effective_shift": 3,
+              "peak_input": 1940,
+              "peak_output": 7760,
+              "antenna": 0,
+              "gscn": 0
+            },
+            {
+              "requested_gain": 4,
+              "gain": 4,
+              "samples": 2457600,
+              "clipped_components": 0,
+              "components": 4915200,
+              "input_rx_shift": 1,
+              "effective_shift": 3,
+              "peak_input": 1500,
+              "peak_output": 6000,
+              "antenna": 0,
+              "gscn": 0
+            },
+            {
+              "requested_gain": 4,
+              "gain": 4,
+              "samples": 2457600,
+              "clipped_components": 0,
+              "components": 4915200,
+              "input_rx_shift": 1,
+              "effective_shift": 3,
+              "peak_input": 2064,
+              "peak_output": 8256,
+              "antenna": 0,
+              "gscn": 0
+            },
+            {
+              "requested_gain": 4,
+              "gain": 4,
+              "samples": 2457600,
+              "clipped_components": 0,
+              "components": 4915200,
+              "input_rx_shift": 1,
+              "effective_shift": 3,
+              "peak_input": 1974,
+              "peak_output": 7896,
+              "antenna": 0,
+              "gscn": 0
+            },
+            {
+              "requested_gain": 4,
+              "gain": 4,
+              "samples": 2457600,
+              "clipped_components": 0,
+              "components": 4915200,
+              "input_rx_shift": 1,
+              "effective_shift": 3,
+              "peak_input": 2098,
+              "peak_output": 8392,
+              "antenna": 0,
+              "gscn": 0
+            },
+            {
+              "requested_gain": 4,
+              "gain": 4,
+              "samples": 2457600,
+              "clipped_components": 0,
+              "components": 4915200,
+              "input_rx_shift": 1,
+              "effective_shift": 3,
+              "peak_input": 2032,
+              "peak_output": 8128,
+              "antenna": 0,
+              "gscn": 0
+            },
+            {
+              "requested_gain": 4,
+              "gain": 4,
+              "samples": 2457600,
+              "clipped_components": 0,
+              "components": 4915200,
+              "input_rx_shift": 1,
+              "effective_shift": 3,
+              "peak_input": 2080,
+              "peak_output": 8320,
+              "antenna": 0,
+              "gscn": 0
+            },
+            {
+              "requested_gain": 4,
+              "gain": 4,
+              "samples": 2457600,
+              "clipped_components": 0,
+              "components": 4915200,
+              "input_rx_shift": 1,
+              "effective_shift": 3,
+              "peak_input": 1968,
+              "peak_output": 7872,
+              "antenna": 0,
+              "gscn": 0
+            },
+            {
+              "requested_gain": 4,
+              "gain": 4,
+              "samples": 2457600,
+              "clipped_components": 0,
+              "components": 4915200,
+              "input_rx_shift": 1,
+              "effective_shift": 3,
+              "peak_input": 1574,
+              "peak_output": 6296,
+              "antenna": 0,
+              "gscn": 0
+            },
+            {
+              "requested_gain": 4,
+              "gain": 4,
+              "samples": 2457600,
+              "clipped_components": 0,
+              "components": 4915200,
+              "input_rx_shift": 1,
+              "effective_shift": 3,
+              "peak_input": 1850,
+              "peak_output": 7400,
+              "antenna": 0,
+              "gscn": 0
+            },
+            {
+              "requested_gain": 4,
+              "gain": 4,
+              "samples": 2457600,
+              "clipped_components": 0,
+              "components": 4915200,
+              "input_rx_shift": 1,
+              "effective_shift": 3,
+              "peak_input": 1790,
+              "peak_output": 7160,
+              "antenna": 0,
+              "gscn": 0
+            },
+            {
+              "requested_gain": 4,
+              "gain": 4,
+              "samples": 2457600,
+              "clipped_components": 0,
+              "components": 4915200,
+              "input_rx_shift": 1,
+              "effective_shift": 3,
+              "peak_input": 1084,
+              "peak_output": 4336,
+              "antenna": 0,
+              "gscn": 0
+            },
+            {
+              "requested_gain": 4,
+              "gain": 4,
+              "samples": 2457600,
+              "clipped_components": 0,
+              "components": 4915200,
+              "input_rx_shift": 1,
+              "effective_shift": 3,
+              "peak_input": 1904,
+              "peak_output": 7616,
+              "antenna": 0,
+              "gscn": 0
+            },
+            {
+              "requested_gain": 4,
+              "gain": 4,
+              "samples": 2457600,
+              "clipped_components": 0,
+              "components": 4915200,
+              "input_rx_shift": 1,
+              "effective_shift": 3,
+              "peak_input": 2192,
+              "peak_output": 8768,
+              "antenna": 0,
+              "gscn": 0
+            },
+            {
+              "requested_gain": 4,
+              "gain": 4,
+              "samples": 2457600,
+              "clipped_components": 0,
+              "components": 4915200,
+              "input_rx_shift": 1,
+              "effective_shift": 3,
+              "peak_input": 2002,
+              "peak_output": 8008,
+              "antenna": 0,
+              "gscn": 0
+            }
+          ],
+          "scope": "Observed integer scaling and clipping count; not RF SNR, CRC or connection proof",
+          "identity": {
+            "pid": 201091,
+            "start_ticks": 9935618,
+            "main_sha256": "ee64cf51af3c9f515ab1385e96687b0a387b50e1cd5b44a726a67a401545febe"
+          }
+        },
+        "prach_digital_reference_verification": {
+          "state_verified": true,
+          "errors": [],
+          "mode": "prach-digital-reference-v1",
+          "q15_coefficient": 128,
+          "initializations": [
+            {
+              "enabled": 1,
+              "q15_coefficient": 128,
+              "requested_dbm_unchanged": 1,
+              "calibrated_rf_dbm": 0
+            }
+          ],
+          "calls": [
+            {
+              "record": 1,
+              "frame": 599,
+              "slot": 19,
+              "preamble": 47,
+              "requested_dbm": -42,
+              "q15_coefficient": 128
+            },
+            {
+              "record": 2,
+              "frame": 281,
+              "slot": 19,
+              "preamble": 0,
+              "requested_dbm": -20,
+              "q15_coefficient": 128
+            },
+            {
+              "record": 3,
+              "frame": 283,
+              "slot": 19,
+              "preamble": 26,
+              "requested_dbm": -18,
+              "q15_coefficient": 128
+            },
+            {
+              "record": 4,
+              "frame": 285,
+              "slot": 19,
+              "preamble": 32,
+              "requested_dbm": -17,
+              "q15_coefficient": 128
+            },
+            {
+              "record": 5,
+              "frame": 287,
+              "slot": 19,
+              "preamble": 6,
+              "requested_dbm": -15,
+              "q15_coefficient": 128
+            },
+            {
+              "record": 6,
+              "frame": 289,
+              "slot": 19,
+              "preamble": 25,
+              "requested_dbm": -12,
+              "q15_coefficient": 128
+            },
+            {
+              "record": 7,
+              "frame": 291,
+              "slot": 19,
+              "preamble": 49,
+              "requested_dbm": -10,
+              "q15_coefficient": 128
+            },
+            {
+              "record": 8,
+              "frame": 293,
+              "slot": 19,
+              "preamble": 53,
+              "requested_dbm": -9,
+              "q15_coefficient": 128
+            },
+            {
+              "record": 9,
+              "frame": 295,
+              "slot": 19,
+              "preamble": 25,
+              "requested_dbm": -7,
+              "q15_coefficient": 128
+            },
+            {
+              "record": 10,
+              "frame": 297,
+              "slot": 19,
+              "preamble": 31,
+              "requested_dbm": -4,
+              "q15_coefficient": 128
+            },
+            {
+              "record": 11,
+              "frame": 299,
+              "slot": 19,
+              "preamble": 41,
+              "requested_dbm": -3,
+              "q15_coefficient": 128
+            },
+            {
+              "record": 12,
+              "frame": 137,
+              "slot": 19,
+              "preamble": 53,
+              "requested_dbm": -42,
+              "q15_coefficient": 128
+            }
+          ],
+          "actual_generator_call_observed": true,
+          "requested_dbm_unchanged": true,
+          "calibrated_rf_dbm": false,
+          "scope": "Registered generator selection and bounded call records; not calibrated RF power, ramping, airtime or gNB reception proof",
+          "identity": {
+            "pid": 201091,
+            "start_ticks": 9935618,
+            "main_sha256": "ee64cf51af3c9f515ab1385e96687b0a387b50e1cd5b44a726a67a401545febe"
+          }
+        },
+        "fo_phase_continuous_verification": {
+          "state_verified": true,
+          "errors": [],
+          "mode": "phase-continuous-block-fo-v1",
+          "initializations": 1,
+          "function_branch_observed": true,
+          "scope": "Registered within-call digital oscillator branch; no proof of CFO estimate accuracy, global cross-call continuity, RF EVM, calibrated power, or successful decoding",
+          "identity": {
+            "pid": 201091,
+            "start_ticks": 9935618,
+            "main_sha256": "ee64cf51af3c9f515ab1385e96687b0a387b50e1cd5b44a726a67a401545febe"
+          },
+          "required_prach_execution_verified": true
+        },
+        "private_llr_disabled_verification": {
+          "state_verified": true,
+          "identity": {
+            "pid": 201091,
+            "start_ticks": 9935618,
+            "main_sha256": "ee64cf51af3c9f515ab1385e96687b0a387b50e1cd5b44a726a67a401545febe"
+          },
+          "actual_capture_env_absent": true,
+          "capture_ready_log_absent": true,
+          "collector_absence_checked": false,
+          "matched_no_HARQ_OFF_baseline": false,
+          "collector_candidates": null,
+          "limit": "Collector absence is asserted only without HARQ trace; no binary/time equivalence is claimed."
+        },
+        "worker_verification": {
+          "profile": "e6",
+          "expected": [
+            6,
+            8,
+            10,
+            13,
+            14,
+            15
+          ],
+          "actual": [
+            {
+              "index": 0,
+              "cpu_name": 6,
+              "affinity": [
+                6
+              ],
+              "scheduler": 2,
+              "priority": 97
+            },
+            {
+              "index": 1,
+              "cpu_name": 8,
+              "affinity": [
+                8
+              ],
+              "scheduler": 2,
+              "priority": 97
+            },
+            {
+              "index": 2,
+              "cpu_name": 10,
+              "affinity": [
+                10
+              ],
+              "scheduler": 2,
+              "priority": 97
+            },
+            {
+              "index": 3,
+              "cpu_name": 13,
+              "affinity": [
+                13
+              ],
+              "scheduler": 2,
+              "priority": 97
+            },
+            {
+              "index": 4,
+              "cpu_name": 14,
+              "affinity": [
+                14
+              ],
+              "scheduler": 2,
+              "priority": 97
+            },
+            {
+              "index": 5,
+              "cpu_name": 15,
+              "affinity": [
+                15
+              ],
+              "scheduler": 2,
+              "priority": 97
+            }
+          ],
+          "actors": [
+            {
+              "comm": "DL__actor",
+              "affinity": [
+                6,
+                7,
+                8,
+                9,
+                10,
+                11
+              ],
+              "scheduler": 2,
+              "priority": 97
+            },
+            {
+              "comm": "DL__actor",
+              "affinity": [
+                6,
+                7,
+                8,
+                9,
+                10,
+                11
+              ],
+              "scheduler": 2,
+              "priority": 97
+            },
+            {
+              "comm": "DL__actor",
+              "affinity": [
+                6,
+                7,
+                8,
+                9,
+                10,
+                11
+              ],
+              "scheduler": 2,
+              "priority": 97
+            },
+            {
+              "comm": "DL__actor",
+              "affinity": [
+                6,
+                7,
+                8,
+                9,
+                10,
+                11
+              ],
+              "scheduler": 2,
+              "priority": 97
+            },
+            {
+              "comm": "UL__actor",
+              "affinity": [
+                6,
+                7,
+                8,
+                9,
+                10,
+                11
+              ],
+              "scheduler": 2,
+              "priority": 97
+            },
+            {
+              "comm": "UL__actor",
+              "affinity": [
+                6,
+                7,
+                8,
+                9,
+                10,
+                11
+              ],
+              "scheduler": 2,
+              "priority": 97
+            }
+          ],
+          "actors_verified": true,
+          "verified": true
+        },
+        "ldpc_input_shift_verification": {
+          "expected": 0,
+          "observed": [
+            0
+          ],
+          "verified": true,
+          "mapped_library": "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/libldpc.so",
+          "library_sha256": "1d44cd37714273e53a18428654c776df945536c8ccf40e6f91f1656223a53af5"
+        },
+        "paired_tx_layout_enabled": true,
+        "case": "ulcap_recover200_332_20261123"
+      },
+      "sync_gain_after_recovery": {
+        "state_verified": true,
+        "errors": [],
+        "mode": "sync-private-copy-headroom-x4-business-rx1",
+        "operations": [
+          {
+            "requested_gain": 4,
+            "gain": 4,
+            "samples": 2457600,
+            "clipped_components": 0,
+            "components": 4915200,
+            "input_rx_shift": 1,
+            "effective_shift": 3,
+            "peak_input": 1956,
+            "peak_output": 7824,
+            "antenna": 0,
+            "gscn": 0
+          },
+          {
+            "requested_gain": 4,
+            "gain": 4,
+            "samples": 2457600,
+            "clipped_components": 0,
+            "components": 4915200,
+            "input_rx_shift": 1,
+            "effective_shift": 3,
+            "peak_input": 2008,
+            "peak_output": 8032,
+            "antenna": 0,
+            "gscn": 0
+          },
+          {
+            "requested_gain": 4,
+            "gain": 4,
+            "samples": 2457600,
+            "clipped_components": 0,
+            "components": 4915200,
+            "input_rx_shift": 1,
+            "effective_shift": 3,
+            "peak_input": 1928,
+            "peak_output": 7712,
+            "antenna": 0,
+            "gscn": 0
+          },
+          {
+            "requested_gain": 4,
+            "gain": 4,
+            "samples": 2457600,
+            "clipped_components": 0,
+            "components": 4915200,
+            "input_rx_shift": 1,
+            "effective_shift": 3,
+            "peak_input": 2134,
+            "peak_output": 8536,
+            "antenna": 0,
+            "gscn": 0
+          },
+          {
+            "requested_gain": 4,
+            "gain": 4,
+            "samples": 2457600,
+            "clipped_components": 0,
+            "components": 4915200,
+            "input_rx_shift": 1,
+            "effective_shift": 3,
+            "peak_input": 1774,
+            "peak_output": 7096,
+            "antenna": 0,
+            "gscn": 0
+          },
+          {
+            "requested_gain": 4,
+            "gain": 4,
+            "samples": 2457600,
+            "clipped_components": 0,
+            "components": 4915200,
+            "input_rx_shift": 1,
+            "effective_shift": 3,
+            "peak_input": 2112,
+            "peak_output": 8448,
+            "antenna": 0,
+            "gscn": 0
+          },
+          {
+            "requested_gain": 4,
+            "gain": 4,
+            "samples": 2457600,
+            "clipped_components": 0,
+            "components": 4915200,
+            "input_rx_shift": 1,
+            "effective_shift": 3,
+            "peak_input": 1548,
+            "peak_output": 6192,
+            "antenna": 0,
+            "gscn": 0
+          },
+          {
+            "requested_gain": 4,
+            "gain": 4,
+            "samples": 2457600,
+            "clipped_components": 0,
+            "components": 4915200,
+            "input_rx_shift": 1,
+            "effective_shift": 3,
+            "peak_input": 1140,
+            "peak_output": 4560,
+            "antenna": 0,
+            "gscn": 0
+          },
+          {
+            "requested_gain": 4,
+            "gain": 4,
+            "samples": 2457600,
+            "clipped_components": 0,
+            "components": 4915200,
+            "input_rx_shift": 1,
+            "effective_shift": 3,
+            "peak_input": 1160,
+            "peak_output": 4640,
+            "antenna": 0,
+            "gscn": 0
+          },
+          {
+            "requested_gain": 4,
+            "gain": 4,
+            "samples": 2457600,
+            "clipped_components": 0,
+            "components": 4915200,
+            "input_rx_shift": 1,
+            "effective_shift": 3,
+            "peak_input": 1168,
+            "peak_output": 4672,
+            "antenna": 0,
+            "gscn": 0
+          },
+          {
+            "requested_gain": 4,
+            "gain": 4,
+            "samples": 2457600,
+            "clipped_components": 0,
+            "components": 4915200,
+            "input_rx_shift": 1,
+            "effective_shift": 3,
+            "peak_input": 2038,
+            "peak_output": 8152,
+            "antenna": 0,
+            "gscn": 0
+          },
+          {
+            "requested_gain": 4,
+            "gain": 4,
+            "samples": 2457600,
+            "clipped_components": 0,
+            "components": 4915200,
+            "input_rx_shift": 1,
+            "effective_shift": 3,
+            "peak_input": 1750,
+            "peak_output": 7000,
+            "antenna": 0,
+            "gscn": 0
+          },
+          {
+            "requested_gain": 4,
+            "gain": 4,
+            "samples": 2457600,
+            "clipped_components": 0,
+            "components": 4915200,
+            "input_rx_shift": 1,
+            "effective_shift": 3,
+            "peak_input": 1986,
+            "peak_output": 7944,
+            "antenna": 0,
+            "gscn": 0
+          },
+          {
+            "requested_gain": 4,
+            "gain": 4,
+            "samples": 2457600,
+            "clipped_components": 0,
+            "components": 4915200,
+            "input_rx_shift": 1,
+            "effective_shift": 3,
+            "peak_input": 2034,
+            "peak_output": 8136,
+            "antenna": 0,
+            "gscn": 0
+          },
+          {
+            "requested_gain": 4,
+            "gain": 4,
+            "samples": 2457600,
+            "clipped_components": 0,
+            "components": 4915200,
+            "input_rx_shift": 1,
+            "effective_shift": 3,
+            "peak_input": 1986,
+            "peak_output": 7944,
+            "antenna": 0,
+            "gscn": 0
+          },
+          {
+            "requested_gain": 4,
+            "gain": 4,
+            "samples": 2457600,
+            "clipped_components": 0,
+            "components": 4915200,
+            "input_rx_shift": 1,
+            "effective_shift": 3,
+            "peak_input": 2090,
+            "peak_output": 8360,
+            "antenna": 0,
+            "gscn": 0
+          },
+          {
+            "requested_gain": 4,
+            "gain": 4,
+            "samples": 2457600,
+            "clipped_components": 0,
+            "components": 4915200,
+            "input_rx_shift": 1,
+            "effective_shift": 3,
+            "peak_input": 1168,
+            "peak_output": 4672,
+            "antenna": 0,
+            "gscn": 0
+          },
+          {
+            "requested_gain": 4,
+            "gain": 4,
+            "samples": 2457600,
+            "clipped_components": 0,
+            "components": 4915200,
+            "input_rx_shift": 1,
+            "effective_shift": 3,
+            "peak_input": 2026,
+            "peak_output": 8104,
+            "antenna": 0,
+            "gscn": 0
+          },
+          {
+            "requested_gain": 4,
+            "gain": 4,
+            "samples": 2457600,
+            "clipped_components": 0,
+            "components": 4915200,
+            "input_rx_shift": 1,
+            "effective_shift": 3,
+            "peak_input": 1078,
+            "peak_output": 4312,
+            "antenna": 0,
+            "gscn": 0
+          },
+          {
+            "requested_gain": 4,
+            "gain": 4,
+            "samples": 2457600,
+            "clipped_components": 0,
+            "components": 4915200,
+            "input_rx_shift": 1,
+            "effective_shift": 3,
+            "peak_input": 1394,
+            "peak_output": 5576,
+            "antenna": 0,
+            "gscn": 0
+          },
+          {
+            "requested_gain": 4,
+            "gain": 4,
+            "samples": 2457600,
+            "clipped_components": 0,
+            "components": 4915200,
+            "input_rx_shift": 1,
+            "effective_shift": 3,
+            "peak_input": 2196,
+            "peak_output": 8784,
+            "antenna": 0,
+            "gscn": 0
+          },
+          {
+            "requested_gain": 4,
+            "gain": 4,
+            "samples": 2457600,
+            "clipped_components": 0,
+            "components": 4915200,
+            "input_rx_shift": 1,
+            "effective_shift": 3,
+            "peak_input": 1256,
+            "peak_output": 5024,
+            "antenna": 0,
+            "gscn": 0
+          },
+          {
+            "requested_gain": 4,
+            "gain": 4,
+            "samples": 2457600,
+            "clipped_components": 0,
+            "components": 4915200,
+            "input_rx_shift": 1,
+            "effective_shift": 3,
+            "peak_input": 1982,
+            "peak_output": 7928,
+            "antenna": 0,
+            "gscn": 0
+          },
+          {
+            "requested_gain": 4,
+            "gain": 4,
+            "samples": 2457600,
+            "clipped_components": 0,
+            "components": 4915200,
+            "input_rx_shift": 1,
+            "effective_shift": 3,
+            "peak_input": 1498,
+            "peak_output": 5992,
+            "antenna": 0,
+            "gscn": 0
+          },
+          {
+            "requested_gain": 4,
+            "gain": 4,
+            "samples": 2457600,
+            "clipped_components": 0,
+            "components": 4915200,
+            "input_rx_shift": 1,
+            "effective_shift": 3,
+            "peak_input": 2140,
+            "peak_output": 8560,
+            "antenna": 0,
+            "gscn": 0
+          },
+          {
+            "requested_gain": 4,
+            "gain": 4,
+            "samples": 2457600,
+            "clipped_components": 0,
+            "components": 4915200,
+            "input_rx_shift": 1,
+            "effective_shift": 3,
+            "peak_input": 1910,
+            "peak_output": 7640,
+            "antenna": 0,
+            "gscn": 0
+          },
+          {
+            "requested_gain": 4,
+            "gain": 4,
+            "samples": 2457600,
+            "clipped_components": 0,
+            "components": 4915200,
+            "input_rx_shift": 1,
+            "effective_shift": 3,
+            "peak_input": 2006,
+            "peak_output": 8024,
+            "antenna": 0,
+            "gscn": 0
+          },
+          {
+            "requested_gain": 4,
+            "gain": 4,
+            "samples": 2457600,
+            "clipped_components": 0,
+            "components": 4915200,
+            "input_rx_shift": 1,
+            "effective_shift": 3,
+            "peak_input": 1860,
+            "peak_output": 7440,
+            "antenna": 0,
+            "gscn": 0
+          },
+          {
+            "requested_gain": 4,
+            "gain": 4,
+            "samples": 2457600,
+            "clipped_components": 0,
+            "components": 4915200,
+            "input_rx_shift": 1,
+            "effective_shift": 3,
+            "peak_input": 1768,
+            "peak_output": 7072,
+            "antenna": 0,
+            "gscn": 0
+          },
+          {
+            "requested_gain": 4,
+            "gain": 4,
+            "samples": 2457600,
+            "clipped_components": 0,
+            "components": 4915200,
+            "input_rx_shift": 1,
+            "effective_shift": 3,
+            "peak_input": 2044,
+            "peak_output": 8176,
+            "antenna": 0,
+            "gscn": 0
+          },
+          {
+            "requested_gain": 4,
+            "gain": 4,
+            "samples": 2457600,
+            "clipped_components": 0,
+            "components": 4915200,
+            "input_rx_shift": 1,
+            "effective_shift": 3,
+            "peak_input": 1618,
+            "peak_output": 6472,
+            "antenna": 0,
+            "gscn": 0
+          },
+          {
+            "requested_gain": 4,
+            "gain": 4,
+            "samples": 2457600,
+            "clipped_components": 0,
+            "components": 4915200,
+            "input_rx_shift": 1,
+            "effective_shift": 3,
+            "peak_input": 1712,
+            "peak_output": 6848,
+            "antenna": 0,
+            "gscn": 0
+          },
+          {
+            "requested_gain": 4,
+            "gain": 4,
+            "samples": 2457600,
+            "clipped_components": 0,
+            "components": 4915200,
+            "input_rx_shift": 1,
+            "effective_shift": 3,
+            "peak_input": 1940,
+            "peak_output": 7760,
+            "antenna": 0,
+            "gscn": 0
+          },
+          {
+            "requested_gain": 4,
+            "gain": 4,
+            "samples": 2457600,
+            "clipped_components": 0,
+            "components": 4915200,
+            "input_rx_shift": 1,
+            "effective_shift": 3,
+            "peak_input": 1500,
+            "peak_output": 6000,
+            "antenna": 0,
+            "gscn": 0
+          },
+          {
+            "requested_gain": 4,
+            "gain": 4,
+            "samples": 2457600,
+            "clipped_components": 0,
+            "components": 4915200,
+            "input_rx_shift": 1,
+            "effective_shift": 3,
+            "peak_input": 2064,
+            "peak_output": 8256,
+            "antenna": 0,
+            "gscn": 0
+          },
+          {
+            "requested_gain": 4,
+            "gain": 4,
+            "samples": 2457600,
+            "clipped_components": 0,
+            "components": 4915200,
+            "input_rx_shift": 1,
+            "effective_shift": 3,
+            "peak_input": 1974,
+            "peak_output": 7896,
+            "antenna": 0,
+            "gscn": 0
+          },
+          {
+            "requested_gain": 4,
+            "gain": 4,
+            "samples": 2457600,
+            "clipped_components": 0,
+            "components": 4915200,
+            "input_rx_shift": 1,
+            "effective_shift": 3,
+            "peak_input": 2098,
+            "peak_output": 8392,
+            "antenna": 0,
+            "gscn": 0
+          },
+          {
+            "requested_gain": 4,
+            "gain": 4,
+            "samples": 2457600,
+            "clipped_components": 0,
+            "components": 4915200,
+            "input_rx_shift": 1,
+            "effective_shift": 3,
+            "peak_input": 2032,
+            "peak_output": 8128,
+            "antenna": 0,
+            "gscn": 0
+          },
+          {
+            "requested_gain": 4,
+            "gain": 4,
+            "samples": 2457600,
+            "clipped_components": 0,
+            "components": 4915200,
+            "input_rx_shift": 1,
+            "effective_shift": 3,
+            "peak_input": 2080,
+            "peak_output": 8320,
+            "antenna": 0,
+            "gscn": 0
+          },
+          {
+            "requested_gain": 4,
+            "gain": 4,
+            "samples": 2457600,
+            "clipped_components": 0,
+            "components": 4915200,
+            "input_rx_shift": 1,
+            "effective_shift": 3,
+            "peak_input": 1968,
+            "peak_output": 7872,
+            "antenna": 0,
+            "gscn": 0
+          },
+          {
+            "requested_gain": 4,
+            "gain": 4,
+            "samples": 2457600,
+            "clipped_components": 0,
+            "components": 4915200,
+            "input_rx_shift": 1,
+            "effective_shift": 3,
+            "peak_input": 1574,
+            "peak_output": 6296,
+            "antenna": 0,
+            "gscn": 0
+          },
+          {
+            "requested_gain": 4,
+            "gain": 4,
+            "samples": 2457600,
+            "clipped_components": 0,
+            "components": 4915200,
+            "input_rx_shift": 1,
+            "effective_shift": 3,
+            "peak_input": 1850,
+            "peak_output": 7400,
+            "antenna": 0,
+            "gscn": 0
+          },
+          {
+            "requested_gain": 4,
+            "gain": 4,
+            "samples": 2457600,
+            "clipped_components": 0,
+            "components": 4915200,
+            "input_rx_shift": 1,
+            "effective_shift": 3,
+            "peak_input": 1790,
+            "peak_output": 7160,
+            "antenna": 0,
+            "gscn": 0
+          },
+          {
+            "requested_gain": 4,
+            "gain": 4,
+            "samples": 2457600,
+            "clipped_components": 0,
+            "components": 4915200,
+            "input_rx_shift": 1,
+            "effective_shift": 3,
+            "peak_input": 1084,
+            "peak_output": 4336,
+            "antenna": 0,
+            "gscn": 0
+          },
+          {
+            "requested_gain": 4,
+            "gain": 4,
+            "samples": 2457600,
+            "clipped_components": 0,
+            "components": 4915200,
+            "input_rx_shift": 1,
+            "effective_shift": 3,
+            "peak_input": 1904,
+            "peak_output": 7616,
+            "antenna": 0,
+            "gscn": 0
+          },
+          {
+            "requested_gain": 4,
+            "gain": 4,
+            "samples": 2457600,
+            "clipped_components": 0,
+            "components": 4915200,
+            "input_rx_shift": 1,
+            "effective_shift": 3,
+            "peak_input": 2192,
+            "peak_output": 8768,
+            "antenna": 0,
+            "gscn": 0
+          },
+          {
+            "requested_gain": 4,
+            "gain": 4,
+            "samples": 2457600,
+            "clipped_components": 0,
+            "components": 4915200,
+            "input_rx_shift": 1,
+            "effective_shift": 3,
+            "peak_input": 2002,
+            "peak_output": 8008,
+            "antenna": 0,
+            "gscn": 0
+          }
+        ],
+        "scope": "Fresh synchronization-copy operations after this outage; pre-outage log excluded",
+        "from_byte": 416883,
+        "to_byte": 2869639
+      },
+      "gnb_after": {
+        "identity": {
+          "pid": 987970,
+          "start_ticks": 9932577,
+          "boot_id": "578702e2-f202-4907-ad48-e2ea2cb72c33",
+          "executable": "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/nr-softmodem",
+          "exe_sha256": "2910025cddd22730f58ff88e587890431d9bca48bd9355e0e90397b94a6c9612",
+          "log_identity": [
+            66310,
+            28713134
+          ]
+        },
+        "log_from_offset": 518007,
+        "log_offset": 518007,
+        "log_size_observed": 518007,
+        "log_complete": true,
+        "event_schema": 2,
+        "event_counts": {
+          "t310": 0,
+          "idle": 0,
+          "sync_request": 0,
+          "resync_detection": 0,
+          "sync_success": 0,
+          "rx_resynchronization": 0,
+          "rrc_fallback_setup": 0,
+          "reestablishment": 0,
+          "rrc_setup": 0,
+          "rrc_reconfiguration": 0,
+          "pdu_accept": 0,
+          "pbch_error": 0,
+          "fatal": 0
+        },
+        "events": [],
+        "event_limit_exceeded": false,
+        "parsed_to_byte": 518007,
+        "frequency_changes_hz": [],
+        "memory_kib_and_threads": {
+          "VmHWM": 2138800,
+          "VmRSS": 2138800,
+          "Threads": 28
+        },
+        "remote_unix": 1795425890.2232215
+      },
+      "rx_burst_after_recovery": {
+        "verified": true,
+        "errors": [],
+        "limit": 64,
+        "status": "verified",
+        "final_verification_required": false,
+        "configuration_line_observed": false,
+        "configuration_records": [],
+        "default64_evidence": "Sealed executable plus actual environment; driver emits no default CONFIG line",
+        "scope": "Selected upper bound for rte_eth_rx_burst; not measured batch sizes or FPGA on-time delivery",
+        "rx_digital_scale": {
+          "verified": true,
+          "shift": 3,
+          "initialization": [
+            [
+              "3",
+              "8"
+            ]
+          ],
+          "final": [],
+          "clipping_free_final_required": true,
+          "scope": "Receiver numeric adaptation only; not RF gain or EVM"
+        },
+        "case": "ulcap_recover200_332_20261123-g1",
+        "pid": 987970,
+        "start_ticks": 9932577,
+        "driver_sha256": "997d6be5b3f6f84a9e776cdc97520996ba032d2471be9ff05aec643184c31bd8",
+        "captured_log_bytes": 518007,
+        "captured_log_sha256": "3087e9ab6d5930fd2bf0fe417e56671626db30a6d50de53bbce12255618c5add",
+        "log_identity": [
+          66310,
+          28713134
+        ],
+        "launch_binding": {
+          "mode": "gnb-runtime-rx-burst-v1",
+          "case": "ulcap_recover200_332_20261123-g1",
+          "limit": 64,
+          "packet_lead": 64,
+          "helper_sha256": "af3831bdb2d4fa7f5ceb3d209527ab90a5b3c86f313273d44316c99622d988d7",
+          "environment": {
+            "OAI_HARQ_LINK_DIAG": "1",
+            "OAI_HARQ_LINK_STRIDE": "31",
+            "OAI_MAC_RATE_DIAG": "1",
+            "LD_LIBRARY_PATH": "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/build-dpdkrf:/home/yuzhuo/fix_oran/hardware_migration_20261113/deps-haswell/lib:/home/yuzhuo/fix_oran/hardware_migration_20261113/driver-source/OAI_IF:/home/yuzhuo/fix_oran/hardware_migration_20261113/deps/lib",
+            "DPDKRF_RX_BURST_LIMIT": "64",
+            "DPDKRF_RX_CORE": "4",
+            "DPDKRF_PACKET_LEAD": "64",
+            "DPDKRF_GNB_SISO_COPY_MODE": "both",
+            "OAI_RLC_POLL_HIGHEST_SN": "1",
+            "DPDKRF_GNB_RX_SHIFT": "3",
+            "DPDKRF_CTRL_CORE": "6",
+            "DPDKRF_EAL_ARGS": "-l 2,4,6 --main-lcore 2 -a 0000:05:00.0 --file-prefix own-gnb --socket-mem 2048 --force-max-simd-bitwidth=256"
+          },
+          "files": {
+            "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/nr-softmodem": "2910025cddd22730f58ff88e587890431d9bca48bd9355e0e90397b94a6c9612",
+            "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/liboai_dpdkrfdevif.so": "2f48671646ebc11118857f57bac33eb0193240b1405307e0f47ae0476e14b32c",
+            "/home/yuzhuo/fix_oran/hardware_migration_20261113/driver-source/OAI_IF/libdpdkrf.so": "997d6be5b3f6f84a9e776cdc97520996ba032d2471be9ff05aec643184c31bd8"
+          },
+          "scope": "Runtime maximum RX batch; no RF arrival or performance proof",
+          "pid": 987970,
+          "start_ticks": 9932577,
+          "log_identity": [
+            66310,
+            28713134
+          ]
+        },
+        "manifest_sha256": "9ed8ba5c676f56f4c8ae64005656020375d8e1765055af7c56fa51f37eb876d5",
+        "helper_sha256": "af3831bdb2d4fa7f5ceb3d209527ab90a5b3c86f313273d44316c99622d988d7",
+        "live_binding_verified": true,
+        "actual_environment_verified": true,
+        "runtime_driver_mapping_verified": true
+      },
+      "rlc_after_recovery": {
+        "configuration_verified": true,
+        "state_verified": true,
+        "expected": {
+          "schema": 1,
+          "enabled": true,
+          "scope": "process_all_am",
+          "selection": "highest_wait_sn"
+        },
+        "observed": [
+          {
+            "schema": 1,
+            "enabled": true,
+            "scope": "process_all_am",
+            "selection": "highest_wait_sn"
+          }
+        ],
+        "errors": [],
+        "scope": "Startup strategy initialization only; all AM entities in this gNB process, including SRBs.",
+        "timeout_execution_verified": false,
+        "timeout_evidence": "not_instrumented_or_required",
+        "case": "ulcap_recover200_332_20261123-g1",
+        "pid": 987970,
+        "start_ticks": 9932577,
+        "supervisor_pid": 987959,
+        "executable": "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/nr-softmodem",
+        "executable_sha256": "2910025cddd22730f58ff88e587890431d9bca48bd9355e0e90397b94a6c9612",
+        "actual_environment": {
+          "OAI_RLC_POLL_HIGHEST_SN": "1"
+        },
+        "log_identity": [
+          66310,
+          28713134
+        ],
+        "stage": "/home/yuzhuo/fix_oran/hardware_migration_20261113/candidates/rlc-poll-highest-v2-ul-dci-budget01"
+      },
+      "pdcp_after_recovery": {
+        "drb": 1,
+        "expected_ms": 100,
+        "observed_ms": 100,
+        "state_verified": true,
+        "status": "verified",
+        "received_config_records": 5,
+        "drb1_records": 4,
+        "scope": "Fresh received DRB configuration after this outage; old log is excluded",
+        "from_byte": 416883,
+        "to_byte": 2879363
+      },
+      "security_after_recovery": {
+        "schema": 1,
+        "state_verified": true,
+        "status": "verified_local_security_processing",
+        "reason": null,
+        "expected": {
+          "ciphering": "nea2",
+          "integrity": "nia2"
+        },
+        "observed": {
+          "ciphering": "nea2",
+          "integrity": "nia2",
+          "processed_ciphering": "nea2",
+          "processed_integrity": "nia2"
+        },
+        "counts": {
+          "command_xml": 1,
+          "complete_xml": 1,
+          "received": 1,
+          "processed": 1,
+          "encoded": 1,
+          "malformed_security_xml": 0,
+          "unmatched_processing": 0
+        },
+        "checks": {
+          "received": true,
+          "processed": true,
+          "expected_ciphering": true,
+          "expected_integrity": true,
+          "actual_ciphering_matches_command": true,
+          "actual_integrity_matches_command": true,
+          "encoded_complete_matches": true,
+          "complete_xml_matches": true,
+          "no_terminal_problem": true
+        },
+        "since_byte": 416883,
+        "scanned_to_byte": 2880859,
+        "latest_offsets": {
+          "command_start": 552214,
+          "command_end": 552976,
+          "complete_end": 553856
+        },
+        "scope": "UE received/processed SMC and encoded matching SecurityModeComplete; not gNB receipt, cipher known-answer test or DRB user-plane integrity",
+        "log_identity": [
+          66306,
+          100545593
+        ],
+        "snapshot_bytes": 2880859
+      },
+      "ul_config_after_recovery": {
+        "received_ul_after_outage": {
+          "state_verified": true,
+          "waveform": {
+            "enabled": false,
+            "received_enable_records": 0,
+            "selection": "msg3-transformPrecoder inherited by absent dedicated PUSCH transformPrecoder",
+            "standard": "TS38.214 clause6.1.3"
+          },
+          "received_cell_group_records": 3,
+          "latest_active_ul_bwp": 0,
+          "pusch_mcs_table_absent": true,
+          "native_default_table": 0,
+          "latest_reconfiguration_complete": true,
+          "interleaved_RF_write_failure_messages": 0,
+          "interleaved_TX_timestamp_messages": 0,
+          "scope": "Complete UE-received initial UL BWP/PUSCH setup with absent optional table and actual apply/complete logs; not absence of qam256 in arbitrary text"
+        },
+        "from_byte": 416883,
+        "to_byte": 2884595,
+        "fresh_bytes_sha256": "f4ec20f259abb657ca1d14ddb314071638c06b01ed2a7f954d86a0419d5ea770",
+        "tdd_retained_or_received": {
+          "verified": true,
+          "records": 1,
+          "profile": {
+            "name": "dl4ul5",
+            "period_ms": 5,
+            "scs_khz": 30,
+            "downlink_slots": 4,
+            "uplink_slots": 5,
+            "special_downlink_symbols": 6,
+            "special_flexible_symbols": 4,
+            "special_uplink_symbols": 4,
+            "uplink_symbol_fraction": 0.5285714285714286,
+            "downlink_symbol_fraction": 0.44285714285714284,
+            "helper_sha256": "efd5f957c629ecd8b9e251982492d6a796a1ed6cc1158a6e62b497d99aafeadb"
+          },
+          "scope": "Actual UE received common TDD pattern; scheduled utilization checked separately"
+        },
+        "fresh_tdd_present": false,
+        "tdd_scope": "All received common patterns remain identical; same-cell recovery may retain SIB1 rather than receive it again"
+      },
+      "gnb_tdd_after_recovery": {
+        "verified": true,
+        "case": "ulcap_recover200_332_20261123-g1",
+        "profile": {
+          "name": "dl4ul5",
+          "period_ms": 5,
+          "scs_khz": 30,
+          "downlink_slots": 4,
+          "uplink_slots": 5,
+          "special_downlink_symbols": 6,
+          "special_flexible_symbols": 4,
+          "special_uplink_symbols": 4,
+          "uplink_symbol_fraction": 0.5285714285714286,
+          "downlink_symbol_fraction": 0.44285714285714284,
+          "helper_sha256": "efd5f957c629ecd8b9e251982492d6a796a1ed6cc1158a6e62b497d99aafeadb"
+        },
+        "config_sha256": "b7b31b91f82c8da34ec7bcaea2a195435309bb45451ea91c770d2745579a6638"
+      },
+      "passed": true
+    }
+  ],
+  "passed": true,
+  "started_unix": 1795425823.5449727,
+  "ue_identity": {
+    "pid": 201091,
+    "start_ticks": 9935618,
+    "boot_id": "42c2dc66-99df-425f-ab86-a872befda4a5",
+    "executable": "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/nr-uesoftmodem",
+    "exe_sha256": "ee64cf51af3c9f515ab1385e96687b0a387b50e1cd5b44a726a67a401545febe",
+    "log_identity": [
+      66306,
+      100545593
+    ]
+  },
+  "ended_unix": 1795425891.7536683
+}

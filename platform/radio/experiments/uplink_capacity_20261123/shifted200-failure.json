@@ -1,0 +1,21 @@
+{
+  "case": "ulcap_shifted200_322_20261123",
+  "comparison": "ulcap_midwide200_318_20261123",
+  "intervention": "Move the 200-PRB PUSCH allocation from RB 0 to RB 36 within the same configured BWP",
+  "scheduled_resource_samples": {
+    "total": 124,
+    "rb_start_36": 124,
+    "full_200_prbs": 92,
+    "scope": "Bounded gNB diagnostic samples, not all grants"
+  },
+  "attached": true,
+  "last_nonzero_sender_interval_end_seconds": 42.001,
+  "receiver_final_present": false,
+  "qualified_capacity_result": false,
+  "failure": "UE aborted in nr_ue_process_dci_dl_11 on the local SRS-request field-width check for DCI 1_1",
+  "failure_scope": "The changed PRB location was exercised before the abort. The logs do not establish that the PRB change caused the local DCI metadata failure.",
+  "cleanup_and_restoration": {
+    "gnb_and_ue_radio_and_test_processes_absent": true,
+    "upf_receive_buffer_restored": true
+  }
+}

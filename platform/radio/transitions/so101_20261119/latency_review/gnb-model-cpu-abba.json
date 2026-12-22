@@ -1,0 +1,81 @@
+{
+  "radio": false,
+  "robot": false,
+  "scope": "In-process real ACT predict, including image decoding, input transfer and inference. No DDS, air link, UI or motor. Same cached frame, unique request identifiers, one warmup omitted per block.",
+  "checkpoint": "080000",
+  "action_steps": 25,
+  "groups": [
+    {
+      "cpus": [
+        0,
+        1
+      ],
+      "model_predict_ms": [
+        41.77624,
+        38.354292,
+        20.576179,
+        36.500112,
+        36.309717,
+        21.03808,
+        54.084934,
+        38.856602
+      ]
+    },
+    {
+      "cpus": [
+        20,
+        21,
+        22,
+        23,
+        30,
+        31
+      ],
+      "model_predict_ms": [
+        45.355899,
+        45.203492,
+        45.971209,
+        45.152445,
+        45.182056,
+        42.732675,
+        45.097843,
+        45.519531
+      ]
+    },
+    {
+      "cpus": [
+        20,
+        21,
+        22,
+        23,
+        30,
+        31
+      ],
+      "model_predict_ms": [
+        45.524798,
+        33.456855,
+        45.495995,
+        45.332967,
+        45.451241,
+        45.457354,
+        45.280124,
+        45.674479
+      ]
+    },
+    {
+      "cpus": [
+        0,
+        1
+      ],
+      "model_predict_ms": [
+        38.547641,
+        34.181327,
+        54.249179,
+        37.773817,
+        39.094899,
+        31.871495,
+        36.446927,
+        36.305001
+      ]
+    }
+  ]
+}

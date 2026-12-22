@@ -1,0 +1,28 @@
+--- a/radio/DPDKRF/dpdkrf_oai.c
++++ b/radio/DPDKRF/dpdkrf_oai.c
+@@ -38,6 +38,7 @@
+ #include "dpdkrf_if.h"
+ #include "common/utils/LOG/log.h"
+ #include "common/utils/LOG/vcd_signal_dumper.h"
++#include "gnb_rx_capture.h"
+ #define SAMPLE_PER_PACKAGE 960
+ 
+ 
+@@ -111,6 +112,7 @@
+       uint64_t relative;
+       AssertFatal(dpdkrf_rx_timestamp(&radio_epoch, *ptimestamp, &relative),
+                   "DPDKRF hardware timestamp regressed before initial epoch\n");
++      grc_record_read((const int16_t *)buff1[0], rr, cc, *ptimestamp, relative);
+       *ptimestamp = relative;
+     }
+ VCD_SIGNAL_DUMPER_DUMP_FUNCTION_BY_NAME( VCD_SIGNAL_DUMPER_FUNCTIONS_TRX_READ_RF, 0 );
+@@ -302,6 +304,9 @@
+ }
+ 
+ int device_init(openair0_device_t *device, openair0_config_t *openair0_cfg) {
++    AssertFatal(grc_initialize(openair0_cfg->sample_rate, openair0_cfg->rx_num_channels, openair0_cfg->tx_num_channels,
++                               openair0_cfg->rx_freq[0], openair0_cfg->tx_freq[0]) == 0,
++                "Invalid or unavailable private gNB RX capture configuration\n");
+ 
+     dpdkrf_state_t *dpdkrf = (dpdkrf_state_t*)malloc(sizeof(dpdkrf_state_t));
+     memset(dpdkrf, 0, sizeof(dpdkrf_state_t));

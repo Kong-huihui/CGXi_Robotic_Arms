@@ -1,0 +1,8 @@
+{
+  "received": 100,
+  "sent": 100,
+  "mean_ms": 15.456,
+  "median_ms": 15.05,
+  "max_ms": 22.3,
+  "p95_ms": 20.8
+}

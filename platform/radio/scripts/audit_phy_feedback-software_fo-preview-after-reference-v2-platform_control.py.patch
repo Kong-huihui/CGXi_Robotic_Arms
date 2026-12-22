@@ -1,0 +1,31 @@
+--- platform_control.py
++++ platform_control.py
+@@ -121,6 +121,7 @@
+ p.add_argument('--reference-current-io',action='store_true',help='Forward current-I/O overlay only to the selected reference role(s)')
+ p.add_argument('--burst-tx',action='store_true')
+ p.add_argument('--cont-fo-comp',type=int,choices=[0,1],default=0)
++p.add_argument('--ue-software-fo',action='store_true',help='Controlled own-main software FO1; requires cont-fo-comp1 and fixed RX1')
+ p.add_argument('--ue-wide-cpus',action='store_true')
+ p.add_argument('--gnb-ru-cpus',action='store_true')
+ p.add_argument('--gnb-tpool-split',action='store_true',help='Owned gNB only: keep two workers, move second from CPU15 to CPU3')
+@@ -144,8 +145,11 @@
+  from reference_reliable_v2 import validate_cli
+  validate_cli(a,platform=True)
+ 
++if a.ue_software_fo:
++ from ue_software_fo import validate_cli
++ validate_cli(a,platform=True)
+ if a.ue_control_reliable:
+- assert (a.ue_driver or a.driver)=='rebuilt' and (not a.ue_reference or a.reference_reliable_v2) and not a.cont_fo_comp, 'Reliable UE control currently requires own UE, rebuilt driver and hardware frequency correction'
++ assert (a.ue_driver or a.driver)=='rebuilt' and (not a.ue_reference or a.reference_reliable_v2) and (not a.cont_fo_comp or a.ue_software_fo), 'Reliable UE control currently requires own UE, rebuilt driver and hardware frequency correction'
+ if a.ue_aligned_tx_layout: assert a.ue_control_reliable and (not a.ue_reference or a.reference_reliable_v2)
+ if a.ue_ldpc_iterations is not None: assert a.ue_control_reliable and not a.ue_reference
+ if a.ue_ldpc_input_shift is not None: assert a.ue_control_reliable and not a.ue_reference and not a.ue_pipeline_variant
+@@ -205,6 +209,7 @@
+    if a.reference_current_io and ((role=='gnb' and a.gnb_reference) or (role=='ue' and a.ue_reference)): command=command.replace(' > ',' --reference-current-io > ',1)
+    if a.burst_tx: command=command.replace(' > ',' --burst-tx > ',1)
+    if role=='ue' and a.cont_fo_comp: command=command.replace(' > ',f' --cont-fo-comp {a.cont_fo_comp} > ',1)
++   if role=='ue' and a.ue_software_fo: command=command.replace(' > ',' --ue-software-fo > ',1)
+    if role=='ue' and a.ue_wide_cpus: command=command.replace(' > ',' --ue-wide-cpus > ',1)
+    if role=='gnb' and a.gnb_ru_cpus: command=command.replace(' > ',' --gnb-ru-cpus > ',1)
+    if role=='gnb' and a.gnb_tpool_split: command=command.replace(' > ',' --gnb-tpool-split > ',1)

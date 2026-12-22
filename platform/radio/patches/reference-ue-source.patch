@@ -1,0 +1,512 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 98ee157a90..d24ad30666 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -152,7 +152,7 @@ elseif(CMAKE_SYSTEM_PROCESSOR STREQUAL "x86_64")
+   if(${AVX512})
+     set(C_FLAGS_PROCESSOR "${C_FLAGS_PROCESSOR} -DSIMDE_X86_AVX512BW_NATIVE -DSIMDE_X86_AVX512F_NATIVE -DSIMDE_X86_AVX512VL_NATIVE -mavx512bw -march=skylake-avx512 -mtune=skylake-avx512")
+   else()
+-    set(C_FLAGS_PROCESSOR "${C_FLAGS_PROCESSOR} -mno-avx512f -march=native")
++    set(C_FLAGS_PROCESSOR "${C_FLAGS_PROCESSOR} -mno-avx512f -march=haswell")
+   endif()
+   message(STATUS "AVX2 intrinsics are ${AVX2}")
+   if(${AVX2})
+@@ -193,7 +193,7 @@ if (NOT CROSS_COMPILE)
+     # Cortex-A53 does not support ARMv8.2-A extensions
+     set(C_FLAGS_PROCESSOR "${C_FLAGS_PROCESSOR} -march=armv8-a+simd")
+   else()
+-    set(C_FLAGS_PROCESSOR "${C_FLAGS_PROCESSOR} -march=native")
++    set(C_FLAGS_PROCESSOR "${C_FLAGS_PROCESSOR} -march=haswell")
+   endif()
+ else ()
+   set(C_FLAGS_PROCESSOR "${C_FLAGS_PROCESSOR} -march=armv8.2-a")
+diff --git a/openair1/PHY/impl_defs_top.h b/openair1/PHY/impl_defs_top.h
+index 71faf25ac7..a522429c32 100644
+--- a/openair1/PHY/impl_defs_top.h
++++ b/openair1/PHY/impl_defs_top.h
+@@ -197,7 +197,7 @@
+ #ifdef BIT8_TX
+ #define AMP_SHIFT 7
+ #else
+-#define AMP_SHIFT 9
++#define AMP_SHIFT 11
+ #endif
+ 
+ #define AMP ((1)<<AMP_SHIFT)
+diff --git a/openair2/LAYER2/nr_pdcp/nr_pdcp_entity.c b/openair2/LAYER2/nr_pdcp/nr_pdcp_entity.c
+index 2d83588c25..734f2ae9cf 100644
+--- a/openair2/LAYER2/nr_pdcp/nr_pdcp_entity.c
++++ b/openair2/LAYER2/nr_pdcp/nr_pdcp_entity.c
+@@ -67,17 +67,7 @@ static void nr_pdcp_entity_recv_pdu(nr_pdcp_entity_t *entity,
+ 
+   if (entity->has_sdap_rx) sdap_header_size = 1; // SDAP Header is one byte
+ 
+-  if (entity->sn_size == SHORT_SN_SIZE) {
+-    rcvd_sn = ((buffer[0] & 0xf) <<  8) |
+-                buffer[1];
+-    header_size = SHORT_PDCP_HEADER_SIZE;
+-  } else {
+-    rcvd_sn = ((buffer[0] & 0x3) << 16) |
+-               (buffer[1]        <<  8) |
+-                buffer[2];
+-    header_size = LONG_PDCP_HEADER_SIZE;
+-  }
+-  entity->stats.rxpdu_sn = rcvd_sn;
++  header_size = entity->sn_size == SHORT_SN_SIZE ? SHORT_PDCP_HEADER_SIZE : LONG_PDCP_HEADER_SIZE;
+ 
+   /* SRBs always have MAC-I, even if integrity is not active */
+   if (entity->has_integrity || entity->type == NR_PDCP_SRB) {
+@@ -86,7 +76,14 @@ static void nr_pdcp_entity_recv_pdu(nr_pdcp_entity_t *entity,
+     integrity_size = 0;
+   }
+ 
+-  if (size < header_size + sdap_header_size + integrity_size + 1) {
++  /* TS 37.324 6.2.3: an UL SDAP End-Marker consists only of its one-octet
++   * header. Unlike a data SDU, it has no payload after the unciphered SDAP
++   * header. Only the gNB can receive this format; DL header-only data remains
++   * invalid. Check lengths before reading either the SN or the SDAP header. */
++  const int minimum_size = header_size + sdap_header_size + integrity_size;
++  const bool sdap_end_marker = entity->type != NR_PDCP_SRB && entity->is_gnb && entity->has_sdap_rx
++                               && size == minimum_size && (buffer[header_size] & 0x80) == 0;
++  if (size < minimum_size + (sdap_end_marker ? 0 : 1)) {
+     LOG_E(PDCP, "bad PDU received (size = %d)\n", size);
+ 
+     entity->stats.rxpdu_dd_pkts++;
+@@ -95,6 +92,12 @@ static void nr_pdcp_entity_recv_pdu(nr_pdcp_entity_t *entity,
+     return;
+   }
+ 
++  if (entity->sn_size == SHORT_SN_SIZE)
++    rcvd_sn = ((buffer[0] & 0xf) << 8) | buffer[1];
++  else
++    rcvd_sn = ((buffer[0] & 0x3) << 16) | (buffer[1] << 8) | buffer[2];
++  entity->stats.rxpdu_sn = rcvd_sn;
++
+   rx_deliv_sn  = entity->rx_deliv & entity->sn_max;
+   rx_deliv_hfn = entity->rx_deliv >> entity->sn_size;
+ 
+@@ -118,10 +121,11 @@ static void nr_pdcp_entity_recv_pdu(nr_pdcp_entity_t *entity,
+     memcpy(msg_integrity.header, buffer, header_size);
+   }
+ 
+-  if (entity->has_ciphering)
++  const int cipher_size = size - header_size - sdap_header_size;
++  if (entity->has_ciphering && cipher_size > 0)
+     entity->decipher(entity->security_context,
+                      buffer + header_size + sdap_header_size,
+-                     size - (header_size + sdap_header_size),
++                     cipher_size,
+                      entity->rb_id, rcvd_count, entity->is_gnb ? 0 : 1);
+ 
+   if (entity->has_integrity) {
+@@ -210,9 +214,17 @@ static int nr_pdcp_entity_process_sdu(nr_pdcp_entity_t *entity,
+   int      integrity_size;
+   int      sdap_header_size = 0;
+   char    *buf = pdu_buffer;
+-  DevAssert(nr_max_pdcp_pdu_size(size) <= pdu_max_size);
+   int      dc_bit;
+ 
++  if (entity->has_sdap_tx) sdap_header_size = 1;
++  const bool sdap_end_marker = entity->type != NR_PDCP_SRB && !entity->is_gnb && entity->has_sdap_tx
++                               && size == 1 && (((unsigned char *)buffer)[0] & 0x80) == 0;
++  if (size <= sdap_header_size && !sdap_end_marker) {
++    LOG_E(PDCP, "bad SDU submitted (size = %d)\n", size);
++    return -1;
++  }
++  DevAssert(nr_max_pdcp_pdu_size(size) <= pdu_max_size);
++
+   if (entity->entity_suspended) {
+     LOG_W(PDCP,
+           "PDCP entity (%s) %d is suspended. Quit SDU processing.\n",
+@@ -228,8 +240,6 @@ static int nr_pdcp_entity_process_sdu(nr_pdcp_entity_t *entity,
+   count = entity->tx_next;
+   sn = entity->tx_next & entity->sn_max;
+ 
+-  if (entity->has_sdap_tx) sdap_header_size = 1; // SDAP header is one byte
+-
+   /* D/C bit is only to be set for DRBs */
+   if (entity->type == NR_PDCP_DRB_AM || entity->type == NR_PDCP_DRB_UM) {
+     dc_bit = 0x80;
+@@ -270,10 +280,14 @@ static int nr_pdcp_entity_process_sdu(nr_pdcp_entity_t *entity,
+     memset(buf + header_size + size, 0, PDCP_INTEGRITY_SIZE);
+   }
+ 
+-  if (entity->has_ciphering) {
++  /* An unprotected SDAP End-Marker has an empty ciphering span. Its header
++   * remains clear as required by TS 38.323 5.8. When integrity is enabled,
++   * MAC-I is present and is still ciphered and checked by the normal path. */
++  const int cipher_size = size + integrity_size - sdap_header_size;
++  if (entity->has_ciphering && cipher_size > 0) {
+     entity->cipher(entity->security_context,
+                    (unsigned char *)buf + header_size + sdap_header_size,
+-                   size + integrity_size - sdap_header_size,
++                   cipher_size,
+                    entity->rb_id, count, entity->is_gnb ? 1 : 0);
+   }
+ 
+diff --git a/radio/DPDKRF/CMakeLists.txt b/radio/DPDKRF/CMakeLists.txt
+index a6c2365b66..b39e7b06e8 100644
+--- a/radio/DPDKRF/CMakeLists.txt
++++ b/radio/DPDKRF/CMakeLists.txt
+@@ -1,14 +1,16 @@
+-find_library(dpdkrf NAMES dpdkrf PATHS /usr/local/lib)
+-
++find_package(PkgConfig REQUIRED)
++pkg_check_modules(DPDK REQUIRED IMPORTED_TARGET libdpdk)
++set(DPDKRF_LIBRARY "" CACHE FILEPATH "Role-specific, verified vendor DPDKRF library")
++if(NOT EXISTS "${DPDKRF_LIBRARY}")
++  message(FATAL_ERROR "Set DPDKRF_LIBRARY to the correct gNB or UE library")
++endif()
+ add_library(oai_dpdkrfdevif MODULE dpdkrf_oai.c)
+-target_link_libraries(oai_dpdkrfdevif PRIVATE dpdkrf)
+-target_link_libraries(oai_dpdkrfdevif PRIVATE UTIL)
++get_filename_component(ROLE_LIB_DIR "${DPDKRF_LIBRARY}" DIRECTORY)
++target_link_directories(oai_dpdkrfdevif PRIVATE "${ROLE_LIB_DIR}")
++target_link_libraries(oai_dpdkrfdevif PRIVATE dpdkrf PkgConfig::DPDK UTIL)
+ set_target_properties(oai_dpdkrfdevif PROPERTIES LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR})
+ add_custom_command(TARGET oai_dpdkrfdevif POST_BUILD
+-                   COMMAND ${CMAKE_COMMAND} -E create_symlink liboai_dpdkrfdevif.so liboai_device.so
+-                   WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
+-
+-message(STATUS "CMAKE_LIBRARY_PATH: ${CMAKE_BINARY_DIR}")
+-message(STATUS "Libraries linked to your_target_name: ${oai_dpdkrfdevif}")
+-
++ COMMAND ${CMAKE_COMMAND} -E create_symlink liboai_dpdkrfdevif.so liboai_device.so
++ WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
+ 
++target_compile_options(oai_dpdkrfdevif PRIVATE -mavx2)
+diff --git a/radio/DPDKRF/dpdkrf_if.h b/radio/DPDKRF/dpdkrf_if.h
+index 90ffc36255..44a04f2071 100644
+--- a/radio/DPDKRF/dpdkrf_if.h
++++ b/radio/DPDKRF/dpdkrf_if.h
+@@ -1,39 +1,39 @@
+-#ifndef DPDKRF_IF_H
+-#define DPDKRF_IF_H
+-#include <stdint.h>
+-#include <unistd.h>
+-
+-/**
+- * init dpdk parameter, start dpdk thread.
+- * @param tx_buff
+- * 	二维指针，指向4个天线的发射数据buffer。每个buffer应可存储FRAME_SAMPLE_NUM个数据
+- * @param rx_buff
+- * 	二维指针，指向4个天线的接收数据buffer。
+- * @param dpdkLoopCoreId
+- *   core ID at which dpdk thread run.
+- * @param startDelay_us
+- *   dpdk thread start delay, unit is us.
+- * @return
+- *   -
+- */
+-void dpdk_device_start(int dpdkLoopCoreId0, int dpdkLoopCoreId1, int startDelay, int antTxNum, int antRxNum, int dataRate, int attl);
+-/**
+- * 驱动回调函数，在接收到整slot的数据后，驱动调用这个函数.函数内容可由用户改写。
+- * @param rxSlotIdx
+- * 	当前slot号，由驱动传入
+- * @param logBuf
+- * 	驱动log，用于显示驱动运行信息。
+- * @return
+- *   - 0
+- */
+-int32_t trx_dpdkrf_read(uint8_t **buff, uint32_t nsamps, uint64_t *timestamp, int cc);
+-int32_t trx_dpdkrf_write(uint8_t **buff, int nsamps, uint64_t timestamp, int cc);
+-
+-void trx_dpdkrf_gainRx(int g1, int g2, int g3, int g4, int op);
+-void trx_dpdkrf_gainTx(int g1, int g2, int g3, int g4, int op);
+-void trx_dpdkrf_setFreq(int64_t freqRx, int64_t freqTx, int op);
+-int trx_dpdkrf_getFreq(int64_t * freqRx, int64_t * freqTx, int op);
+-void trx_dpdkrf_getInfo(int op);
+-void trx_dpdkrf_setOsc(int Oscoffset, int op);
+-void trx_dpdkrf_setTrigPara(int enPara, int period, int len, int offset, int enTig, int mode);
+-#endif // DPDKRF_IF_H
++#ifndef DPDKRF_IF_H
++#define DPDKRF_IF_H
++#include <stdint.h>
++#include <unistd.h>
++
++/**
++ * init dpdk parameter, start dpdk thread.
++ * @param tx_buff
++ * 	二维指针，指向4个天线的发射数据buffer。每个buffer应可存储FRAME_SAMPLE_NUM个数据
++ * @param rx_buff
++ * 	二维指针，指向4个天线的接收数据buffer。
++ * @param dpdkLoopCoreId
++ *   core ID at which dpdk thread run.
++ * @param startDelay_us
++ *   dpdk thread start delay, unit is us.
++ * @return
++ *   -
++ */
++void dpdk_device_start(int dpdkLoopCoreId0, int dpdkLoopCoreId1, int startDelay, int antTxNum, int antRxNum, int dataRate, int attl);
++/**
++ * 驱动回调函数，在接收到整slot的数据后，驱动调用这个函数.函数内容可由用户改写。
++ * @param rxSlotIdx
++ * 	当前slot号，由驱动传入
++ * @param logBuf
++ * 	驱动log，用于显示驱动运行信息。
++ * @return
++ *   - 0
++ */
++int32_t trx_dpdkrf_read(uint8_t **buff, uint32_t nsamps, uint64_t *timestamp, int cc);
++int32_t trx_dpdkrf_write(uint8_t **buff, int nsamps, uint64_t timestamp, int cc);
++
++void trx_dpdkrf_gainRx(int g1, int g2, int g3, int g4, int op);
++void trx_dpdkrf_gainTx(int g1, int g2, int g3, int g4, int op);
++void trx_dpdkrf_setFreq(int64_t freqRx, int64_t freqTx, int op);
++int trx_dpdkrf_getFreq(int64_t * freqRx, int64_t * freqTx, int op);
++void trx_dpdkrf_getInfo(int op);
++void trx_dpdkrf_setOsc(int Oscoffset, int op);
++void trx_dpdkrf_setTrigPara(int enPara, int period, int len, int offset, int enTig, int mode);
++#endif // DPDKRF_IF_H
+diff --git a/radio/DPDKRF/dpdkrf_oai.c b/radio/DPDKRF/dpdkrf_oai.c
+index 0c9194fc43..2b86c945db 100644
+--- a/radio/DPDKRF/dpdkrf_oai.c
++++ b/radio/DPDKRF/dpdkrf_oai.c
+@@ -1,3 +1,8 @@
++#include "dpdkrf_timestamp.h"
++static dpdkrf_epoch_t radio_epoch;
++#define _GNU_SOURCE
++#include <errno.h>
++#include <limits.h>
+ 
+ #include <rte_eal.h>
+ #include <rte_ethdev.h>
+@@ -38,9 +43,41 @@
+ 
+ int num_devices = 0;
+ 
++static void iq_diagnostics(const char *direction, const int16_t *samples, int nsamps, unsigned long count) {
++  if (!getenv("DPDKRF_IQ_DIAGNOSTICS") || (count > 80 && count != 1001 && count != 10001)) return;
++  double energy = 0;
++  int peak = 0, nonzero = 0;
++  for (int i = 0; i < nsamps * 2; ++i) {
++    int v = samples[i];
++    energy += (double)v * v;
++    if (abs(v) > peak) peak = abs(v);
++    nonzero += v != 0;
++  }
++  LOG_I(HW, "DPDKRF_IQ %s call=%lu samples=%d rms=%.3f peak=%d nonzero=%d\n",
++        direction, count, nsamps, sqrt(energy/(nsamps*2)), peak, nonzero);
++}
++
++
+ #define DEFAULT_NUM 61440
+ static uint8_t cache_rx[4][SAMPLE_PER_PACKAGE*512];
+ static uint8_t cache_tx[4][SAMPLE_PER_PACKAGE*512];
++/* Own the scaled TX samples: never change the caller's reusable OAI buffer. */
++#define DPDKRF_MAX_SAMPLES 1228800
++static uint16_t *scaled_tx[4];
++static pthread_mutex_t eal_mutex = PTHREAD_MUTEX_INITIALIZER;
++static pthread_cond_t eal_cond = PTHREAD_COND_INITIALIZER;
++static int eal_ready;
++static int rx_core, ctrl_core;
++static int required_core(const char *name) {
++  const char *s = getenv(name);
++  char *end;
++  AssertFatal(s && *s, "Missing %s\n", name);
++  errno = 0;
++  long n = strtol(s, &end, 10);
++  AssertFatal(!errno && !*end && n >= 0 && n < RTE_MAX_LCORE, "Invalid %s\n", name);
++  return n;
++}
++
+ #define CTRL_BUF_NUM 64
+ int32_t gTxCtrlBuf[SAMPLE_PER_PACKAGE * 2 * CTRL_BUF_NUM] __attribute__((aligned(8)));
+ int32_t gRxCtrlBuf[SAMPLE_PER_PACKAGE * 2 * CTRL_BUF_NUM] __attribute__((aligned(8)));
+@@ -119,7 +156,7 @@ int32_t test_dpdkrf_write (openair0_device_t *device,openair0_timestamp_t timest
+ int trx_dpdkrf_set_trig(openair0_device_t* device, int en, int period, int len, int offset, int enTig, int mode) {
+     printf("trig en %d, period %d, len %d, offset %d, enTig %d, mode %d\n", en, period, len, offset, enTig, mode);
+     trx_dpdkrf_setTrigPara(en, period, len, offset, enTig, mode);
+-     
++
+     return(0);
+ }
+ 
+@@ -134,9 +171,9 @@ int trx_dpdkrf_start(openair0_device_t *device) {
+     sleep(2);
+     openair0_cfg = device->openair0_cfg;
+ #if 1
+-	dpdk_device_start(3,4, 5000, openair0_cfg->tx_num_channels, openair0_cfg->rx_num_channels, g_rate, 0);  // 0: nothing 1: auto adjust loopback delay; 2: gps in; 4: trig in; 6：gps&trig auto
+-    //printf("tx txbase %p, txbase[0] %p, &txbase[0][0] %p,  rx addr %p ,rxbase[0] %p, &rxbase[0][0] %p\n", 
+-    //openair0_cfg->txbase, 
++	dpdk_device_start(rx_core, ctrl_core, 5000, openair0_cfg->tx_num_channels, openair0_cfg->rx_num_channels, g_rate, 0);  // 0: nothing 1: auto adjust loopback delay; 2: gps in; 4: trig in; 6：gps&trig auto
++    //printf("tx txbase %p, txbase[0] %p, &txbase[0][0] %p,  rx addr %p ,rxbase[0] %p, &rxbase[0][0] %p\n",
++    //openair0_cfg->txbase,
+     //openair0_cfg->txbase[0],
+    // &openair0_cfg->txbase[0][0],
+    // openair0_cfg->rxbase,
+@@ -155,7 +192,7 @@ int trx_dpdkrf_start(openair0_device_t *device) {
+     //int64_t txgetfreq, rxgetfreq;
+     //int ret = trx_dpdkrf_getFreq( &rxgetfreq, &txgetfreq, 0);
+     //printf("get freq = rx %ld tx: %ld\n\n",rxgetfreq, txgetfreq);
+-    //usleep(500);   
++    //usleep(500);
+ 	trx_dpdkrf_gainTx(openair0_cfg->tx_gain[0], openair0_cfg->tx_gain[0], openair0_cfg->tx_gain[0], openair0_cfg->tx_gain[0], 0);
+ 	//sleep(1);
+ 	trx_dpdkrf_gainRx(openair0_cfg->rx_gain[0], openair0_cfg->rx_gain[0], openair0_cfg->rx_gain[0], openair0_cfg->rx_gain[0], 0);
+@@ -168,7 +205,7 @@ int trx_dpdkrf_start(openair0_device_t *device) {
+     //trx_dpdkrf_set_osc(device,-1);
+     //trx_dpdkrf_set_osc(device,-1);
+     //trx_dpdkrf_set_osc(device,-1);
+-#endif	
++#endif
+ 	return 0;
+ }
+ 
+@@ -195,7 +232,7 @@ int trx_dpdkrf_set_freq(openair0_device_t* device, openair0_config_t *openair0_c
+ 
+     trx_dpdkrf_setFreq((int64_t)openair0_cfg->rx_freq[0], (int64_t)openair0_cfg->tx_freq[0], 0);
+ 
+-       
++
+     return(0);
+ }
+ 
+@@ -205,7 +242,7 @@ int trx_dpdkrf_set_osc(openair0_device_t* device, int iqShiftVal) {
+     if (iqShiftVal < 0)
+        val = -1;
+     trx_dpdkrf_setOsc(val, 0);
+-     
++
+     return(0);
+ }
+ 
+@@ -237,20 +274,31 @@ int trx_dpdkrf_set_gains(openair0_device_t* device, openair0_config_t *openair0_
+ 
+ 
+ void *dpdk_init(void *arg) {
+-    printf("This is a new thread.\n");
+-	int argc = 3;
+-    char *argv[3];
+-    argv[0] = "modem";
+-    argv[1] = "-c";
+-    argv[2] = "0x1E";
+-	if (rte_eal_init(argc,argv) < 0) {
+-		rte_exit(EXIT_FAILURE, "Error with EAL init\n");
+-	}
+-
+-    while(1)
+-        sleep(100);
+-
+-    return NULL;
++  /* Busy-poll workers must not inherit the OAI RU thread's FIFO priority. */
++  struct sched_param normal = {.sched_priority = 0};
++  AssertFatal(pthread_setschedparam(pthread_self(), SCHED_OTHER, &normal) == 0,
++              "Cannot set DPDK EAL to normal scheduling\n");
++  const char *args = getenv("DPDKRF_EAL_ARGS");
++  AssertFatal(args && *args, "DPDKRF_EAL_ARGS must explicitly select CPU cores and data PCI devices\n");
++  char *copy = strdup(args), *save = NULL;
++  char *argv[32] = {"oai-dpdkrf"};
++  int argc = 1;
++  for (char *s = strtok_r(copy, " \t", &save); s; s = strtok_r(NULL, " \t", &save)) {
++    AssertFatal(argc < 31, "Too many DPDKRF EAL arguments\n");
++    argv[argc++] = s;
++  }
++  AssertFatal(rte_eal_init(argc, argv) >= 0, "DPDKRF EAL initialization failed\n");
++  AssertFatal(rte_lcore_is_enabled(rx_core) && rte_lcore_is_enabled(ctrl_core)
++              && rx_core != ctrl_core && rx_core != rte_get_main_lcore()
++              && ctrl_core != rte_get_main_lcore(), "DPDKRF worker core mapping invalid\n");
++  AssertFatal(rte_eth_dev_count_avail() > 0, "No DPDK RF data port\n");
++  pthread_mutex_lock(&eal_mutex);
++  eal_ready = 1;
++  pthread_cond_signal(&eal_cond);
++  pthread_mutex_unlock(&eal_mutex);
++  /* Keep EAL's main thread alive; process lifetime owns this vendor backend. */
++  for (;;) sleep(100);
++  return NULL;
+ }
+ 
+ int device_init(openair0_device_t *device, openair0_config_t *openair0_cfg) {
+@@ -321,6 +369,13 @@ int device_init(openair0_device_t *device, openair0_config_t *openair0_cfg) {
+ 		gTxCtrlBuf[i] = i;
+ 
+ 
++    AssertFatal(openair0_cfg->rx_num_channels == 1 && openair0_cfg->tx_num_channels == 1,
++                "Initial DPDKRF migration supports verified SISO only\n");
++    rx_core = required_core("DPDKRF_RX_CORE");
++    ctrl_core = required_core("DPDKRF_CTRL_CORE");
++    for (int i = 0; i < openair0_cfg->tx_num_channels; ++i)
++      AssertFatal(posix_memalign((void **)&scaled_tx[i], 64, DPDKRF_MAX_SAMPLES * 4) == 0,
++                  "Cannot allocate DPDKRF TX scratch buffer\n");
+     pthread_t thread_id;
+     int ret;
+ 
+@@ -329,8 +384,12 @@ int device_init(openair0_device_t *device, openair0_config_t *openair0_cfg) {
+         fprintf(stderr, "Error creating thread dpdk_init.\n");
+         return 1;
+     }
+-    ret = rte_thread_setname(thread_id,"rte_telemetry");	
++    ret = rte_thread_setname(thread_id,"dpdkrf-eal");
+ 
++    pthread_mutex_lock(&eal_mutex);
++    while (!eal_ready) pthread_cond_wait(&eal_cond, &eal_mutex);
++    pthread_mutex_unlock(&eal_mutex);
++    pthread_detach(thread_id);
+     //device->Mod_id               = num_devices++;
+     device->type                 = DPDKRF_DEV;
+     device->trx_start_func       = trx_dpdkrf_start;
+@@ -342,8 +401,8 @@ int device_init(openair0_device_t *device, openair0_config_t *openair0_cfg) {
+     device->trx_stop_func        = trx_dpdkrf_stop;
+     device->trx_set_freq_func    = trx_dpdkrf_set_freq;
+     device->trx_set_gains_func   = trx_dpdkrf_set_gains;
+-    device->trx_set_osc_func   = trx_dpdkrf_set_osc;
+-    device->trx_set_trig_func   = trx_dpdkrf_set_trig;
++
++
+     device->openair0_cfg         = openair0_cfg;
+     device->priv                 = (void *)dpdkrf;
+ 
+diff --git a/radio/DPDKRF/dpdkrf_oai.h b/radio/DPDKRF/dpdkrf_oai.h
+index c7da23d3ee..9350591743 100644
+--- a/radio/DPDKRF/dpdkrf_oai.h
++++ b/radio/DPDKRF/dpdkrf_oai.h
+@@ -58,4 +58,4 @@ static inline void copy_subdev_string(char* dst, char* src)
+     n++;
+   }
+   dst[n] = '\0';
+-}
+\ No newline at end of file
++}
+diff --git a/radio/DPDKRF/dpdkrf_timestamp.h b/radio/DPDKRF/dpdkrf_timestamp.h
+new file mode 100644
+index 0000000000..2e71ecd7ab
+--- /dev/null
++++ b/radio/DPDKRF/dpdkrf_timestamp.h
+@@ -0,0 +1,37 @@
++/* SPDX-License-Identifier: LicenseRef-CSSL-1.0 */
++#ifndef DPDKRF_TIMESTAMP_H
++#define DPDKRF_TIMESTAMP_H
++#include <stdbool.h>
++#include <stdint.h>
++#include <stdatomic.h>
++
++/* One RX producer initializes the epoch; TX consumers observe it with acquire. */
++typedef struct {
++  atomic_uint_fast64_t origin;
++  atomic_bool ready;
++} dpdkrf_epoch_t;
++
++static inline bool dpdkrf_rx_timestamp(dpdkrf_epoch_t *epoch, uint64_t raw, uint64_t *relative)
++{
++  if (!atomic_load_explicit(&epoch->ready, memory_order_acquire)) {
++    atomic_store_explicit(&epoch->origin, raw, memory_order_relaxed);
++    atomic_store_explicit(&epoch->ready, true, memory_order_release);
++  }
++  uint64_t origin = atomic_load_explicit(&epoch->origin, memory_order_relaxed);
++  if (raw < origin)
++    return false;
++  *relative = raw - origin;
++  return true;
++}
++
++static inline bool dpdkrf_tx_timestamp(const dpdkrf_epoch_t *epoch, uint64_t relative, uint64_t *raw)
++{
++  if (!atomic_load_explicit(&epoch->ready, memory_order_acquire))
++    return false;
++  uint64_t origin = atomic_load_explicit(&epoch->origin, memory_order_relaxed);
++  if (relative > UINT64_MAX - origin)
++    return false;
++  *raw = origin + relative;
++  return true;
++}
++#endif

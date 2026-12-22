@@ -1,0 +1,73 @@
+services:
+  mongodb:
+    image: mongo:7
+    container_name: oranlab-open5gs-mongodb
+    network_mode: host
+    command: ["mongod", "--bind_ip", "127.0.0.1", "--port", "27017"]
+    restart: unless-stopped
+    volumes:
+      - open5gs-mongodb:/data/db
+      - ./mongo/mongo-init.js:/docker-entrypoint-initdb.d/mongo-init.js:ro
+      - ./mongo:/mongo:ro
+
+  base:
+    build:
+      context: ./open5gs/docker/ubuntu/latest/base
+      args:
+        dist: ubuntu
+        tag: latest
+    image: oranlab/ubuntu-latest-open5gs-base
+    command: /bin/bash -lc "echo base image ready"
+
+  open5gs-build:
+    build:
+      context: ./open5gs
+      dockerfile: docker/build/Dockerfile
+      args:
+        dist: ubuntu
+        tag: latest
+        username: oranlab
+    image: oranlab/ubuntu-latest-open5gs-build
+    depends_on:
+      - base
+    command: /bin/bash -lc "echo Open5GS build image ready"
+
+  open5gs:
+    image: oranlab/ubuntu-latest-open5gs-build
+    container_name: oranlab-open5gs-5gc
+    network_mode: host
+    user: root
+    restart: unless-stopped
+    init: true
+    depends_on:
+      - mongodb
+    cap_add:
+      - NET_ADMIN
+    privileged: true
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    environment:
+      WAIT_HOSTS: 127.0.0.1:27017
+    volumes:
+      - ./scripts/container-entrypoint.sh:/usr/local/bin/oranlab-open5gs-entrypoint.sh:ro
+      - ./open5gs/configs/open5gs:/opt/oranlab-open5gs-configs:ro
+    entrypoint: /bin/bash
+    command: /usr/local/bin/oranlab-open5gs-entrypoint.sh
+
+  webui:
+    build:
+      context: ./open5gs
+      dockerfile: docker/webui/Dockerfile
+    image: oranlab/open5gs-webui
+    container_name: oranlab-open5gs-webui
+    network_mode: host
+    restart: unless-stopped
+    depends_on:
+      - mongodb
+    environment:
+      DB_URI: mongodb://127.0.0.1/open5gs
+      WAIT_HOSTS: 127.0.0.1:27017
+      PORT: "9999"
+
+volumes:
+  open5gs-mongodb: {}

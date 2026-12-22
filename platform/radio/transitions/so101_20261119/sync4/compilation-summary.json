@@ -1,0 +1,64 @@
+{
+  "operation": "/home/kong/fix_oran/hardware_migration_20261113/private/syncscale4-20261119",
+  "status": "isolated_built_not_installed",
+  "active_main": "4c91fc157a2cdbb3932c728b6bbd3f9dc60135d77d298491a82549f24971e20b",
+  "RF_started": false,
+  "production_changes": false,
+  "source_before_sha256": "40d8a6e3e2b4aa5f0893c19bfd351893d9b051f6a340b1436d020898c0c01391",
+  "source_candidate_sha256": "305ae5b7691617eb77b98ae94b91090c136be849d01962daa923fec3265ff3f8",
+  "header_before_sha256": "5d6e637fc1921b603f2b379a367637eaebe6cc5aabbf2e7a1bc876161908a6f6",
+  "header_candidate_sha256": "6cf55b3294f2ec890b5f98b93add663d35dcd90c7ccbbf90885dc06034382682",
+  "change": "Explicit optional sync-private x4; keep x2 available, business RX1, PSS/SSS thresholds and PBCH CRC unchanged. Not an RF/SNR increase.",
+  "started_unix": 1795086658.8073735,
+  "baseline_link_sha256": "4c91fc157a2cdbb3932c728b6bbd3f9dc60135d77d298491a82549f24971e20b",
+  "candidate_main_sha256": "0a16dc645804ef8110d4095828bd23d43db6c1623c6f6f9a8d414aebf81da0b9",
+  "candidate_archive_sha256": "d612c09f9551cd91f5639ec20890afbe04bf51994b130482b425ddbbea5079e5",
+  "changed_archive_members": [
+    "nr_initial_sync.c.o"
+  ],
+  "protected_unchanged": true,
+  "finished_unix": 1795086660.1444592,
+  "protected_file_count": 9887,
+  "commands": [
+    {
+      "label": "compile-unit",
+      "exit": 0
+    },
+    {
+      "label": "unit-checks",
+      "exit": 0
+    },
+    {
+      "label": "baseline-link",
+      "exit": 0
+    },
+    {
+      "label": "candidate-compile",
+      "exit": 0
+    },
+    {
+      "label": "archive-before",
+      "exit": 0
+    },
+    {
+      "label": "archive-replace",
+      "exit": 0
+    },
+    {
+      "label": "archive-index",
+      "exit": 0
+    },
+    {
+      "label": "archive-after",
+      "exit": 0
+    },
+    {
+      "label": "candidate-link",
+      "exit": 0
+    },
+    {
+      "label": "candidate-dependencies",
+      "exit": 0
+    }
+  ]
+}

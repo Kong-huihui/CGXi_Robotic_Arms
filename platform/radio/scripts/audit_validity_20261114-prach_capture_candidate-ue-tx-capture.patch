@@ -1,0 +1,59 @@
+--- a/radio/DPDKRF/dpdkrf_oai.c
++++ b/radio/DPDKRF/dpdkrf_oai.c
+@@ -40,6 +40,7 @@
+ #include "dpdkrf_if.h"
+ #include "common/utils/LOG/log.h"
+ #include "common/utils/LOG/vcd_signal_dumper.h"
++#include "vendor_rf_ue_tx_capture.h"
+ #define SAMPLE_PER_PACKAGE 960
+ 
+ 
+@@ -194,15 +195,27 @@
+               "DPDKRF TX dimensions out of range\n");
+   static unsigned long input_calls;
+   iq_diagnostics("TX_INPUT", buff1[0], nsamps, ++input_calls);
++  const int capture_write = utxc_wanted((unsigned)nsamps, cc);
++  unsigned capture_nonzero = 0;
+   uint8_t *buff[4];
+   for (int i = 0; i < cc; ++i) {
+     const int16_t *source = buff1[i];
+     unsigned clipped = 0;
++    if (!capture_write) {
+     for (int j = 0; j < nsamps * 2; ++j) {
+       int32_t value = (int32_t)source[j] * 16;
+       if (value > INT16_MAX) { value = INT16_MAX; clipped++; }
+       if (value < INT16_MIN) { value = INT16_MIN; clipped++; }
+       scaled_tx[i][j] = (uint16_t)(int16_t)value;
++    }
++    } else {
++    for (int j = 0; j < nsamps * 2; ++j) {
++      capture_nonzero |= (unsigned)(uint16_t)source[j];
++      int32_t value = (int32_t)source[j] * 16;
++      if (value > INT16_MAX) { value = INT16_MAX; clipped++; }
++      if (value < INT16_MIN) { value = INT16_MIN; clipped++; }
++      scaled_tx[i][j] = (uint16_t)(int16_t)value;
++    }
+     }
+     static unsigned reports;
+     if (clipped && reports++ < 8) LOG_W(HW, "DPDKRF_TX_SCALE clipped=%u samples=%d\n", clipped, nsamps*2);
+@@ -214,7 +227,11 @@
+   uint64_t hardware_timestamp;
+   AssertFatal(dpdkrf_tx_timestamp(&radio_epoch, timestamp, &hardware_timestamp),
+               "DPDKRF TX before RX epoch initialization or timestamp overflow\n");
+-  return trx_dpdkrf_write(buff, nsamps, hardware_timestamp, cc);
++  const int lower_result = trx_dpdkrf_write(buff, nsamps, hardware_timestamp, cc);
++  if (capture_write && capture_nonzero)
++    utxc_copy(buff1[0], (const int16_t *)scaled_tx[0], (unsigned)nsamps,
++              timestamp, hardware_timestamp, cc, flags, lower_result);
++  return lower_result;
+ }
+ 
+ int trx_dpdkrf_set_trig(openair0_device_t* device, int en, int period, int len, int offset, int enTig, int mode) {
+@@ -372,6 +389,7 @@
+ }
+ 
+ int device_init(openair0_device_t *device, openair0_config_t *openair0_cfg) {
++  utxc_init();
+ 
+     dpdkrf_state_t *dpdkrf = (dpdkrf_state_t*)malloc(sizeof(dpdkrf_state_t));
+     memset(dpdkrf, 0, sizeof(dpdkrf_state_t));

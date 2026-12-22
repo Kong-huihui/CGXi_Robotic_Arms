@@ -1,0 +1,711 @@
+{
+  "runs": [
+    {
+      "case": "blind39_k8",
+      "first_tx_all_warmup_included": {
+        "5": {
+          "ok": 10782,
+          "fail": 86,
+          "dtx": 4
+        },
+        "8": {
+          "ok": 4,
+          "fail": 38,
+          "dtx": 2
+        },
+        "9": {
+          "ok": 1,
+          "fail": 43,
+          "dtx": 43
+        },
+        "15": {
+          "ok": 259,
+          "fail": 66,
+          "dtx": 1
+        },
+        "18": {
+          "ok": 8393,
+          "fail": 88,
+          "dtx": 8
+        },
+        "19": {
+          "ok": 8457,
+          "fail": 2472,
+          "dtx": 6
+        }
+      },
+      "sync_input_peaks": [
+        904,
+        854
+      ],
+      "source_sha256": "8ec0c2cd3109fee14ed9474945fc9e5db976fa16f7736695c9f02e985a2e20ef"
+    },
+    {
+      "case": "blind40_replay",
+      "first_tx_all_warmup_included": {
+        "5": {
+          "ok": 1765,
+          "fail": 5,
+          "dtx": 5
+        },
+        "8": {
+          "ok": 27,
+          "fail": 1,
+          "dtx": 1
+        },
+        "9": {
+          "ok": 1,
+          "fail": 175,
+          "dtx": 175
+        },
+        "15": {
+          "ok": 67,
+          "fail": 2,
+          "dtx": 2
+        },
+        "18": {
+          "ok": 23,
+          "fail": 1563,
+          "dtx": 1563
+        },
+        "19": {
+          "ok": 1770,
+          "fail": 6,
+          "dtx": 6
+        }
+      },
+      "sync_input_peaks": [
+        802,
+        864
+      ],
+      "source_sha256": "e1644f5658add35523a1357eb738cfe4aa8c976c1459a745a767df6b5416ecb5"
+    },
+    {
+      "case": "blind41_k4replay",
+      "first_tx_all_warmup_included": {
+        "4": {
+          "ok": 2063,
+          "fail": 3,
+          "dtx": 3
+        },
+        "5": {
+          "ok": 119,
+          "fail": 1,
+          "dtx": 1
+        },
+        "6": {
+          "ok": 108,
+          "fail": 5,
+          "dtx": 5
+        },
+        "7": {
+          "ok": 74,
+          "fail": 4,
+          "dtx": 4
+        },
+        "8": {
+          "ok": 47,
+          "fail": 21,
+          "dtx": 21
+        },
+        "9": {
+          "ok": 19,
+          "fail": 0,
+          "dtx": 0
+        },
+        "14": {
+          "ok": 71,
+          "fail": 5,
+          "dtx": 5
+        },
+        "15": {
+          "ok": 79,
+          "fail": 9,
+          "dtx": 9
+        },
+        "16": {
+          "ok": 136,
+          "fail": 1933,
+          "dtx": 1933
+        },
+        "17": {
+          "ok": 27,
+          "fail": 2045,
+          "dtx": 2045
+        },
+        "18": {
+          "ok": 6,
+          "fail": 2042,
+          "dtx": 2042
+        },
+        "19": {
+          "ok": 2042,
+          "fail": 1,
+          "dtx": 1
+        }
+      },
+      "sync_input_peaks": [
+        822,
+        872,
+        864
+      ],
+      "source_sha256": "ef203a71d3dcb08d3833998fa0b54f49059a2e0da278041999ca3d294b34f101"
+    },
+    {
+      "case": "blind42_ulrange",
+      "first_tx_all_warmup_included": {
+        "5": {
+          "ok": 11131,
+          "fail": 146,
+          "dtx": 11
+        },
+        "8": {
+          "ok": 77,
+          "fail": 73,
+          "dtx": 0
+        },
+        "9": {
+          "ok": 0,
+          "fail": 297,
+          "dtx": 297
+        },
+        "15": {
+          "ok": 242,
+          "fail": 248,
+          "dtx": 202
+        },
+        "18": {
+          "ok": 10713,
+          "fail": 381,
+          "dtx": 228
+        },
+        "19": {
+          "ok": 11069,
+          "fail": 260,
+          "dtx": 10
+        }
+      },
+      "sync_input_peaks": [
+        806,
+        804,
+        794
+      ],
+      "source_sha256": "d4980547c5e35f7d01600b8a339f71c6bf09a68e773a48ce521da2240a132c83"
+    },
+    {
+      "case": "blind43_al4",
+      "first_tx_all_warmup_included": {
+        "5": {
+          "ok": 13238,
+          "fail": 376,
+          "dtx": 6
+        },
+        "8": {
+          "ok": 42,
+          "fail": 224,
+          "dtx": 0
+        },
+        "9": {
+          "ok": 18,
+          "fail": 215,
+          "dtx": 1
+        },
+        "15": {
+          "ok": 22,
+          "fail": 329,
+          "dtx": 314
+        },
+        "18": {
+          "ok": 11587,
+          "fail": 213,
+          "dtx": 31
+        },
+        "19": {
+          "ok": 11687,
+          "fail": 2183,
+          "dtx": 16
+        }
+      },
+      "sync_input_peaks": [
+        860,
+        830,
+        824,
+        602
+      ],
+      "source_sha256": "046317fb949a30bbb0ad45a7afc7646b05d8a07b93f99b0ae1ee7babd93a1cae"
+    },
+    {
+      "case": "blind44_al4repeat",
+      "first_tx_all_warmup_included": {
+        "5": {
+          "ok": 2144,
+          "fail": 3,
+          "dtx": 3
+        },
+        "8": {
+          "ok": 115,
+          "fail": 0,
+          "dtx": 0
+        },
+        "9": {
+          "ok": 103,
+          "fail": 0,
+          "dtx": 0
+        },
+        "15": {
+          "ok": 678,
+          "fail": 3,
+          "dtx": 3
+        },
+        "18": {
+          "ok": 356,
+          "fail": 3,
+          "dtx": 3
+        },
+        "19": {
+          "ok": 358,
+          "fail": 1794,
+          "dtx": 1794
+        }
+      },
+      "sync_input_peaks": [
+        804,
+        812,
+        824,
+        814
+      ],
+      "source_sha256": "8414dd6175eaa406c4c2fbc27be01c845eca39ea201b9b40b65589759bb7a765"
+    },
+    {
+      "case": "blind45_al4ul",
+      "first_tx_all_warmup_included": {
+        "5": {
+          "ok": 1230,
+          "fail": 6486,
+          "dtx": 6486
+        },
+        "8": {
+          "ok": 1613,
+          "fail": 6,
+          "dtx": 6
+        },
+        "9": {
+          "ok": 1575,
+          "fail": 7,
+          "dtx": 4
+        },
+        "15": {
+          "ok": 2192,
+          "fail": 4,
+          "dtx": 4
+        },
+        "18": {
+          "ok": 25979,
+          "fail": 42,
+          "dtx": 42
+        },
+        "19": {
+          "ok": 26019,
+          "fail": 50,
+          "dtx": 50
+        }
+      },
+      "sync_input_peaks": [
+        840,
+        864,
+        898,
+        842,
+        890,
+        652
+      ],
+      "source_sha256": "e435f28c5c9a95603a32856296e60a8d4f31623c1c5d3d0b0b0e33cf2c7c5a37"
+    },
+    {
+      "case": "blind47_native_long",
+      "first_tx_all_warmup_included": {
+        "5": {
+          "ok": 118115,
+          "fail": 1812,
+          "dtx": 186
+        },
+        "8": {
+          "ok": 918,
+          "fail": 1821,
+          "dtx": 6
+        },
+        "9": {
+          "ok": 1052,
+          "fail": 2037,
+          "dtx": 7
+        },
+        "15": {
+          "ok": 3416,
+          "fail": 1695,
+          "dtx": 318
+        },
+        "18": {
+          "ok": 115633,
+          "fail": 2115,
+          "dtx": 201
+        },
+        "19": {
+          "ok": 116851,
+          "fail": 3666,
+          "dtx": 232
+        }
+      },
+      "sync_input_peaks": [
+        770,
+        754,
+        820
+      ],
+      "source_sha256": "bb9e3cb9acbefcb5b8ddc22c96fe1f24ada4174e30738e61dc306e0a514695f7"
+    },
+    {
+      "case": "blind48_lit_long",
+      "first_tx_all_warmup_included": {
+        "5": {
+          "ok": 117267,
+          "fail": 2083,
+          "dtx": 157
+        },
+        "8": {
+          "ok": 1506,
+          "fail": 2471,
+          "dtx": 8
+        },
+        "9": {
+          "ok": 1543,
+          "fail": 2977,
+          "dtx": 8
+        },
+        "15": {
+          "ok": 315,
+          "fail": 3346,
+          "dtx": 3213
+        },
+        "18": {
+          "ok": 114486,
+          "fail": 2639,
+          "dtx": 191
+        },
+        "19": {
+          "ok": 115713,
+          "fail": 4143,
+          "dtx": 192
+        }
+      },
+      "sync_input_peaks": [
+        728,
+        798,
+        772,
+        778
+      ],
+      "source_sha256": "af57fbe2343ced1539361676a55de60d07574e3835b948453e913d4789517985"
+    },
+    {
+      "case": "blind49_lit_feedback",
+      "first_tx_all_warmup_included": {
+        "5": {
+          "ok": 15075,
+          "fail": 223,
+          "dtx": 6
+        },
+        "8": {
+          "ok": 80,
+          "fail": 283,
+          "dtx": 79
+        },
+        "9": {
+          "ok": 133,
+          "fail": 329,
+          "dtx": 39
+        },
+        "15": {
+          "ok": 750,
+          "fail": 270,
+          "dtx": 2
+        },
+        "18": {
+          "ok": 14900,
+          "fail": 328,
+          "dtx": 6
+        },
+        "19": {
+          "ok": 15016,
+          "fail": 412,
+          "dtx": 8
+        }
+      },
+      "sync_input_peaks": [
+        778,
+        786,
+        828
+      ],
+      "source_sha256": "371d7523041836619dc1078f0d3de4f8f33db7004930306ab8124cbe8ed7be82"
+    },
+    {
+      "case": "blind50_lit_bbr",
+      "first_tx_all_warmup_included": {
+        "5": {
+          "ok": 8530,
+          "fail": 16,
+          "dtx": 16
+        },
+        "8": {
+          "ok": 795,
+          "fail": 0,
+          "dtx": 0
+        },
+        "9": {
+          "ok": 736,
+          "fail": 67,
+          "dtx": 67
+        },
+        "15": {
+          "ok": 1762,
+          "fail": 4,
+          "dtx": 4
+        },
+        "18": {
+          "ok": 1558,
+          "fail": 11,
+          "dtx": 11
+        },
+        "19": {
+          "ok": 1567,
+          "fail": 7012,
+          "dtx": 7007
+        }
+      },
+      "sync_input_peaks": [
+        778,
+        852,
+        804,
+        748,
+        710
+      ],
+      "source_sha256": "62cc4e02f21b1028c323b95de7d4b7877b7ec11d74278e85270d287ed3fd358f"
+    },
+    {
+      "case": "blind51_lit_idle1",
+      "first_tx_all_warmup_included": {
+        "5": {
+          "ok": 5772,
+          "fail": 1522,
+          "dtx": 0
+        },
+        "8": {
+          "ok": 114127,
+          "fail": 2232,
+          "dtx": 5
+        },
+        "9": {
+          "ok": 2025,
+          "fail": 2559,
+          "dtx": 1
+        },
+        "15": {
+          "ok": 4832,
+          "fail": 1429,
+          "dtx": 1
+        },
+        "18": {
+          "ok": 1435,
+          "fail": 1765,
+          "dtx": 0
+        },
+        "19": {
+          "ok": 1618,
+          "fail": 2667,
+          "dtx": 0
+        }
+      },
+      "sync_input_peaks": [
+        772,
+        734,
+        794,
+        802
+      ],
+      "source_sha256": "37d4f1adf56ab575cb403ff21fa5d6c5eb7264ceb02d5efa6ddf9ed45d4352bb"
+    },
+    {
+      "case": "blind52_lit_repeat",
+      "first_tx_all_warmup_included": {
+        "5": {
+          "ok": 1588,
+          "fail": 171,
+          "dtx": 115
+        },
+        "8": {
+          "ok": 10818,
+          "fail": 827,
+          "dtx": 765
+        },
+        "9": {
+          "ok": 701,
+          "fail": 162,
+          "dtx": 0
+        },
+        "15": {
+          "ok": 1235,
+          "fail": 100,
+          "dtx": 69
+        },
+        "18": {
+          "ok": 11,
+          "fail": 267,
+          "dtx": 262
+        },
+        "19": {
+          "ok": 653,
+          "fail": 149,
+          "dtx": 0
+        }
+      },
+      "sync_input_peaks": [
+        752,
+        680,
+        698,
+        800,
+        710,
+        770
+      ],
+      "source_sha256": "f23cabcde2ae9ab2677e158da2977e6f4e1f175af140174e23252272e178d349"
+    },
+    {
+      "case": "blind53_twoal8",
+      "first_tx_all_warmup_included": {
+        "5": {
+          "ok": 706,
+          "fail": 352,
+          "dtx": 4
+        },
+        "8": {
+          "ok": 18620,
+          "fail": 468,
+          "dtx": 3
+        },
+        "9": {
+          "ok": 221,
+          "fail": 456,
+          "dtx": 4
+        },
+        "15": {
+          "ok": 536,
+          "fail": 349,
+          "dtx": 4
+        },
+        "18": {
+          "ok": 134,
+          "fail": 330,
+          "dtx": 1
+        },
+        "19": {
+          "ok": 156,
+          "fail": 491,
+          "dtx": 0
+        }
+      },
+      "sync_input_peaks": [
+        844
+      ],
+      "source_sha256": "79d88df1515b00ef00b4990a4fccf4faf4724eba2e21ee9356db743c7e71f166"
+    },
+    {
+      "case": "blind54_al8_long",
+      "first_tx_all_warmup_included": {
+        "5": {
+          "ok": 2937,
+          "fail": 726,
+          "dtx": 1
+        },
+        "8": {
+          "ok": 58544,
+          "fail": 1412,
+          "dtx": 251
+        },
+        "9": {
+          "ok": 1017,
+          "fail": 1266,
+          "dtx": 2
+        },
+        "15": {
+          "ok": 2352,
+          "fail": 739,
+          "dtx": 1
+        },
+        "18": {
+          "ok": 741,
+          "fail": 852,
+          "dtx": 0
+        },
+        "19": {
+          "ok": 871,
+          "fail": 1282,
+          "dtx": 0
+        }
+      },
+      "sync_input_peaks": [
+        758,
+        768,
+        896,
+        608,
+        836,
+        582
+      ],
+      "source_sha256": "96a22dc87ca0bf2fe679aad81ad1789874eec2420ef1e22c33d731b01d979cf7"
+    },
+    {
+      "case": "blind55_al8_guard",
+      "first_tx_all_warmup_included": {
+        "5": {
+          "ok": 5386,
+          "fail": 1481,
+          "dtx": 4
+        },
+        "8": {
+          "ok": 114719,
+          "fail": 2286,
+          "dtx": 8
+        },
+        "9": {
+          "ok": 2037,
+          "fail": 2511,
+          "dtx": 2
+        },
+        "15": {
+          "ok": 4380,
+          "fail": 1465,
+          "dtx": 4
+        },
+        "18": {
+          "ok": 1441,
+          "fail": 1720,
+          "dtx": 0
+        },
+        "19": {
+          "ok": 1698,
+          "fail": 2549,
+          "dtx": 0
+        }
+      },
+      "sync_input_peaks": [
+        786,
+        790,
+        796
+      ],
+      "source_sha256": "6e52e631ab99aacf6fd21d52d5199aedfbb97e00db8fd43fdea16b51bc1b01c2"
+    }
+  ],
+  "packet_match": {
+    "case": "blind40_replay",
+    "request_id": 0,
+    "clock_error_bound_ms": 11.75535,
+    "uplink_matched_packets": 134,
+    "max_uplink_relative_ms": 658.8597297668457,
+    "unmatched_count": 0,
+    "source_sha256": "85a891ddf1f31afb943c6cdf2f0be1f26f560cafd2ed93e69bb6fc2226599912"
+  },
+  "scope": "gNB PUSCH receiver DTX is a missing expected transmission at the receiver. It does not identify the failing TX, grant, receiver or external interference. Grant adaptation and RF channel may vary between starts. Old X310 30s sample is a short reference, not a long-run guarantee."
+}

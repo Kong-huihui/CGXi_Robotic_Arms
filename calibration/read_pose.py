@@ -13,7 +13,7 @@ import time
 
 ROOT = Path(__file__).resolve().parents[1]
 DRIVER = ROOT / "ROS2-humble-v1.3b/v1.3b/cgx_ros/src/robot_arm_control"
-IP = "192.0.2.6"
+IP = "192.168.6.7"
 Vec = ct.c_double * 6
 Dh = ct.c_double * 100
 

@@ -1,0 +1,30 @@
+--- a/radio/DPDKRF/dpdkrf_oai.c
++++ b/radio/DPDKRF/dpdkrf_oai.c
+@@ -62,6 +62,7 @@
+ }
+ 
+ 
++#include "ue_tx_observer.h"
+ #define DEFAULT_NUM 61440
+ static uint8_t cache_rx[4][SAMPLE_PER_PACKAGE*512];
+ static uint8_t cache_tx[4][SAMPLE_PER_PACKAGE*512];
+@@ -205,6 +206,7 @@
+       scaled_tx[i][j] = (uint16_t)(int16_t)value;
+     }
+     static unsigned reports;
++    own_tx_observe(timestamp,(uint64_t)nsamps*2,clipped);
+     if (clipped && reports++ < 8) LOG_W(HW, "DPDKRF_TX_SCALE clipped=%u samples=%d\n", clipped, nsamps*2);
+     buff[i] = (uint8_t *)scaled_tx[i];
+   }
+@@ -372,6 +374,11 @@
+ }
+ 
+ int device_init(openair0_device_t *device, openair0_config_t *openair0_cfg) {
++    const char *observer=getenv("DPDKRF_UE_TX_OBSERVER");
++    AssertFatal(observer && strcmp(observer,"1")==0,"Explicit UE TX observer flag required\n");
++    AssertFatal(atexit(own_tx_observer_final)==0,"Cannot register TX observer\n");
++    fprintf(stderr,"OWN_UE_TX_OBSERVER_INIT waveform_unchanged=1 sample_rate=122880000 bin_seconds=5\n");
++
+ 
+     dpdkrf_state_t *dpdkrf = (dpdkrf_state_t*)malloc(sizeof(dpdkrf_state_t));
+     memset(dpdkrf, 0, sizeof(dpdkrf_state_t));

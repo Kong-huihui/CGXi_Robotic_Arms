@@ -1,0 +1,18 @@
+{
+  "case": "demo_1120_024534_ecdd_s",
+  "command": [
+    "bash",
+    "/home/kong/so101/on_dpdkrf_20261119/so101_5g.sh",
+    "060000",
+    "50",
+    "--shadow-seconds",
+    "90"
+  ],
+  "exit": 0,
+  "mode": "shadow",
+  "status": "complete",
+  "motor_commands_sent": 0,
+  "visible": false,
+  "execution_readiness": false,
+  "requested_seconds": 90
+}

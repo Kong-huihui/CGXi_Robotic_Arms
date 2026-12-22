@@ -1,0 +1,187 @@
+--- a/openair2/LAYER2/NR_MAC_gNB/main.c
++++ b/openair2/LAYER2/NR_MAC_gNB/main.c
+@@ -61,6 +61,10 @@
+   uint64_t acquired_ns, wait_ns, calls, slow_events, sum_wait_ns, sum_hold_ns;
+   uint64_t max_wait_ns, max_hold_ns, waits_gt200, holds_gt200;
+   int tid, line, seen_tid, seen_line, max_wait_owner_tid, max_hold_line;
++  int frame, slot;
++  uint64_t acquired_cpu_ns, stage_ns, stage_cpu_ns, stage_max_ns, stage_max_cpu_ns;
++  uint64_t max_hold_cpu_ns, max_hold_stage_ns, max_hold_stage_cpu_ns;
++  const char *stage, *stage_max_name, *max_hold_stage_name;
+ } mac_lock_diag_tls_t;
+ static _Thread_local mac_lock_diag_tls_t mac_lock_diag_tls;
+ static uint64_t mac_lock_diag_now(void)
+@@ -69,12 +73,36 @@
+   clock_gettime(CLOCK_MONOTONIC, &t);
+   return (uint64_t)t.tv_sec * 1000000000ULL + t.tv_nsec;
+ }
++static uint64_t mac_lock_diag_cpu_now(void)
++{
++  struct timespec t;
++  clock_gettime(CLOCK_THREAD_CPUTIME_ID, &t);
++  return (uint64_t)t.tv_sec * 1000000000ULL + t.tv_nsec;
++}
++void nr_mac_lock_diag_context(int frame, int slot)
++{
++  if (!mac_lock_diag_enabled) return;
++  mac_lock_diag_tls.frame = frame; mac_lock_diag_tls.slot = slot;
++}
++void nr_mac_lock_diag_stage(const char *next_stage)
++{
++  if (!mac_lock_diag_enabled) return;
++  mac_lock_diag_tls_t *d = &mac_lock_diag_tls;
++  if (!d->lock) return;
++  uint64_t now = mac_lock_diag_now(), cpu = mac_lock_diag_cpu_now();
++  uint64_t elapsed = now - d->stage_ns;
++  if (elapsed > d->stage_max_ns) {
++    d->stage_max_ns = elapsed; d->stage_max_cpu_ns = cpu - d->stage_cpu_ns;
++    d->stage_max_name = d->stage;
++  }
++  d->stage = next_stage; d->stage_ns = now; d->stage_cpu_ns = cpu;
++}
+ void nr_mac_lock_diag_init(void)
+ {
+   const char *env = getenv("OAI_MAC_LOCK_DIAG");
+   mac_lock_diag_enabled = env && strcmp(env, "1") == 0;
+   if (mac_lock_diag_enabled)
+-    printf("OAI_MAC_LOCK_DIAG enabled: scheduler/main/ULSCH/UCI; logs after unlock; owner is pre-wait snapshot\n");
++    printf("OAI_MAC_LOCK_DIAG v2 enabled: wall/CPU/stages/frame.slot; logs after unlock; owner is pre-wait snapshot\n");
+ }
+ int nr_mac_lock_diag_lock(pthread_mutex_t *lock, const char *site, int line)
+ {
+@@ -91,6 +119,11 @@
+   if (rc) return rc;
+   d->lock = lock; d->site = site; d->line = line;
+   d->acquired_ns = after; d->wait_ns = after - before;
++  d->acquired_cpu_ns = mac_lock_diag_cpu_now();
++  d->stage_ns = after; d->stage_cpu_ns = d->acquired_cpu_ns;
++  d->stage = site; d->stage_max_name = site;
++  d->stage_max_ns = d->stage_max_cpu_ns = 0;
++  d->frame = d->slot = -1;
+   atomic_store_explicit(&mac_lock_diag_owner_site, site, memory_order_relaxed);
+   atomic_store_explicit(&mac_lock_diag_owner_line, line, memory_order_relaxed);
+   atomic_store_explicit(&mac_lock_diag_owner_tid, d->tid, memory_order_release);
+@@ -102,8 +135,10 @@
+   if (!mac_lock_diag_enabled)
+     return pthread_mutex_unlock(lock);
+   mac_lock_diag_tls_t *d = &mac_lock_diag_tls;
+-  uint64_t end = mac_lock_diag_now();
++  nr_mac_lock_diag_stage("unlock");
++  uint64_t end = mac_lock_diag_now(), cpu_end = mac_lock_diag_cpu_now();
+   uint64_t hold = d->lock == lock ? end - d->acquired_ns : 0;
++  uint64_t cpu_hold = d->lock == lock ? cpu_end - d->acquired_cpu_ns : 0;
+   int rc = pthread_mutex_unlock(lock);
+   int expected_owner = d->tid;
+   atomic_compare_exchange_strong_explicit(&mac_lock_diag_owner_tid, &expected_owner, 0,
+@@ -120,18 +155,25 @@
+   }
+   if (hold > d->max_hold_ns) {
+     d->max_hold_ns = hold; d->max_hold_site = d->site; d->max_hold_line = d->line;
++    d->max_hold_cpu_ns = cpu_hold; d->max_hold_stage_ns = d->stage_max_ns;
++    d->max_hold_stage_cpu_ns = d->stage_max_cpu_ns; d->max_hold_stage_name = d->stage_max_name;
+   }
+   if (d->wait_ns >= 200000 || hold >= 200000) {
+     d->slow_events++;
+     if (d->slow_events <= 16 || d->slow_events % 64 == 0)
+-      printf("OAI_MAC_LOCK_DIAG event tid=%d site=%s:%d mono_ns=%lu wait_us=%.3f hold_us=%.3f owner_seen=%d:%s:%d slow_events=%lu\n",
+-             d->tid, d->site, d->line, end, d->wait_ns/1000.0, hold/1000.0,
++      printf("OAI_MAC_LOCK_DIAG event tid=%d site=%s:%d frame=%d slot=%d mono_ns=%lu wait_us=%.3f hold_us=%.3f hold_cpu_us=%.3f offcpu_us=%.3f max_stage=%s stage_us=%.3f stage_cpu_us=%.3f owner_seen=%d:%s:%d slow_events=%lu\n",
++             d->tid, d->site, d->line, d->frame, d->slot, end, d->wait_ns/1000.0, hold/1000.0,
++             cpu_hold/1000.0, hold > cpu_hold ? (hold-cpu_hold)/1000.0 : 0.0,
++             d->stage_max_name, d->stage_max_ns/1000.0, d->stage_max_cpu_ns/1000.0,
+              d->seen_tid, d->seen_site ? d->seen_site : "unknown", d->seen_line, d->slow_events);
+   }
+   if (d->calls % 2000 == 0) {
+-    printf("OAI_MAC_LOCK_DIAG window tid=%d calls=2000 wait_mean_us=%.3f hold_mean_us=%.3f wait_max_us=%.3f hold_max_us=%.3f waits_ge200=%lu holds_ge200=%lu wait_owner=%d:%s hold_site=%s:%d\n",
++    printf("OAI_MAC_LOCK_DIAG window tid=%d calls=2000 wait_mean_us=%.3f hold_mean_us=%.3f wait_max_us=%.3f hold_max_us=%.3f hold_max_cpu_us=%.3f max_hold_stage=%s stage_us=%.3f stage_cpu_us=%.3f waits_ge200=%lu holds_ge200=%lu wait_owner=%d:%s hold_site=%s:%d\n",
+            d->tid, d->sum_wait_ns/2000000.0, d->sum_hold_ns/2000000.0,
+-           d->max_wait_ns/1000.0, d->max_hold_ns/1000.0, d->waits_gt200, d->holds_gt200,
++           d->max_wait_ns/1000.0, d->max_hold_ns/1000.0, d->max_hold_cpu_ns/1000.0,
++           d->max_hold_stage_name ? d->max_hold_stage_name : "unknown",
++           d->max_hold_stage_ns/1000.0, d->max_hold_stage_cpu_ns/1000.0,
++           d->waits_gt200, d->holds_gt200,
+            d->max_wait_owner_tid, d->max_wait_owner_site ? d->max_wait_owner_site : "unknown",
+            d->max_hold_site ? d->max_hold_site : "unknown", d->max_hold_line);
+     d->sum_wait_ns = d->sum_hold_ns = d->max_wait_ns = d->max_hold_ns = 0;
+--- a/openair2/LAYER2/NR_MAC_gNB/nr_mac_lock_diag.h
++++ b/openair2/LAYER2/NR_MAC_gNB/nr_mac_lock_diag.h
+@@ -3,6 +3,8 @@
+ #define OAI_NR_MAC_LOCK_DIAG_H
+ #include <pthread.h>
+ void nr_mac_lock_diag_init(void);
++void nr_mac_lock_diag_context(int frame, int slot);
++void nr_mac_lock_diag_stage(const char *next_stage);
+ int nr_mac_lock_diag_lock(pthread_mutex_t *lock, const char *site, int line);
+ int nr_mac_lock_diag_unlock(pthread_mutex_t *lock, const char *site, int line);
+ #undef NR_SCHED_LOCK
+--- a/openair2/LAYER2/NR_MAC_gNB/gNB_scheduler.c
++++ b/openair2/LAYER2/NR_MAC_gNB/gNB_scheduler.c
+@@ -126,6 +126,7 @@
+   NR_ServingCellConfigCommon_t *scc = cc->ServingCellConfigCommon;
+ 
+   NR_SCHED_LOCK(&gNB->sched_lock);
++  nr_mac_lock_diag_context(frame, slot);
+   int slots_frame = gNB->frame_structure.numb_slots_frame;
+   clear_beam_information(&gNB->beam_info, frame, slot, slots_frame);
+ 
+--- a/openair2/LAYER2/NR_MAC_gNB/gNB_scheduler_dlsch.c
++++ b/openair2/LAYER2/NR_MAC_gNB/gNB_scheduler_dlsch.c
+@@ -12,6 +12,7 @@
+ #include "NR_MAC_gNB/nr_mac_gNB.h"
+ #include "LAYER2/NR_MAC_gNB/mac_proto.h"
+ #include "openair2/LAYER2/nr_rlc/nr_rlc_oai_api.h"
++#include "nr_mac_lock_diag.h"
+ 
+ /*TAG*/
+ #include "NR_TAG-Id.h"
+@@ -318,7 +319,9 @@
+   }
+ 
+   mac_rlc_status_resp_t ret[NR_MAX_NUM_LCID] = {0};
++  nr_mac_lock_diag_stage("rlc_status_ind");
+   nr_mac_rlc_status_ind(UE->rnti, frame, n, ch, ret);
++  nr_mac_lock_diag_stage("dl_collect_tail");
+ 
+   for (int i = 0; i < n; ++i) {
+     logical_chan_id_t lcid = ch[i];
+@@ -717,9 +720,11 @@
+   NR_ServingCellConfigCommon_t *scc = mac->common_channels[CC_id].ServingCellConfigCommon;
+   int slots_per_frame = mac->frame_structure.numb_slots_frame;
+ 
++  nr_mac_lock_diag_stage("dl_collect");
+   /* Step 1: Collect candidates */
+   nr_dl_candidate_t candidates[MAX_MOBILES_PER_GNB] = {0};
+   int n = collect_dl_candidates(mac, UE_list, candidates, MAX_MOBILES_PER_GNB, frame, slot);
++  nr_mac_lock_diag_stage("dl_policies");
+   if (n == 0)
+     return;
+ 
+@@ -776,7 +781,9 @@
+       i++;
+     int count = i - start;
+ 
++    nr_mac_lock_diag_stage("dl_rb_alloc");
+     mac->dl_rb_alloc(&params, candidates + start, count);
++    nr_mac_lock_diag_stage("dl_commit");
+   }
+ 
+   /* Release beam reservations for candidates the policy rejected (failed
+@@ -868,7 +875,9 @@
+         sched_pdsch.ant_port_idx.spatialStreamIndices[i] = mac->radio_config.spatial_stream_index[start_stream_idx + i];
+     }
+ 
++    nr_mac_lock_diag_stage("dl_post_process");
+     post_process_dlsch(mac, pp_pdsch, UE, &sched_pdsch, cand);
++    nr_mac_lock_diag_stage("dl_dispatch_tail");
+   }
+ }
+ 
+@@ -1412,5 +1421,7 @@
+   post_process_pdsch_t pdsch = { frame, slot, dl_req, TX_req };
+ 
+   /* PREPROCESSOR */
++  nr_mac_lock_diag_stage("dl_preprocessor");
+   gNB_mac->pre_processor_dl(gNB_mac, &pdsch);
+-}
++  nr_mac_lock_diag_stage("after_dl_preprocessor");
++}

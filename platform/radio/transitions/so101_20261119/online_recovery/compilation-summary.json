@@ -1,0 +1,21 @@
+{
+  "operation": "/home/kong/fix_oran/hardware_migration_20261113/private/so101-targeted-ssb-20261120",
+  "status": "isolated_built_not_installed",
+  "active_main": "5199439e09ed58c4097b56d35722c3c56c80fb358e8c7100605271da0fd4391d",
+  "RF_started": false,
+  "production_changes": false,
+  "source_before_sha256": "2dc1282edbe68009cfa7170ad75e87d7d24990be0e3a270b50f40b865d1952c9",
+  "source_candidate_sha256": "6d4e9736ac289c75c2f77db47a04e4b0bd9050e8d1e0d61d99c8a461d8c9c85a",
+  "header_before_sha256": "86e2992317bce0f2c0fc9c28d2ee92cb7de5739934761ff59e17d226943fa71b",
+  "header_candidate_sha256": "c1d363d45aded2f41d194b7fd39ef92940b199f7353a18be357e773a99b37889",
+  "change": "Use the verified native SSB candidates in same-cell resynchronization and require the requested physical cell identity before native PBCH decode and CRC.",
+  "started_unix": 1795108785.2123399,
+  "baseline_link_sha256": "5199439e09ed58c4097b56d35722c3c56c80fb358e8c7100605271da0fd4391d",
+  "candidate_main_sha256": "ee64cf51af3c9f515ab1385e96687b0a387b50e1cd5b44a726a67a401545febe",
+  "candidate_archive_sha256": "3c73c77b1b34b90ed4b80674da8df5e9192e8127664bcd60f544ef18d15f050c",
+  "changed_archive_members": [
+    "nr_initial_sync.c.o"
+  ],
+  "protected_unchanged": true,
+  "finished_unix": 1795108787.0797586
+}

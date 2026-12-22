@@ -1,0 +1,84 @@
+{
+  "local_field_observation": "Operator reports hardware remained powered and untouched. No TX/EN or ALM lights on the external amplifier.",
+  "captures": {
+    "lat30_background": {
+      "gnb_mode": "idle",
+      "gnb_absent_after_capture": true,
+      "completed": true,
+      "probe_exited": true,
+      "cleanup": null,
+      "fresh_packets": 5120
+    },
+    "lat31_broadcast": {
+      "gnb_mode": "broadcast",
+      "gnb_absent_after_capture": null,
+      "completed": true,
+      "probe_exited": true,
+      "cleanup": "gnb_supervisor_exited",
+      "fresh_packets": 5120
+    },
+    "lat32_post_background": {
+      "gnb_mode": "idle",
+      "gnb_absent_after_capture": true,
+      "completed": true,
+      "probe_exited": true,
+      "cleanup": null,
+      "fresh_packets": 5120
+    },
+    "lat33_vendor_backoff": {
+      "gnb_mode": "broadcast",
+      "gnb_absent_after_capture": null,
+      "completed": true,
+      "probe_exited": true,
+      "cleanup": "gnb_supervisor_exited",
+      "fresh_packets": 5120
+    },
+    "lat34_band80": {
+      "gnb_mode": "broadcast",
+      "gnb_absent_after_capture": null,
+      "completed": null,
+      "probe_exited": true,
+      "cleanup": "gnb_supervisor_exited",
+      "limitation": "Diagnostic gNB stopped before capture; explicit gNB RX shift required by the installed adapter. No alternate-channel result."
+    }
+  },
+  "latest_ue": {
+    "case": "lat35_uecheck",
+    "searches": 62,
+    "initial_sync": 0,
+    "measurement": "not_started",
+    "failure": "No UE PDU session in startup window; inspect retained logs",
+    "cleanup": "owned_supervisors_exited",
+    "ue_log_sha256": "e803b4ae8fc9a7465bac7160314fb8842669edd4608a005bb58fd2e26b89765d"
+  },
+  "offline_ch0_pbch_crc_verified_sfn": {
+    "so101_iq04": [
+      42,
+      44
+    ],
+    "lat25_sync_iq": [
+      102,
+      104
+    ],
+    "lat31_broadcast": [
+      10,
+      12
+    ],
+    "lat32_post_background": [
+      null,
+      null
+    ],
+    "lat33_vendor_backoff": [
+      null,
+      null
+    ]
+  },
+  "current_status": "Authentic cell broadcast independently decoded from recent scratch captures. Live default UE failed acquisition; no current application latency sample. Exact live UE buffer and RF-chain contribution still unmeasured. No production changes.",
+  "protected": {
+    "robot_motion": false,
+    "response_deadline_ms": 500,
+    "max_output_gap_ms": 250,
+    "new_runtime_radio_binary": false,
+    "tx_power_increase": false
+  }
+}

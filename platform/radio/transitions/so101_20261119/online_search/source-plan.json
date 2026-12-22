@@ -1,0 +1,8 @@
+{
+  "operation": "/home/kong/fix_oran/hardware_migration_20261113/private/so101-online-ssb-20261119-v2",
+  "source_before_sha256": "3f14a428f658be2c273b024cf887b0270cded378823220f979765df0a6095bc7",
+  "source_candidate_sha256": "2dc1282edbe68009cfa7170ad75e87d7d24990be0e3a270b50f40b865d1952c9",
+  "header_before_sha256": "477a39b273dd4f39931acfe0f10abbd4ebfff61fc84e7b955528413f2c7f845a",
+  "header_candidate_sha256": "86e2992317bce0f2c0fc9c28d2ee92cb7de5739934761ff59e17d226943fa71b",
+  "change": "Native multi-candidate blind PSS/SSS search and PBCH DMRS ranking on the private acquisition copy, with decoded MIB and CRC returned by unchanged OAI nr_pbch_decode."
+}

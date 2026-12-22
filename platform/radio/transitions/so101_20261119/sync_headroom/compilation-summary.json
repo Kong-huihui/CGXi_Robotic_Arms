@@ -1,0 +1,21 @@
+{
+  "operation": "/home/kong/fix_oran/hardware_migration_20261113/private/sync-headroom-20261119",
+  "status": "isolated_built_not_installed",
+  "active_main": "0a16dc645804ef8110d4095828bd23d43db6c1623c6f6f9a8d414aebf81da0b9",
+  "RF_started": false,
+  "production_changes": false,
+  "source_before_sha256": "305ae5b7691617eb77b98ae94b91090c136be849d01962daa923fec3265ff3f8",
+  "source_candidate_sha256": "3f14a428f658be2c273b024cf887b0270cded378823220f979765df0a6095bc7",
+  "header_before_sha256": "6cf55b3294f2ec890b5f98b93add663d35dcd90c7ccbbf90885dc06034382682",
+  "header_candidate_sha256": "477a39b273dd4f39931acfe0f10abbd4ebfff61fc84e7b955528413f2c7f845a",
+  "change": "One common headroom-limited power-of-two gain per private synchronization copy; no clipping, discarding samples, changed business RX1, RF power, PSS/SSS thresholds or PBCH CRC.",
+  "started_unix": 1795093706.5113685,
+  "baseline_link_sha256": "0a16dc645804ef8110d4095828bd23d43db6c1623c6f6f9a8d414aebf81da0b9",
+  "candidate_main_sha256": "9ecef4a8b5270c5cc242cbd660aa76df5aeffb31296fcdddf6b8cadb6b4d50be",
+  "candidate_archive_sha256": "1a67443823547389cdef034408e96afa9a9a4ccc681f65cb53278d0583e82413",
+  "changed_archive_members": [
+    "nr_initial_sync.c.o"
+  ],
+  "protected_unchanged": true,
+  "finished_unix": 1795093707.9589086
+}

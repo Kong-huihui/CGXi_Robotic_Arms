@@ -1,0 +1,149 @@
+{
+  "action": "install",
+  "launcher_sha256": "83a1f54b9500cfff2642258510b78a19e83cca62d2e73a135128964ab07f1da1",
+  "derived_configs": {
+    "k6": {
+      "profile": "k6",
+      "min_rxtxtime": 6,
+      "tdd": "dl5ul4",
+      "ul_mcs": [
+        6,
+        18
+      ],
+      "al8_candidates": 2,
+      "max_low_prbs": 135,
+      "parent_sha256": "7482ebc486959f0b9857c65d0a0ed3b2eaf1406fbd4008102a8e953c1d4238bb",
+      "config_sha256": "74ebcf74e1f7d5ad445e44c458154769821e807362f13f197779c686f55cb54a"
+    },
+    "k4": {
+      "profile": "k4",
+      "min_rxtxtime": 4,
+      "tdd": "dl5ul4",
+      "ul_mcs": [
+        6,
+        18
+      ],
+      "al8_candidates": 2,
+      "max_low_prbs": 135,
+      "parent_sha256": "7482ebc486959f0b9857c65d0a0ed3b2eaf1406fbd4008102a8e953c1d4238bb",
+      "config_sha256": "afbfaae35ded6e091b69296d050ac8655a02b7a732ab46d275adca95ffb3a48d"
+    },
+    "k6-mcs28": {
+      "profile": "k6-mcs28",
+      "min_rxtxtime": 6,
+      "tdd": "dl5ul4",
+      "ul_mcs": [
+        0,
+        28
+      ],
+      "al8_candidates": 2,
+      "max_low_prbs": 135,
+      "parent_sha256": "7482ebc486959f0b9857c65d0a0ed3b2eaf1406fbd4008102a8e953c1d4238bb",
+      "config_sha256": "2a39535c29c45c79310679e7f807144543bdcf884acc750eaef80dadeca8cb92"
+    },
+    "k6-al8x3": {
+      "profile": "k6-al8x3",
+      "min_rxtxtime": 6,
+      "tdd": "dl5ul4",
+      "ul_mcs": [
+        0,
+        28
+      ],
+      "al8_candidates": 3,
+      "max_low_prbs": 135,
+      "parent_sha256": "7482ebc486959f0b9857c65d0a0ed3b2eaf1406fbd4008102a8e953c1d4238bb",
+      "config_sha256": "edf3563cb0d124915dc6ea49987bc2fd17cb004786d9e6b4c85099764517c9cf"
+    },
+    "ul6-mcs28": {
+      "profile": "ul6-mcs28",
+      "min_rxtxtime": 4,
+      "tdd": "dl3ul6s10",
+      "ul_mcs": [
+        0,
+        28
+      ],
+      "al8_candidates": 2,
+      "max_low_prbs": 135,
+      "parent_sha256": "7482ebc486959f0b9857c65d0a0ed3b2eaf1406fbd4008102a8e953c1d4238bb",
+      "config_sha256": "917a44815ce90cd5a336fe92cf5569abfb04aa78001ca0727f7adf9312eed6e6"
+    },
+    "ul6-al8x3": {
+      "profile": "ul6-al8x3",
+      "min_rxtxtime": 4,
+      "tdd": "dl3ul6s10",
+      "ul_mcs": [
+        0,
+        28
+      ],
+      "al8_candidates": 3,
+      "max_low_prbs": 135,
+      "parent_sha256": "7482ebc486959f0b9857c65d0a0ed3b2eaf1406fbd4008102a8e953c1d4238bb",
+      "config_sha256": "a4ded0fc0c2b0efd2e4345b61632b8ec7183225d2c52f3d646d39b6b9b266b7b"
+    },
+    "ul6-al8x3-prb145": {
+      "profile": "ul6-al8x3-prb145",
+      "min_rxtxtime": 4,
+      "tdd": "dl3ul6s10",
+      "ul_mcs": [
+        0,
+        28
+      ],
+      "al8_candidates": 3,
+      "max_low_prbs": 145,
+      "parent_sha256": "7482ebc486959f0b9857c65d0a0ed3b2eaf1406fbd4008102a8e953c1d4238bb",
+      "config_sha256": "1b1c73438c1920a0b61c6d0157b1430cc3c80c295f94b64d87d55bf09d8172ac"
+    },
+    "ul6-al8x3-prb160": {
+      "profile": "ul6-al8x3-prb160",
+      "min_rxtxtime": 4,
+      "tdd": "dl3ul6s10",
+      "ul_mcs": [
+        0,
+        28
+      ],
+      "al8_candidates": 3,
+      "max_low_prbs": 160,
+      "parent_sha256": "7482ebc486959f0b9857c65d0a0ed3b2eaf1406fbd4008102a8e953c1d4238bb",
+      "config_sha256": "66d55bc791ac7d58dfc9fbdaf20a1971e3ea8d47dfbd9b7dc3ce801ab24ec2b2"
+    },
+    "ul6-al8x3-prb200": {
+      "profile": "ul6-al8x3-prb200",
+      "min_rxtxtime": 4,
+      "tdd": "dl3ul6s10",
+      "ul_mcs": [
+        0,
+        28
+      ],
+      "al8_candidates": 3,
+      "max_low_prbs": 200,
+      "parent_sha256": "7482ebc486959f0b9857c65d0a0ed3b2eaf1406fbd4008102a8e953c1d4238bb",
+      "config_sha256": "d3ded4cb6867f2dc41b8ab7ccb43dd6fb631d8cd5e76e37b81dc8b056301f3b0"
+    },
+    "ul6-al8x3-prb220": {
+      "profile": "ul6-al8x3-prb220",
+      "min_rxtxtime": 4,
+      "tdd": "dl3ul6s10",
+      "ul_mcs": [
+        0,
+        28
+      ],
+      "al8_candidates": 3,
+      "max_low_prbs": 220,
+      "parent_sha256": "7482ebc486959f0b9857c65d0a0ed3b2eaf1406fbd4008102a8e953c1d4238bb",
+      "config_sha256": "8e01285265935d67d0171a1a60dd4d37d289b4f0450eb97b9caf66c695480b10"
+    },
+    "ul6-al8x3-prb273": {
+      "profile": "ul6-al8x3-prb273",
+      "min_rxtxtime": 4,
+      "tdd": "dl3ul6s10",
+      "ul_mcs": [
+        0,
+        28
+      ],
+      "al8_candidates": 3,
+      "max_low_prbs": 273,
+      "parent_sha256": "7482ebc486959f0b9857c65d0a0ed3b2eaf1406fbd4008102a8e953c1d4238bb",
+      "config_sha256": "8b9804f13f08cd9667207683809eff77651b3d1309b507645642ff52fed13a9d"
+    }
+  }
+}

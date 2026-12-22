@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 umask 077
-cd /home/operator/CGxi
+cd /home/ysy/CGxi
 tag=c6_act_real30_20261218
 C=$PWD/act/$tag
 D=$PWD/datasets/$tag

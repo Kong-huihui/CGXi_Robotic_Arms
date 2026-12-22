@@ -1,0 +1,18 @@
+--- a/platform_control.py
++++ b/platform_control.py
+@@ -129,6 +129,7 @@
+ p.add_argument('--gnb-ldpc-iterations',type=int,choices=[8,16],help='Optional gNB L1 decoder budget; omitted keeps implicit8; real CRC/HARQ retained')
+ p.add_argument('--ul-bler-target-lower',type=float,choices=[0.05,0.11],help='Explicit native UL BLER lower threshold; upper0.15, configured MCS0..28 and HARQ4 retained')
+ p.add_argument('--force-ul-64qam',action='store_true',help='Bounded native UL table0 diagnostic; requires received PUSCH RRC and actual UL table proof')
++p.add_argument('--ue-freeze-frequency-loop',action='store_true',help='Diagnostic native freq-sync-P/I=0; preserves initial FO and power')
+ p.add_argument('--pdcp-reordering-ms',type=int,choices=[100,200],help='Explicit DRB reordering timer and verified UE receive ASN.1; omitted leaves baseline unchanged')
+ p.add_argument('--min-rxtxtime',type=int,choices=[6,8],default=6)
+ p.add_argument('--rxgain',type=int,default=30)
+@@ -292,6 +293,7 @@
+    if role=='ue' and a.ue_sync_iq_gain2: command=command.replace(' > ',' --ue-sync-iq-gain2 > ',1)
+    if role=='ue' and a.ue_prach_linear_amp is not None: command=command.replace(' > ',' --ue-prach-linear-amp '+str(a.ue_prach_linear_amp)+' > ',1)
+    if role=='ue' and a.ue_fo_phase_continuous: command=command.replace(' > ',' --ue-fo-phase-continuous > ',1)
++   if role=='ue' and a.ue_freeze_frequency_loop: command=command.replace(' > ',' --ue-freeze-frequency-loop > ',1)
+    if role=='ue' and a.ue_private_llr_capture: command=command.replace(' > ',' --ue-private-llr-capture > ',1)
+    if role=='ue' and a.ue_wide_cpus: command=command.replace(' > ',' --ue-wide-cpus > ',1)
+    if role=='gnb' and a.gnb_ru_cpus: command=command.replace(' > ',' --gnb-ru-cpus > ',1)

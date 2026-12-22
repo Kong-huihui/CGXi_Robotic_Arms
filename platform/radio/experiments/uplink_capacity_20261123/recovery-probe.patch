@@ -1,0 +1,13 @@
+--- a/recovery_probe.py
++++ b/recovery_probe.py
+@@ -490,6 +490,10 @@
+                 assert row['ul_config_after_recovery']['received_ul_after_outage']['state_verified']
+                 if '--tdd-profile' in original_args:
+                     profile=original_args[original_args.index('--tdd-profile')+1]
++                    if '--ul-capacity-profile' in original_args:
++                        variant=original_args[original_args.index('--ul-capacity-profile')+1]
++                        from uplink_capacity_20261123.ul_capacity_config import PROFILES
++                        profile=PROFILES[variant][1]
+                     row['gnb_tdd_after_recovery']=remote(run,'gnb',GNB_TDD_AFTER_RESTART,
+                         {'root':ROOTS['gnb'],'case':current,'profile':profile},25)
+                     assert row['gnb_tdd_after_recovery']['verified']

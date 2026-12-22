@@ -1,0 +1,244 @@
+--- a/drv_if.c
++++ b/drv_if.c
+@@ -1,5 +1,6 @@
+ 
+ #include <stdint.h>
++#include <stdatomic.h>
+ #include <sys/socket.h>
+ #include <netinet/in.h>
+ #include <arpa/inet.h>
+@@ -12,7 +13,7 @@
+ #include <time.h>
+ 
+ static PC_MSG_SET_HW gDpdkCtrlRx[128];
+-static int gCtrlRecvCnt = 0;
++static _Atomic unsigned gCtrlRecvCnt = 0;
+ int32_t g_coef[4];
+ int g_packs_per_slot = 64;
+ int g_frame_samples_num = 1228800;
+@@ -23,8 +24,19 @@
+ 
+ uint64_t trigCnt_old[4] = {0};
+ 
++static PC_MSG_SET_HW gDpdkCtrl[128];
++static _Atomic unsigned gCtrlSendCnt = 0;
++#include "vendor_rf_ue_control.h"
++
+ void dpdk_callback_update_ctrl_by_hw(void *pData)
+ {
++    PC_MSG_SET_HW aligned_ack;
++    if (uec_enabled()) {
++        /* Ethernet/IP/UDP42 + control8 puts pData at offset50, not8-aligned. */
++        memcpy(&aligned_ack,pData,sizeof(aligned_ack));
++        pData=&aligned_ack;
++        if (!uec_accept(&aligned_ack)) return;
++    }
+     memcpy(&gDpdkCtrlRx[gCtrlRecvCnt % 128], pData, sizeof(PC_MSG_SET_HW));
+     gCtrlRecvCnt++;
+ 
+@@ -129,10 +141,10 @@
+     return;
+ }
+ 
+-static PC_MSG_SET_HW gDpdkCtrl[128];
+-static int gCtrlSendCnt = 0;
++
+ void *dpdk_callback_check_ctrl(uint64_t rxSeqN)
+ {
++    if (uec_enabled()) return uec_tick(rxSeqN);
+     // 每slot检测一次，可修改频次，可修改检测/发射控制帧时刻，但不能太频繁。
+     if ((rxSeqN % PACK_NUM_PER_DATA_INT) == 0)
+     {
+@@ -198,38 +210,39 @@
+ 
+ void setCtrlMsg(PC_MSG_SET_HW *msg)
+ {
++    PC_MSG_SET_HW *pp = uec_begin();
+     if (msg == NULL)
+-        memset(&gDpdkCtrl[gCtrlSendCnt % 128], 0, sizeof(PC_MSG_SET_HW));
++        memset(pp, 0, sizeof(PC_MSG_SET_HW));
+     else
+-        memcpy(&gDpdkCtrl[gCtrlSendCnt % 128], msg, sizeof(PC_MSG_SET_HW));
+-    gCtrlSendCnt++;
++        memcpy(pp, msg, sizeof(PC_MSG_SET_HW));
++    uec_publish();
+     //printf("setCtrlMsg , gCtrlSendCnt %d\n", gCtrlSendCnt);
+     return;
+ }
+ void setCtrlFreq(int64_t txF, int64_t rxF)
+ {
+-    PC_MSG_SET_HW *pp = &gDpdkCtrl[gCtrlSendCnt % 128];
++    PC_MSG_SET_HW *pp = uec_begin();
+     memset(pp, 0, sizeof(PC_MSG_SET_HW));
+     pp->txFreq = txF;
+     pp->rxFreq = rxF;
+ 
+-    gCtrlSendCnt++;
++    uec_publish();
+     //printf("setCtrlFreq , gCtrlSendCnt %d\n", gCtrlSendCnt);
+     return;
+ }
+ void setCtrlOsc(int offset)
+ {
+-    PC_MSG_SET_HW *pp = &gDpdkCtrl[gCtrlSendCnt % 128];
++    PC_MSG_SET_HW *pp = uec_begin();
+     memset(pp, 0, sizeof(PC_MSG_SET_HW));
+     pp->oscOffset = (51 << 24) + (offset & 0xffff);
+ 
+-    gCtrlSendCnt++;
++    uec_publish();
+     //printf("setCtrlOsc %d , gCtrlSendCnt %d\n", offset, gCtrlSendCnt);
+     return;
+ }
+ void setCtrlGainTx(int *att_dB)
+ {
+-    PC_MSG_SET_HW *pp = &gDpdkCtrl[gCtrlSendCnt % 128];
++    PC_MSG_SET_HW *pp = uec_begin();
+     memset(pp, 0, sizeof(PC_MSG_SET_HW));
+     for (int i = 0; i < 4; i++)
+     {
+@@ -240,14 +253,14 @@
+             pp->txAtt_dB[i] = t;
+         }
+     }
+-    gCtrlSendCnt++;
++    uec_publish();
+     //printf("setCtrlGainTx, gCtrlSendCnt %d\n", gCtrlSendCnt);
+     return;
+ }
+ 
+ void setCtrlGainRx(int *gain_dB)
+ {
+-    PC_MSG_SET_HW *pp = &gDpdkCtrl[gCtrlSendCnt % 128];
++    PC_MSG_SET_HW *pp = uec_begin();
+     memset(pp, 0, sizeof(PC_MSG_SET_HW));
+     for (int i = 0; i < 4; i++)
+     {
+@@ -258,56 +271,56 @@
+             pp->rxGain_dB[i] = t;
+         }
+     }
+-    gCtrlSendCnt++;
++    uec_publish();
+     //printf("setCtrlGainRx, gCtrlSendCnt %d\n", gCtrlSendCnt);
+     return;
+ }
+ 
+ void setCoefRx(int32_t *caliCoefRx)
+ {
+-    PC_MSG_SET_HW *pp = &gDpdkCtrl[gCtrlSendCnt % 128];
++    PC_MSG_SET_HW *pp = uec_begin();
+     memset(pp, 0, sizeof(PC_MSG_SET_HW));
+     for (int i = 0; i < 4; i++)
+     {
+         pp->caliCoefRx[i] = caliCoefRx[i];
+     }
+     pp->caliCoefFlag = 51;
+-    gCtrlSendCnt++;
++    uec_publish();
+     //printf("setCoefRx, gCtrlSendCnt %d\n", gCtrlSendCnt);
+     return;
+ }
+ 
+ void resetCoefRx()
+ {
+-    PC_MSG_SET_HW *pp = &gDpdkCtrl[gCtrlSendCnt % 128];
++    PC_MSG_SET_HW *pp = uec_begin();
+     memset(pp, 0, sizeof(PC_MSG_SET_HW));
+     for (int i = 0; i < 4; i++)
+     {
+         pp->caliCoefRx[i] = 0x7FFF;
+     }
+     pp->caliCoefFlag = 51;
+-    gCtrlSendCnt++;
++    uec_publish();
+     //printf("gCtrlSendCnt, gCtrlSendCnt %d\n", gCtrlSendCnt);
+     return;
+ }
+ 
+ void resetCoefTx()
+ {
+-    PC_MSG_SET_HW *pp = &gDpdkCtrl[gCtrlSendCnt % 128];
++    PC_MSG_SET_HW *pp = uec_begin();
+     memset(pp, 0, sizeof(PC_MSG_SET_HW));
+     for (int i = 0; i < 4; i++)
+     {
+         pp->caliCoefTx[i] = 0x7FFF;
+     }
+     pp->caliCoefFlag = 91;
+-    gCtrlSendCnt++;
++    uec_publish();
+     //printf("resetCoefTx, gCtrlSendCnt %d\n", gCtrlSendCnt);
+     return;
+ }
+ 
+ void setDataRate(int32_t dataRate)
+ {
+-    PC_MSG_SET_HW *pp = &gDpdkCtrl[gCtrlSendCnt % 128];
++    PC_MSG_SET_HW *pp = uec_begin();
+     memset(pp, 0, sizeof(PC_MSG_SET_HW));
+     if ((dataRate == 1) || (dataRate == 2) || (dataRate == 4) || (dataRate == 8) )   // 1:122.88M, 2:61.44M, 4: 30.72M, 8: 15.36M
+     {
+@@ -317,9 +330,9 @@
+         g_slot_samples_num =  61440 / dataRate;
+         pp->dataRate = 50 + dataRate;
+         printf("data rate %d, g_slot_samples_num %d\n", pp->dataRate, g_slot_samples_num);
+-        gCtrlSendCnt++;
++        uec_publish();
+         printf("setDataRate, gCtrlSendCnt %d\n", gCtrlSendCnt);
+-    }
++    } else uec_cancel();
+     return;
+ }
+ 
+@@ -334,7 +347,7 @@
+ 
+ int setClc(int val)
+ {
+-    PC_MSG_SET_HW *pp = &gDpdkCtrl[gCtrlSendCnt % 128];
++    PC_MSG_SET_HW *pp = uec_begin();
+     memset(pp, 0, sizeof(PC_MSG_SET_HW));
+     if (val == 1)
+     {
+@@ -349,14 +362,14 @@
+       printf("clc mode is %d\n", pp->clockMode);
+ 
+     }
+-    gCtrlSendCnt++;
++    uec_publish();
+     //printf("setClc, gCtrlSendCnt %d\n", gCtrlSendCnt);
+     return 0;
+ }
+ 
+ void setTrigPara(int enPara, int period, int len, int offset, int enTig, int mode)
+ {
+-    PC_MSG_SET_HW *pp = &gDpdkCtrl[gCtrlSendCnt % 128];
++    PC_MSG_SET_HW *pp = uec_begin();
+     memset(pp, 0, sizeof(PC_MSG_SET_HW));
+     if (enPara == 1)
+     {
+@@ -373,7 +386,7 @@
+     {
+         pp->trigInMode = ((51  << 24) | mode);
+     }
+-    gCtrlSendCnt++;
++    uec_publish();
+     printf("setTrigPara, gCtrlSendCnt %d\n", gCtrlSendCnt);
+     return;    
+ }
+@@ -381,13 +394,13 @@
+ void setOscAutoAdjMode(int autoMode)
+ {
+    //int32_t	oscAutoAdjMode;	// 高 8bit = 51, 低16bit有效；3581-gps；3582-trig IN； 3583-auto（GPS和trig，哪个有信号用哪个）； other-无自动校准；
+-   PC_MSG_SET_HW *pp = &gDpdkCtrl[gCtrlSendCnt % 128];
++   PC_MSG_SET_HW *pp = uec_begin();
+    memset(pp, 0, sizeof(PC_MSG_SET_HW));
+    if ((autoMode >=3581) && (autoMode < 3583))
+    {
+      pp->oscAutoAdjMode = ((51  << 24) | autoMode);
+    }
+-   gCtrlSendCnt++;
++   uec_publish();
+    printf("enable oscAutoAdjMode %d, gCtrlSendCnt %d\n", autoMode, gCtrlSendCnt);
+    return; 
+ 

@@ -1,0 +1,157 @@
+--- a/radio_session.py
++++ b/radio_session.py
+@@ -105,6 +105,7 @@
+ p.add_argument('--rx-after-sync-shift',type=int,choices=range(5))
+ p.add_argument('--dl-min-mcs',type=int,default=0)
+ p.add_argument('--dl-max-mcs',type=int,choices=range(29),help='Optional owned gNB DL MCS ceiling')
++p.add_argument('--ul-lower-band-only',action='store_true',help='Diagnostic273PRB scheduler exclusion: allow UL0..134, retain full BWP/PRACH/HARQ')
+ p.add_argument('--pdcp-reordering-ms',type=int,choices=[100,200],help='Explicit DRB timer; UE logs received ASN.1 for the case verification gate')
+ p.add_argument('--min-rxtxtime',type=int,choices=[6,8],default=6)
+ p.add_argument('--ue-reference',action='store_true')
+@@ -143,6 +144,9 @@
+ assert 0<=a.rx_shift<=4
+ assert 0<=a.dl_min_mcs<=20
+ if a.dl_max_mcs is not None: assert a.role=='gnb' and not a.gnb_reference and a.dl_min_mcs<=a.dl_max_mcs
++if a.ul_lower_band_only:
++ assert not a.gnb_reference and not a.ue_reference and not a.reference_current_io and values(a.rf_plan)['prbs']==273
++ assert a.role=='gnb'
+ if a.pdcp_reordering_ms is not None:
+  assert not a.gnb_reference and not a.ue_reference, 'PDCP timer experiment requires owned stacks'
+  from pdcp_reordering_config import configure_pdcp_reordering,ue_pdcp_verification_args
+@@ -310,6 +314,49 @@
+ if a.mlx5_no_cqe_comp:
+  assert env['DPDKRF_EAL_ARGS'].count('0000:05:00.0')==1
+  env['DPDKRF_EAL_ARGS']=env['DPDKRF_EAL_ARGS'].replace('0000:05:00.0','0000:05:00.0,rxq_cqe_comp_en=0',1)
++def ul_lower_band_config_fields(text, plan_name):
++ # This is a local scheduler exclusion, not a change to the advertised BWP.
++ from rf_channel_plan import validate_gnb
++ plan=validate_gnb(text,plan_name)
++ assert plan['prbs']==273 and plan['full_bwp_riv']==1099
++ clean=re.sub(r'/\*.*?\*/|//[^\n]*|#[^\n]*','',text,flags=re.S)
++ def integer(key):
++  found=re.findall(r'\b'+key+r'\s*=\s*([0-9]+)\s*[,;]',clean)
++  assert len(found)==1, 'Missing/duplicate reviewed PRACH setting: '+key
++  return int(found[0])
++ prach={key:integer(key) for key in ('prach_ConfigurationIndex','prach_msg1_FDM','prach_msg1_FrequencyStart','msg1_SubcarrierSpacing')}
++ assert prach=={'prach_ConfigurationIndex':98,'prach_msg1_FDM':0,'prach_msg1_FrequencyStart':0,'msg1_SubcarrierSpacing':1}
++ return prach
++
++def configure_ul_lower_band_only(text, enabled, plan_name):
++ if not enabled:return text
++ assert enabled is True
++ ul_lower_band_config_fields(text,plan_name)
++ pattern=r'(?m)^([ \t]*ul_prbblacklist[ \t]*=[ \t]*")([^"\n]*)(")'
++ matches=list(re.finditer(pattern,text))
++ assert len(matches)==1 and matches[0][2]=='135,136,137,138', 'Unexpected original UL blacklist'
++ replacement=','.join(str(x) for x in range(135,273))
++ changed=re.sub(pattern,lambda m:m[1]+replacement+m[3],text,count=1)
++ assert changed.replace('"'+replacement+'"','"135,136,137,138"',1)==text, 'Only the blacklist may change'
++ return changed
++
++def bind_ul_lower_band_only(manifest,config,enabled,plan_name):
++ if not enabled:return
++ assert enabled is True and manifest['role']=='gnb'
++ assert manifest['command'].count('-O')==1 and manifest['command'][manifest['command'].index('-O')+1]==str(config)
++ raw=config.read_bytes();prach=ul_lower_band_config_fields(raw.decode(),plan_name)
++ found=re.findall(r'(?m)^[ \t]*ul_prbblacklist[ \t]*=[ \t]*"([^"\n]*)"',raw.decode())
++ assert found==[','.join(str(x) for x in range(135,273))]
++ sha=hashlib.sha256(raw).hexdigest()
++ assert manifest['files'][str(config)]==sha, 'Config changed after manifest hashing'
++ assert manifest['rf_channel_plan']['name']==plan_name and manifest['rf_channel_plan']['prbs']==273
++ manifest['experiment_options']['ul_lower_band_only']=True
++ manifest['ul_lower_band_diagnostic']={'schema':1,'profile':'273prb-block-135-through-272',
++  'config_path':str(config),'config_sha256':sha,'blacklisted_prb_first':135,'blacklisted_prb_last':272,
++  'blacklisted_prb_count':138,'unblocked_prb_first':0,'unblocked_prb_last':134,'prach':prach,
++  'proof':'Exact config bound to process -O; allocation/CRC outcomes require actual runtime evidence',
++  'unchanged':'RF plan, advertised full BWP, PRACH, MCS adaptation, HARQ/CRC and security settings'}
++
+ if a.role=='gnb':
+  exe=build/'nr-softmodem'
+  config=work/'run.conf'
+@@ -330,6 +377,7 @@
+  config.write_text(text.replace('  ul_max_mcs',f'  dl_min_mcs = {a.dl_min_mcs};\n'+dl_ceiling+'  ul_max_mcs',1))
+  if a.pdcp_reordering_ms is not None:
+   config.write_text(configure_pdcp_reordering(config.read_text(),a.pdcp_reordering_ms))
++ if a.ul_lower_band_only: config.write_text(configure_ul_lower_band_only(config.read_text(),True,a.rf_plan))
+  if a.gnb_ru_cpus:
+   text=config.read_text()
+   assert 'ru_thread_core = 8;' in text
+@@ -371,6 +419,7 @@
+  'started_unix':time.time(),'maximum_seconds':a.seconds,'source_head':subprocess.check_output(['git','-C',str(root/'ran'),'rev-parse','HEAD'],text=True).strip(),
+  'source_status':subprocess.check_output(['git','-C',str(root/'ran'),'status','--porcelain'],text=True),
+  'files':{str(x):hashlib.sha256(x.read_bytes()).hexdigest() for x in [exe,loader_dir/'liboai_dpdkrfdevif.so',driverdir/'libdpdkrf.so',config]}}
++bind_ul_lower_band_only(manifest,config,a.ul_lower_band_only,a.rf_plan)
+ if capture_binding:
+  manifest['prach_capture']=capture_binding
+  manifest['experiment_options']['prach_capture']=True
+--- a/platform_control.py
++++ b/platform_control.py
+@@ -2,7 +2,7 @@
+ """Direct Windows-to-host control for the isolated radio migration."""
+ import argparse,json,re,shlex,time
+ from remote_ops import run
+-from rf_channel_plan import NAME,NAMES
++from rf_channel_plan import NAME,NAMES,values
+ ROOTS={'gnb':'/home/yuzhuo/fix_oran/hardware_migration_20261113','ue':'/home/kong/fix_oran/hardware_migration_20261113'}
+ def call(role,cmd,timeout=30):
+  r=run(role,cmd,timeout)
+@@ -123,6 +123,7 @@
+ p.add_argument('--rx-after-sync-shift',type=int,choices=range(5))
+ p.add_argument('--dl-min-mcs',type=int,default=0)
+ p.add_argument('--dl-max-mcs',type=int,choices=range(29),help='Optional owned gNB DL MCS ceiling; default config unchanged')
++p.add_argument('--ul-lower-band-only',action='store_true',help='Diagnostic273PRB scheduler exclusion: allow UL0..134, retain full BWP/PRACH/HARQ')
+ p.add_argument('--pdcp-reordering-ms',type=int,choices=[100,200],help='Explicit DRB reordering timer and verified UE receive ASN.1; omitted leaves baseline unchanged')
+ p.add_argument('--min-rxtxtime',type=int,choices=[6,8],default=6)
+ p.add_argument('--rxgain',type=int,default=30)
+@@ -204,6 +205,8 @@
+  assert re.fullmatch('rlc-poll-highest-v2-[A-Za-z0-9_-]+',a.gnb_rlc_poll_stage)
+  assert not a.gnb_reference and not a.ue_reference and not a.ue_pipeline_variant
+ if a.dl_max_mcs is not None: assert not a.gnb_reference and a.dl_min_mcs<=a.dl_max_mcs
++if a.ul_lower_band_only:
++ assert not a.gnb_reference and not a.ue_reference and not a.reference_current_io and values(a.rf_plan)['prbs']==273
+ if a.pdcp_reordering_ms is not None: assert not a.gnb_reference and not a.ue_reference, 'PDCP timer experiment requires both owned stacks'
+ if a.reference_current_io:
+  assert a.gnb_reference or a.ue_reference, 'Current-I/O overlay requires a selected reference role'
+@@ -251,6 +254,7 @@
+    if a.mlx5_no_cqe_comp and role=='gnb': command=command.replace(' > ', ' --mlx5-no-cqe-comp > ',1)
+    if role=='gnb': command=command.replace(' > ',f' --packet-lead {a.packet_lead} --tx-backoff {a.tx_backoff} --dl-min-mcs {a.dl_min_mcs} > ',1)
+    if role=='gnb' and a.dl_max_mcs is not None: command=command.replace(' > ',f' --dl-max-mcs {a.dl_max_mcs} > ',1)
++   if role=='gnb' and a.ul_lower_band_only: command=command.replace(' > ',' --ul-lower-band-only > ',1)
+    if a.pdcp_reordering_ms is not None: command=command.replace(' > ',f' --pdcp-reordering-ms {a.pdcp_reordering_ms} > ',1)
+    if role=='gnb' and a.min_rxtxtime!=6: command=command.replace(' > ',f' --min-rxtxtime {a.min_rxtxtime} > ',1)
+    if role=='ue': command=command.replace(' > ',f' --rx-shift {a.rx_shift} --rxgain {a.rxgain} > ',1)
+--- a/run_link_trial.py
++++ b/run_link_trial.py
+@@ -9,7 +9,7 @@
+ from pathlib import Path
+ import runpy
+ import sys
+-from rf_channel_plan import NAME,NAMES
++from rf_channel_plan import NAME,NAMES,values
+ 
+ p=argparse.ArgumentParser(description=__doc__)
+ p.add_argument('name')
+@@ -32,6 +32,7 @@
+ ceiling.add_argument('--no-mcs-ceiling',dest='mcs_ceiling',action='store_const',const=None)
+ p.add_argument('--ldpc-input-shift',type=int,choices=[0,1])
+ p.add_argument('--ue-chest-freq',type=int,choices=[0,1],help='Optional owned UE frequency-domain channel estimator; omitted preserves native default0')
++p.add_argument('--ul-lower-band-only',action='store_true',help='273PRB-only UL lower-half allocation diagnostic; leaves full BWP and real CRC intact')
+ p.add_argument('--ldpc-iterations',type=int,choices=[8,12,16])
+ p.add_argument('--pdcp-reordering-ms',type=int,choices=[100,200])
+ p.add_argument('--ue-pdcp-cpu12',action='store_true')
+@@ -68,6 +69,7 @@
+ if a.ue_chest_freq is not None:
+     assert a.prach_linear_amp is not None and a.ue_sync_iq_gain2 and a.software_fo and a.fixed_rx_shift==1
+     assert not a.gnb_reference and not a.reference_reliable_v2
++if a.ul_lower_band_only: assert not a.gnb_reference and not a.reference_reliable_v2 and values(a.rf_plan)['prbs']==273
+ if a.private_llr_capture:
+     assert a.prach_linear_amp is not None and a.ue_sync_iq_gain2 and a.software_fo and a.fixed_rx_shift==1
+     assert a.ldpc_input_shift==0 and not a.prach_capture and not a.iq_diagnostics and not a.gnb_reference and not a.reference_reliable_v2
+@@ -114,6 +116,7 @@
+ if a.prach_linear_amp is not None: args+=['--ue-prach-linear-amp',str(a.prach_linear_amp)]
+ if a.fo_phase_continuous:args+=['--ue-fo-phase-continuous']
+ if a.ue_chest_freq is not None:args+=['--ue-chest-freq',str(a.ue_chest_freq)]
++if a.ul_lower_band_only:args+=['--ul-lower-band-only']
+ if a.private_llr_capture:args+=['--ue-private-llr-capture']
+ if a.rlc_poll_stage: args+=['--gnb-rlc-poll-stage',a.rlc_poll_stage]
+ if a.rlc_poll_highest: args+=['--gnb-rlc-poll-highest']

@@ -1,0 +1,6 @@
+{
+  "reader": "/so101/observation",
+  "effective_nanoseconds": 80000000,
+  "dds": "2.6.11",
+  "network_opened": false
+}

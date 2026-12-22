@@ -1,0 +1,332 @@
+{
+  "readback_commit": "99b927b2e4966093f94a82b522fc3e47468ac732",
+  "baseline_attempts": [
+    {
+      "case": "ulcap_base293_20261123",
+      "measurement": "not_started",
+      "cleanup": "owned_supervisors_exited",
+      "upf_buffer": "no_snapshot_no_mutation",
+      "failure": {
+        "type": "AssertionError",
+        "message": "{'exit': 2, 'stdout': '{\"status\": \"failed\", \"error\": \"RuntimeError: UPF PID/executable mismatch\", \"no_fallback_attempted\": true}\\n', 'stderr': '', 'remote_elapsed_seconds': 0.03850518299441319, 'bridge_pid': 928126, 'host': 'gnb'}"
+      },
+      "iperf_error": null,
+      "receiver_mbps": null
+    },
+    {
+      "case": "ulcap_base294_20261123",
+      "measurement": "completed",
+      "cleanup": "owned_supervisors_exited",
+      "upf_buffer": "restored_original_getter",
+      "failure": null,
+      "iperf_error": "unable to set TCP_CONGESTION: Supplied congestion control algorithm not supported on this host",
+      "receiver_mbps": null
+    },
+    {
+      "case": "ulcap_base295_20261123",
+      "measurement": "completed",
+      "cleanup": "owned_supervisors_exited",
+      "upf_buffer": "restored_original_getter",
+      "failure": null,
+      "iperf_error": null,
+      "receiver_mbps": 14.464072597831924
+    }
+  ],
+  "verified_current": {
+    "case": "ulcap_base295_20261123",
+    "profile": "baseline",
+    "direction": "ul",
+    "congestion": "bbr",
+    "requested_seconds": 120,
+    "manifest_verified": true,
+    "full_window": true,
+    "receiver": {
+      "start": 0,
+      "end": 120.05207,
+      "seconds": 120.05207,
+      "bytes": 217055232,
+      "bits_per_second": 14464072.597831924,
+      "sender": false
+    },
+    "receiver_mbps": 14.464072597831924,
+    "error": null,
+    "sender_retransmissions": 116,
+    "cleanup": "owned_supervisors_exited",
+    "tdd_received": {
+      "verified": true,
+      "records": 1,
+      "profile": {
+        "name": "dl5ul4",
+        "period_ms": 5,
+        "scs_khz": 30,
+        "downlink_slots": 5,
+        "uplink_slots": 4,
+        "special_downlink_symbols": 6,
+        "special_flexible_symbols": 4,
+        "special_uplink_symbols": 4,
+        "uplink_symbol_fraction": 0.42857142857142855,
+        "downlink_symbol_fraction": 0.5428571428571428,
+        "helper_sha256": "f437b44016d2769e80e2016b4951ae777be61d5a0f85b77347135904d5198718"
+      },
+      "scope": "Actual UE received common TDD pattern; scheduled utilization checked separately"
+    },
+    "ue_specific_searchspaces": [
+      [
+        0,
+        0,
+        0,
+        2,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        2,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        2,
+        0
+      ]
+    ],
+    "gnb_resource_and_timing_profile": null,
+    "scope": "Independent full-window single-flow actual receiver accounting over NR user plane.",
+    "worst60": {
+      "start": 18.05717,
+      "end": 79.111831,
+      "seconds": 61.054660999999996,
+      "bytes": 101974016,
+      "receiver_mbps": 13.361668292614057
+    },
+    "zero_receiver_intervals": 0,
+    "all_receiver_bytes_in_intervals": true
+  },
+  "radio_diagnostic": {
+    "case": "ulcap_base295_20261123",
+    "receiver_mbps": 14.464072597831924,
+    "seconds": 120.05207,
+    "full_window": true,
+    "tcp_retransmits": 116,
+    "zero_receiver_intervals": 0,
+    "worst60reports": {
+      "start": 18.05717,
+      "end": 79.111831,
+      "seconds": 61.054660999999996,
+      "bytes": 101974016,
+      "receiver_mbps": 13.361668292614057
+    },
+    "MCS_counts": {
+      "17": 11,
+      "18": 5,
+      "14": 5,
+      "16": 23,
+      "15": 29,
+      "10": 3,
+      "13": 3,
+      "6": 2,
+      "8": 2,
+      "9": 5,
+      "7": 3,
+      "12": 1,
+      "11": 1
+    },
+    "PRB_counts": {
+      "135": 91,
+      "64": 1,
+      "119": 1
+    },
+    "SNR_dB": {
+      "n": 93,
+      "min": 28.0,
+      "median": 29.0,
+      "max": 29.7
+    },
+    "after5000_first_tx_failure_fraction": 0.08185464569268606,
+    "after5000_round0_phases": [
+      {
+        "parity": 0,
+        "slot": 5,
+        "round": 0,
+        "ok": 5344,
+        "fail": 34,
+        "dtx": 16,
+        "fail_fraction": 0.006322052807735217
+      },
+      {
+        "parity": 0,
+        "slot": 8,
+        "round": 0,
+        "ok": 4522,
+        "fail": 358,
+        "dtx": 27,
+        "fail_fraction": 0.07336065573770492
+      },
+      {
+        "parity": 0,
+        "slot": 9,
+        "round": 0,
+        "ok": 4744,
+        "fail": 496,
+        "dtx": 39,
+        "fail_fraction": 0.09465648854961832
+      },
+      {
+        "parity": 0,
+        "slot": 15,
+        "round": 0,
+        "ok": 5259,
+        "fail": 39,
+        "dtx": 25,
+        "fail_fraction": 0.007361268403171008
+      },
+      {
+        "parity": 0,
+        "slot": 18,
+        "round": 0,
+        "ok": 3283,
+        "fail": 58,
+        "dtx": 24,
+        "fail_fraction": 0.017360071834780007
+      },
+      {
+        "parity": 0,
+        "slot": 19,
+        "round": 0,
+        "ok": 4553,
+        "fail": 423,
+        "dtx": 29,
+        "fail_fraction": 0.085008038585209
+      },
+      {
+        "parity": 1,
+        "slot": 5,
+        "round": 0,
+        "ok": 5387,
+        "fail": 71,
+        "dtx": 28,
+        "fail_fraction": 0.013008427995602785
+      },
+      {
+        "parity": 1,
+        "slot": 8,
+        "round": 0,
+        "ok": 4551,
+        "fail": 342,
+        "dtx": 38,
+        "fail_fraction": 0.06989576946658492
+      },
+      {
+        "parity": 1,
+        "slot": 9,
+        "round": 0,
+        "ok": 4769,
+        "fail": 510,
+        "dtx": 49,
+        "fail_fraction": 0.0966092062890699
+      },
+      {
+        "parity": 1,
+        "slot": 15,
+        "round": 0,
+        "ok": 5370,
+        "fail": 78,
+        "dtx": 37,
+        "fail_fraction": 0.014317180616740088
+      },
+      {
+        "parity": 1,
+        "slot": 18,
+        "round": 0,
+        "ok": 4557,
+        "fail": 456,
+        "dtx": 39,
+        "fail_fraction": 0.09096349491322561
+      },
+      {
+        "parity": 1,
+        "slot": 19,
+        "round": 0,
+        "ok": 3285,
+        "fail": 2094,
+        "dtx": 49,
+        "fail_fraction": 0.3892916899051868
+      }
+    ],
+    "NIC_deltas": {
+      "gnb": {
+        "ipackets": 58379965,
+        "opackets": 58379964,
+        "imissed": 0,
+        "ierrors": 0,
+        "oerrors": 0,
+        "rx_nombuf": 0
+      },
+      "ue": {
+        "ipackets": 15567988,
+        "opackets": 15567989,
+        "imissed": 0,
+        "ierrors": 0,
+        "oerrors": 0,
+        "rx_nombuf": 0
+      }
+    },
+    "TX_saturation": {
+      "factor": 16,
+      "clipped_component_fraction": 0.0005502071203540376
+    },
+    "gNB_native_TDAs": [
+      "TDA index 0: start 0 length 13 k2 8",
+      "TDA index 1: start 0 length 12 k2 8",
+      "TDA index 2: start 10 length 3 k2 10"
+    ],
+    "UE_process_events": {
+      "Starting sync detection": 1,
+      "Error decoding PBCH": 70,
+      "Assertion (": 0,
+      "T310 expired": 0,
+      "Going to IDLE": 0,
+      "RX alignment": 0
+    },
+    "scope": "Receiver statistics include full traffic window; firstTxCRC counters are process-after5000 scope, not isolated TCP window. TX saturation includes idle samples; not calibratedRF."
+  },
+  "reasoning": {
+    "spacing_kHz": 30,
+    "cycle_slots": 10,
+    "current_dci_slots": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "native_full_slot_K2": 8,
+    "configured_full_UL": [
+      6,
+      7,
+      8,
+      9
+    ],
+    "reachable_full_UL": [
+      8,
+      9
+    ],
+    "mixed_PUSCH_K2": 10,
+    "candidate_single_change_K2": 6,
+    "candidate_reachable_full_UL": [
+      6,
+      7,
+      8,
+      9
+    ]
+  },
+  "environment": {
+    "UPF": "Use existing container-resolving reviewed helper instead of stale literal PID",
+    "tcp_bbr": "Loaded for requested test connections on both hosts after restart",
+    "host_default_still": "cubic"
+  }
+}

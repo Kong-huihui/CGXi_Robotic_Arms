@@ -1,0 +1,34 @@
+{
+  "scope": "Blind single-antenna offline receiver. Independent 10 ms frames, three PSS sequences, three timing candidates per sequence, all corresponding PCIs and eight PBCH DMRS indices per SSS winner. Best four DMRS candidates passed to PBCH CRC check. No preset PCI/time or combining. This exploratory design used historical and recent traces for development; not yet a live receiver or independent holdout.",
+  "known_site_mode": false,
+  "cases": {
+    "iqnew186": [
+      {
+        "detected": false,
+        "reason": "no CRC pass in four ranked candidates"
+      },
+      {
+        "detected": true,
+        "pci": 0,
+        "sample": 136966,
+        "sfn": 100,
+        "dmrs_rank": 1,
+        "dmrs_score": 0.791081556439298,
+        "sss_score": 0.5782631937958662
+      },
+      {
+        "detected": false,
+        "reason": "no CRC pass in four ranked candidates"
+      },
+      {
+        "detected": true,
+        "pci": 0,
+        "sample": 136969,
+        "sfn": 102,
+        "dmrs_rank": 1,
+        "dmrs_score": 0.783694165794006,
+        "sss_score": 0.6041901705550444
+      }
+    ]
+  }
+}

@@ -1,0 +1,45 @@
+--- a/dpdkrf_lib.c
++++ b/dpdkrf_lib.c
+@@ -4,6 +4,7 @@
+ #include <rte_ethdev.h>
+ 
+ #include "dpdkrf_lib.h"
++#include "vendor_rf_ue_nic_capture.h"
+ #include "vendor_rf_ue_tx_layout.h"
+ #include "vendor_rf_ue_rx_generation.h"
+ 
+@@ -71,6 +72,7 @@
+ 
+ 	printf("libdpdkrf: make date is %s\r\n", __DATE__);
+ 
++	int nctx_ids[BURST_SIZE];
+ 	struct rte_mbuf *rx_1[BURST_SIZE];
+ 	struct rte_mbuf *tx_1[BURST_SIZE];
+ 	struct rte_mbuf *rx_2[BURST_SIZE];
+@@ -223,6 +225,10 @@
+ 						pBufTx[1] = (host->txBuf[1]) + nn;
+ 
+ 						txp[num_tx] = dpdk_dataPack(host, pBufTx, 0, txSeqN);
++                        nctx_ids[num_tx] = nctx_packet(rte_pktmbuf_mtod(txp[num_tx],const void *),
++                          txp[num_tx]->pkt_len,txp[num_tx]->data_len,txp[num_tx]->nb_segs,
++                          txSeqN,(unsigned)nn,(unsigned)sockIdx,(unsigned)((sockIdx+portExchangeFlag)&1),
++                          gloopBackDataDelay,(unsigned)mm);
+ #ifndef RF_MODE0					
+ 						memset(pBufTx[0], 0, mm * sizeof(int32_t));
+ 						memset(pBufTx[1], 0, mm * sizeof(int32_t));
+@@ -249,12 +255,15 @@
+ 					pBufTx[1] = txCtrlAddr;
+ 
+ 					txp[num_tx] = dpdk_dataPack(host, pBufTx, 1, 0);
++                    nctx_ids[num_tx] = -1;
+ 					num_tx++;
+ 				}
+ 
+ 				if (num_tx > 0)
+ 				{
+ 					int k = rte_eth_tx_burst((sockIdx + portExchangeFlag) & 1, 0, txp, num_tx);
++                    if(atomic_load_explicit(&nctx_enabled,memory_order_relaxed))
++                      for(int ci=0;ci<num_tx;ci++)nctx_accept(nctx_ids[ci],(unsigned)ci,(unsigned)num_tx,(unsigned)k);
+ 					if (k < num_tx)
+ 					{
+ 						for (int i = k; i < num_tx; i++)

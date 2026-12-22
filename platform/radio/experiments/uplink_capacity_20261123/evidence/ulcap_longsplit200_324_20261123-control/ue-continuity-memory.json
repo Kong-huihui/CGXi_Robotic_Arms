@@ -1,0 +1,38 @@
+{
+  "schema_version": 2,
+  "case": "ulcap_longsplit200_324_20261123",
+  "role": "ue",
+  "pid": 196611,
+  "start_ticks": 9389738,
+  "exe_sha256": "ee64cf51af3c9f515ab1385e96687b0a387b50e1cd5b44a726a67a401545febe",
+  "exe": "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/nr-uesoftmodem",
+  "cwd": "/home/kong/fix_oran/hardware_migration_20261113/private/ulcap_longsplit200_324_20261123",
+  "boot_id": "42c2dc66-99df-425f-ab86-a872befda4a5",
+  "helper_sha256": "e0f176ee9b654c16e9d7d3eb27d42d246a964aa99b0958c0b9acae24faf1e1c1",
+  "started_unix": 1795420531.345811,
+  "period_seconds": 5,
+  "requested_seconds": 990,
+  "samples": 181,
+  "identity_errors": [],
+  "max_sample_gap_seconds": 5.000598138998612,
+  "max_wall_clock_step_seconds": 5.845504347234964e-07,
+  "scope": "Five-second process identity and memory samples; not proof of uninterrupted packet service",
+  "first": {
+    "unix": 1795420531.3462315,
+    "elapsed": 0.00041811300616245717,
+    "VmHWM": 976200,
+    "VmRSS": 976200,
+    "Threads": 32
+  },
+  "last": {
+    "unix": 1795421431.4368086,
+    "elapsed": 900.0909953150112,
+    "VmHWM": 987356,
+    "VmRSS": 987356,
+    "Threads": 32
+  },
+  "max_rss_kib": 987356,
+  "ended_reason": "radio_exited_during_sample",
+  "ended_unix": 1795421436.437077,
+  "elapsed_seconds": 905.0912637970032
+}

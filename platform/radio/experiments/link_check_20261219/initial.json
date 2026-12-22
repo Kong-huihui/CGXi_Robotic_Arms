@@ -1,0 +1,215 @@
+{
+  "user_estimated_separation_m": 7,
+  "historical_first_temperature_readings": 257,
+  "historical_first_reading_maxima": [
+    60,
+    68,
+    69
+  ],
+  "temperature_order": [
+    "Zynq",
+    "9371-A",
+    "9371-B"
+  ],
+  "scope": "Raw board readings only, no operating limit inferred. UE PRACH placement does not establish RF delivery.",
+  "cases": [
+    {
+      "name": "ulcap_move7m_1219_ul01",
+      "gnb_config_sha256": "7482ebc486959f0b9857c65d0a0ed3b2eaf1406fbd4008102a8e953c1d4238bb",
+      "control_run_cleanup": "owned_supervisors_exited",
+      "gnb_prach_dtx_threshold_x10": 120,
+      "gnb_matched_ack": 8,
+      "gnb_core_setup_response": 1,
+      "gnb_ra_started": 0,
+      "ue_control": [
+        {
+          "state_verified": true,
+          "queued_target": 6,
+          "completed": 6,
+          "attempts": 6,
+          "retries": 0
+        }
+      ],
+      "ue_temperature_fields": [
+        [
+          71,
+          60,
+          60
+        ],
+        [
+          71,
+          60,
+          60
+        ],
+        [
+          71,
+          60,
+          60
+        ],
+        [
+          71,
+          60,
+          60
+        ],
+        [
+          71,
+          60,
+          60
+        ],
+        [
+          71,
+          60,
+          60
+        ],
+        [
+          71,
+          60,
+          60
+        ],
+        [
+          72,
+          60,
+          60
+        ],
+        [
+          72,
+          73,
+          74
+        ],
+        [
+          73,
+          79,
+          80
+        ]
+      ],
+      "ue_initial_sync": 56,
+      "ue_valid_broadcast": 56,
+      "ue_prach_placed": 541,
+      "ue_rar_failed": 540,
+      "ue_write_failed": 0,
+      "ue_pdu_accepted": 0,
+      "sha256": {
+        "ue": "c433750be615ad1da1ad66adb086c636f720be625567299f22cf1b52b51d13df",
+        "gnb": "8d4582c5663314ebb73296bb39888584768a8211853c0babaef55809dbb02e9a"
+      }
+    },
+    {
+      "name": "ulcap_move7m_1219_ra70_ul02",
+      "gnb_config_sha256": "9a3872bd23cb00202b2ded0618c7d32c4e76c7bb0e7b551ee96915ab211ccba4",
+      "control_run_cleanup": "requires_inspection",
+      "gnb_prach_dtx_threshold_x10": 70,
+      "gnb_matched_ack": 7,
+      "gnb_core_setup_response": 1,
+      "gnb_ra_started": 0,
+      "ue_control": [
+        {
+          "state_verified": true,
+          "queued_target": 6,
+          "completed": 6,
+          "attempts": 6,
+          "retries": 0
+        }
+      ],
+      "ue_temperature_fields": [
+        [
+          75,
+          82,
+          85
+        ],
+        [
+          75,
+          82,
+          85
+        ],
+        [
+          75,
+          82,
+          85
+        ],
+        [
+          75,
+          82,
+          85
+        ],
+        [
+          75,
+          82,
+          85
+        ],
+        [
+          75,
+          82,
+          85
+        ]
+      ],
+      "ue_initial_sync": 34,
+      "ue_valid_broadcast": 34,
+      "ue_prach_placed": 330,
+      "ue_rar_failed": 330,
+      "ue_write_failed": 0,
+      "ue_pdu_accepted": 0,
+      "sha256": {
+        "ue": "03e70b020b84781f59470df73b461a4ff94bae48b3a2d6e56c00a15a380e275f",
+        "gnb": "ceb389d3af1ff6973325a6872f5ab24ac9826b15360a4892eef5151feb1c2759"
+      }
+    },
+    {
+      "name": "ulcap_move7m_1219_ra70_diag03",
+      "gnb_config_sha256": "9a3872bd23cb00202b2ded0618c7d32c4e76c7bb0e7b551ee96915ab211ccba4",
+      "control_run_cleanup": "owned_supervisors_exited",
+      "gnb_prach_dtx_threshold_x10": 70,
+      "gnb_matched_ack": 5,
+      "gnb_core_setup_response": 1,
+      "gnb_ra_started": 0,
+      "ue_control": [
+        {
+          "state_verified": false,
+          "queued_target": 6,
+          "completed": 0,
+          "attempts": 0,
+          "retries": 0
+        }
+      ],
+      "ue_temperature_fields": [],
+      "ue_initial_sync": 0,
+      "ue_valid_broadcast": 0,
+      "ue_prach_placed": 0,
+      "ue_rar_failed": 0,
+      "ue_write_failed": 0,
+      "ue_pdu_accepted": 0,
+      "sha256": {
+        "ue": "7012fae27bd3a4d95b56b8a4f0d599f094bf61423d7444cb91959df89f0b1be1",
+        "gnb": "47647d4bdea95de77f390f0705a306ee07c310ae3c9753cd08e0a4678bffe438"
+      }
+    },
+    {
+      "name": "ulcap_move7m_1219_ra70_diag04",
+      "gnb_config_sha256": "9a3872bd23cb00202b2ded0618c7d32c4e76c7bb0e7b551ee96915ab211ccba4",
+      "control_run_cleanup": "owned_supervisors_exited",
+      "gnb_prach_dtx_threshold_x10": 70,
+      "gnb_matched_ack": 5,
+      "gnb_core_setup_response": 1,
+      "gnb_ra_started": 0,
+      "ue_control": [
+        {
+          "state_verified": false,
+          "queued_target": 6,
+          "completed": 0,
+          "attempts": 0,
+          "retries": 0
+        }
+      ],
+      "ue_temperature_fields": [],
+      "ue_initial_sync": 0,
+      "ue_valid_broadcast": 0,
+      "ue_prach_placed": 0,
+      "ue_rar_failed": 0,
+      "ue_write_failed": 0,
+      "ue_pdu_accepted": 0,
+      "sha256": {
+        "ue": "79848102a60d98e08f876b2980fe7cba664c37ec5c24e6471cc7ae2dbb9deb83",
+        "gnb": "71dc635d5499fbd961bb2a1245fe0c21c420d9c2c633f1ea33f899407a37c65c"
+      }
+    }
+  ]
+}

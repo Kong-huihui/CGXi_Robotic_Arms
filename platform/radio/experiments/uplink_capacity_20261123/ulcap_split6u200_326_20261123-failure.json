@@ -1,0 +1,17 @@
+{
+  "case": "ulcap_split6u200_326_20261123",
+  "receiver": null,
+  "client_exit": 124,
+  "error": "interrupt - the client has terminated",
+  "cleanup": "owned_supervisors_exited",
+  "ue_session": {
+    "exit": -6,
+    "elapsed": 85.55388733399741,
+    "external_stop": false,
+    "no_restart": true
+  },
+  "ue_assertion": "dci->srs_request.nbits == 2",
+  "whole_ue_PBCH_failures": 154,
+  "ul_end_gate_passed": false,
+  "scope": "Incomplete experiment. No throughput claimed. Repeated same assertion under ordinary TCP, different than 322 radio placement."
+}

@@ -1,0 +1,135 @@
+--- a/radio_session.py
++++ b/radio_session.py
+@@ -107,6 +107,7 @@
+ p.add_argument('--dl-max-mcs',type=int,choices=range(29),help='Optional owned gNB DL MCS ceiling')
+ p.add_argument('--ul-lower-band-only',action='store_true',help='Diagnostic273PRB scheduler exclusion: prefer UL0..134 while retaining RB272 for PUCCH; full BWP/PRACH/HARQ unchanged')
+ p.add_argument('--gnb-ul-outcome-diag',action='store_true',help='Registered default-OFF bounded UL CRC/allocation counters; export only at exit')
++p.add_argument('--gnb-chest-freq',type=int,choices=[0,1],help='Optional native gNB UL estimator; 0 interpolation, 1 per-PRB average; requires registered UL diagnostic')
+ p.add_argument('--pdcp-reordering-ms',type=int,choices=[100,200],help='Explicit DRB timer; UE logs received ASN.1 for the case verification gate')
+ p.add_argument('--min-rxtxtime',type=int,choices=[6,8],default=6)
+ p.add_argument('--ue-reference',action='store_true')
+@@ -145,6 +146,9 @@
+ assert 0<=a.rx_shift<=4
+ assert 0<=a.dl_min_mcs<=20
+ if a.dl_max_mcs is not None: assert a.role=='gnb' and not a.gnb_reference and a.dl_min_mcs<=a.dl_max_mcs
++if a.gnb_chest_freq is not None:
++ assert a.gnb_ul_outcome_diag, 'gNB estimator comparison requires the registered UL diagnostic'
++ assert a.role=='gnb'
+ if a.gnb_ul_outcome_diag:
+  assert a.role=='gnb' and a.gnb_rlc_poll_stage and not a.gnb_reference and not a.ue_reference and not a.reference_current_io
+  assert a.driver=='rebuilt' and a.dpdk_haswell and values(a.rf_plan)['prbs']==273
+@@ -408,6 +412,7 @@
+ if a.role=='ue' and a.cont_fo_comp: args+=['--cont-fo-comp',str(a.cont_fo_comp)]
+ if a.role=='ue' and a.ue_ldpc_iterations is not None: args+=['--max-ldpc-iterations',str(a.ue_ldpc_iterations)]
+ if a.role=='ue' and a.ue_chest_freq is not None: args+=['--chest-freq',str(a.ue_chest_freq)]
++if a.role=='gnb' and a.gnb_chest_freq is not None: args+=['--chest-freq',str(a.gnb_chest_freq)]
+ if a.role=='ue' and a.pdcp_reordering_ms is not None: args+=ue_pdcp_verification_args(a.pdcp_reordering_ms)
+ args+=['--loader.oai_device.shlibpath',str(loader_dir)]
+ command=['taskset','-c',cpus,str(exe),*args]
+@@ -468,6 +473,8 @@
+  manifest['files'][str(build/'libldpc.so')]=hashlib.sha256((build/'libldpc.so').read_bytes()).hexdigest()
+ if a.ue_chest_freq is not None:
+  manifest['experiment_options']['ue_chest_freq']=a.ue_chest_freq
++if a.gnb_chest_freq is not None:
++ manifest['experiment_options']['gnb_chest_freq']=a.gnb_chest_freq
+ if a.pdcp_reordering_ms is not None:
+  manifest['experiment_options']['pdcp_reordering_ms']=a.pdcp_reordering_ms
+  manifest['pdcp_verification']={'case':a.name,'expected_ms':a.pdcp_reordering_ms,
+--- a/platform_control.py
++++ b/platform_control.py
+@@ -125,6 +125,7 @@
+ p.add_argument('--dl-max-mcs',type=int,choices=range(29),help='Optional owned gNB DL MCS ceiling; default config unchanged')
+ p.add_argument('--ul-lower-band-only',action='store_true',help='Diagnostic273PRB scheduler exclusion: prefer UL0..134 while retaining RB272 for PUCCH; full BWP/PRACH/HARQ unchanged')
+ p.add_argument('--gnb-ul-outcome-diag',action='store_true',help='Registered default-OFF bounded UL CRC/allocation counters; export only at exit')
++p.add_argument('--gnb-chest-freq',type=int,choices=[0,1],help='Optional native gNB UL estimator; 0 interpolation, 1 per-PRB average; requires registered UL diagnostic')
+ p.add_argument('--pdcp-reordering-ms',type=int,choices=[100,200],help='Explicit DRB reordering timer and verified UE receive ASN.1; omitted leaves baseline unchanged')
+ p.add_argument('--min-rxtxtime',type=int,choices=[6,8],default=6)
+ p.add_argument('--rxgain',type=int,default=30)
+@@ -206,6 +207,8 @@
+  assert re.fullmatch('rlc-poll-highest-v2-[A-Za-z0-9_-]+',a.gnb_rlc_poll_stage)
+  assert not a.gnb_reference and not a.ue_reference and not a.ue_pipeline_variant
+ if a.dl_max_mcs is not None: assert not a.gnb_reference and a.dl_min_mcs<=a.dl_max_mcs
++if a.gnb_chest_freq is not None:
++ assert a.gnb_ul_outcome_diag, 'gNB estimator comparison requires the registered UL diagnostic'
+ if a.gnb_ul_outcome_diag:
+  assert a.gnb_rlc_poll_stage and not a.gnb_reference and not a.ue_reference and not a.reference_current_io
+  assert a.driver=='rebuilt' and a.dpdk_haswell and values(a.rf_plan)['prbs']==273
+@@ -260,6 +263,7 @@
+    if role=='gnb' and a.dl_max_mcs is not None: command=command.replace(' > ',f' --dl-max-mcs {a.dl_max_mcs} > ',1)
+    if role=='gnb' and a.ul_lower_band_only: command=command.replace(' > ',' --ul-lower-band-only > ',1)
+    if role=='gnb' and a.gnb_ul_outcome_diag: command=command.replace(' > ',' --gnb-ul-outcome-diag > ',1)
++   if role=='gnb' and a.gnb_chest_freq is not None: command=command.replace(' > ',f' --gnb-chest-freq {a.gnb_chest_freq} > ',1)
+    if a.pdcp_reordering_ms is not None: command=command.replace(' > ',f' --pdcp-reordering-ms {a.pdcp_reordering_ms} > ',1)
+    if role=='gnb' and a.min_rxtxtime!=6: command=command.replace(' > ',f' --min-rxtxtime {a.min_rxtxtime} > ',1)
+    if role=='ue': command=command.replace(' > ',f' --rx-shift {a.rx_shift} --rxgain {a.rxgain} > ',1)
+--- a/run_link_trial.py
++++ b/run_link_trial.py
+@@ -34,6 +34,7 @@
+ p.add_argument('--ue-chest-freq',type=int,choices=[0,1],help='Optional owned UE frequency-domain channel estimator; omitted preserves native default0')
+ p.add_argument('--ul-lower-band-only',action='store_true',help='273PRB-only UL lower-half allocation diagnostic; leaves full BWP and real CRC intact')
+ p.add_argument('--gnb-ul-outcome-diag',action='store_true',help='Registered default-OFF bounded UL CRC/allocation counters; export only at exit')
++p.add_argument('--gnb-chest-freq',type=int,choices=[0,1],help='Optional native gNB UL estimator; 0 interpolation, 1 per-PRB average; requires registered UL diagnostic')
+ p.add_argument('--ldpc-iterations',type=int,choices=[8,12,16])
+ p.add_argument('--pdcp-reordering-ms',type=int,choices=[100,200])
+ p.add_argument('--ue-pdcp-cpu12',action='store_true')
+@@ -71,6 +72,8 @@
+     assert a.prach_linear_amp is not None and a.ue_sync_iq_gain2 and a.software_fo and a.fixed_rx_shift==1
+     assert not a.gnb_reference and not a.reference_reliable_v2
+ if a.ul_lower_band_only: assert not a.gnb_reference and not a.reference_reliable_v2 and values(a.rf_plan)['prbs']==273
++if a.gnb_chest_freq is not None:
++ assert a.gnb_ul_outcome_diag, 'gNB estimator comparison requires the registered UL diagnostic'
+ if a.gnb_ul_outcome_diag: assert a.rlc_poll_stage and not a.gnb_reference and not a.reference_reliable_v2 and values(a.rf_plan)['prbs']==273
+ if a.private_llr_capture:
+     assert a.prach_linear_amp is not None and a.ue_sync_iq_gain2 and a.software_fo and a.fixed_rx_shift==1
+@@ -120,6 +123,7 @@
+ if a.ue_chest_freq is not None:args+=['--ue-chest-freq',str(a.ue_chest_freq)]
+ if a.ul_lower_band_only:args+=['--ul-lower-band-only']
+ if a.gnb_ul_outcome_diag:args+=['--gnb-ul-outcome-diag']
++if a.gnb_chest_freq is not None:args+=['--gnb-chest-freq',str(a.gnb_chest_freq)]
+ if a.private_llr_capture:args+=['--ue-private-llr-capture']
+ if a.rlc_poll_stage: args+=['--gnb-rlc-poll-stage',a.rlc_poll_stage]
+ if a.rlc_poll_highest: args+=['--gnb-rlc-poll-highest']
+--- a/gnb_ul_outcome_diag.py
++++ b/gnb_ul_outcome_diag.py
+@@ -50,6 +50,24 @@
+     assert manifest['files'][str(MAIN)]==EXPECTED_MAIN_SHA256
+     return {'schema':1,'case':work.name,'mode':'bounded-ul-outcome-v1','files':files,'helper_sha256':sha(__file__),'log_path':str(work/'radio.log')}
+ 
++def verify_chest_argument(manifest,actual_argv,prior):
++    """Prove the registered receiver's native option, not estimator quality."""
++    value=manifest.get('experiment_options',{}).get('gnb_chest_freq')
++    if value is None:return None
++    assert type(value) is int and value in (0,1)
++    assert manifest['role']=='gnb' and manifest['experiment_options'].get('gnb_ul_outcome_diag') is True
++    assert prior['state_verified'] is True and prior['executable_sha256']==EXPECTED_MAIN_SHA256
++    command=manifest['command']
++    assert command[:2]==['taskset','-c'] and command[3]==str(MAIN)
++    assert actual_argv==command[3:], 'Actual gNB estimator argv mismatch'
++    matches=[i for i,x in enumerate(actual_argv) if x=='--chest-freq' or x.startswith('--chest-freq=')]
++    assert len(matches)==1 and actual_argv[matches[0]]=='--chest-freq'
++    assert matches[0]+1<len(actual_argv) and actual_argv[matches[0]+1]==str(value)
++    return {'state_verified':True,'requested':value,'observed_native_argument':value,
++            'implementation':'type1-delay-compensated-interpolation' if value==0 else 'type1-six-pilots-per-PRB-average',
++            'proof':'Registered main, strict process binding and actual argv; no invented INIT or RF-quality claim'}
++
++
+ def verify_live(root,work,manifest):
+     from verify_gnb_rlc_poll import verify_live as verify_registered_rlc
+     root,work=Path(root),Path(work)
+@@ -60,6 +78,8 @@
+     assert prior['state_verified'] is True and prior['executable_sha256']==EXPECTED_MAIN_SHA256
+     pid=prior['pid'];proc=Path('/proc')/str(pid)
+     assert start(proc)==prior['start_ticks']
++    argv=[x.decode() for x in (proc/'cmdline').read_bytes().rstrip(b'\0').split(b'\0')]
++    chest=verify_chest_argument(manifest,argv,prior)
+     actual=[x.split(b'=',1)[1] for x in (proc/'environ').read_bytes().split(b'\0') if x.startswith((ENV+'=').encode())]
+     assert actual==[b'1'] and manifest['env'][ENV]=='1', 'Actual UL diagnostic environment mismatch'
+     log=work/'radio.log';assert not log.is_symlink()
+@@ -75,6 +95,7 @@
+             'binding':manifest['gnb_ul_outcome_diag'],'log_identity':identity(info),'prefix_bytes':len(raw),
+             'prefix_sha256':hashlib.sha256(raw).hexdigest(),'shutdown_snapshot_required_for_bucket_analysis':True,
+             'cleanup_gate':False}
++    if chest is not None:result['channel_estimator_verification']=chest
+     return result
+ 
+ def parse_shutdown(raw):

@@ -1,0 +1,44 @@
+--- radio_session.py
++++ radio_session.py
+@@ -105,6 +105,7 @@
+ p.add_argument('--reference-current-io',action='store_true',help='Reference stack with verified current-I/O adapter overlay; requires role reference, rebuilt driver and Haswell DPDK')
+ p.add_argument('--burst-tx',action='store_true')
+ p.add_argument('--cont-fo-comp',type=int,choices=[0,1],default=0)
++p.add_argument('--ue-software-fo',action='store_true',help='Controlled own-main software FO1; requires cont-fo-comp1 and fixed RX1')
+ p.add_argument('--ue-wide-cpus',action='store_true')
+ p.add_argument('--gnb-ru-cpus',action='store_true')
+ p.add_argument('--gnb-tpool-split',action='store_true',help='Owned gNB only: keep two workers, move second from CPU15 to CPU3')
+@@ -136,8 +137,11 @@
+  from reference_reliable_v2 import validate_cli
+  validate_cli(a,platform=False)
+ 
++if a.ue_software_fo:
++ from ue_software_fo import validate_cli
++ validate_cli(a,platform=False)
+ if a.ue_control_reliable:
+- assert a.role=='ue' and a.driver=='rebuilt' and (not a.ue_reference or a.reference_reliable_v2) and not a.cont_fo_comp
++ assert a.role=='ue' and a.driver=='rebuilt' and (not a.ue_reference or a.reference_reliable_v2) and (not a.cont_fo_comp or a.ue_software_fo)
+ if a.ue_aligned_tx_layout: assert a.role=='ue' and a.ue_control_reliable
+ if a.ue_ldpc_iterations is not None: assert a.role=='ue' and a.ue_control_reliable and not a.ue_reference
+ if a.ue_ldpc_input_shift is not None: assert a.role=='ue' and a.ue_control_reliable and not a.ue_reference and not a.ue_pipeline_variant
+@@ -296,6 +300,10 @@
+  'started_unix':time.time(),'maximum_seconds':a.seconds,'source_head':subprocess.check_output(['git','-C',str(root/'ran'),'rev-parse','HEAD'],text=True).strip(),
+  'source_status':subprocess.check_output(['git','-C',str(root/'ran'),'status','--porcelain'],text=True),
+  'files':{str(x):hashlib.sha256(x.read_bytes()).hexdigest() for x in [exe,loader_dir/'liboai_dpdkrfdevif.so',driverdir/'libdpdkrf.so',config]}}
++if a.ue_software_fo:
++ from ue_software_fo import launch_binding,process_binding
++ manifest['experiment_options']['ue_software_fo']=True
++ manifest['ue_software_fo']=launch_binding(root,work,manifest)
+ if a.ue_ldpc_input_shift is not None:
+  manifest['experiment_options']['ue_ldpc_input_shift']=a.ue_ldpc_input_shift
+  manifest['files'][str(build/'libldpc.so')]=hashlib.sha256((build/'libldpc.so').read_bytes()).hexdigest()
+@@ -364,6 +372,9 @@
+   proc=subprocess.Popen(command,cwd=work,env=env,stdout=out,stderr=subprocess.STDOUT,start_new_session=True)
+   (work/'radio.pid').write_text(str(proc.pid))
+   (work/'supervisor.pid').write_text(str(os.getpid()))
++  if a.ue_software_fo:
++   manifest['ue_software_fo'].update(process_binding(proc.pid,out))
++   (work/'manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
+   if a.pdcp_reordering_ms is not None:
+    log_info=os.fstat(out.fileno())
+    manifest['pdcp_verification'].update({'pid':proc.pid,

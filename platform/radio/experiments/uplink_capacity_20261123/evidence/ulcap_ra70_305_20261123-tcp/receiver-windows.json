@@ -1,0 +1,35 @@
+{
+  "case": "ulcap_ra70_305_20261123",
+  "direction": "dl",
+  "receiver_source": "client.json",
+  "source_sha256": "26bbeea3b772c8e543b2bb8d8e1fd07aab14055af4487a1df55642c1aeb42143",
+  "receiver_mbps": 78.65949113033363,
+  "seconds": 60.000904,
+  "tcp_retransmits": 69,
+  "interval_count": 60,
+  "zero_byte_intervals": 6,
+  "all_received_bytes_accounted": true,
+  "final_minus_interval_bytes": 0,
+  "per_interval_mbps": {
+    "min": 0.0,
+    "median": 98.56594686810676,
+    "max": 101.7120754241507
+  },
+  "successive_60_interval_windows": [
+    {
+      "start": 0,
+      "end": 60.000904,
+      "seconds": 60.000904,
+      "bytes": 589955072,
+      "receiver_mbps": 78.65949113033363
+    }
+  ],
+  "minimum_rolling_60_interval_window": {
+    "start": 0,
+    "end": 60.000904,
+    "seconds": 60.000904,
+    "bytes": 589955072,
+    "receiver_mbps": 78.65949113033363
+  },
+  "interpretation": "All TCP startup and low-rate intervals retained. Groups use actual timestamps; a final short group is not a full 60-second acceptance window. Any difference between iperf interval and final byte counters is reported without redistribution; the final receiver counter remains authoritative for the full test."
+}

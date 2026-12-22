@@ -1,0 +1,52 @@
+--- nr_initial_sync.before.c
++++ nr_initial_sync.c
+@@ -398,7 +398,7 @@
+       }
+     }
+   }
+-  /* Explicit fixed-point scale experiment on the private sync copy only.
++  /* Headroom-limited fixed-point scaling on the private sync copy only.
+    * Both desired signal and noise are scaled; this is not an SNR gain.
+    * Every reacquisition repeats the copy, with no persistent gain state. */
+   const char *sync_iq_option = getenv("DPDKRF_UE_SYNC_IQ_GAIN");
+@@ -441,12 +441,13 @@
+       memcpy(ssbInfo->rxdata[ant], ue->common_vars.rxdata[ant], sizeof(c16_t) * fp->samples_per_frame * n_frames);
+       if (sync_private_iq_enabled) {
+         const size_t search_samples = (size_t)fp->samples_per_frame * n_frames;
+-        const oai_sync_private_iq_stats stats = oai_sync_private_iq_scale(ssbInfo->rxdata[ant], search_samples, sync_private_iq_gain);
++        const int actual_gain = oai_sync_private_iq_headroom_gain(ssbInfo->rxdata[ant], search_samples, sync_private_iq_gain);
++        const oai_sync_private_iq_stats stats = oai_sync_private_iq_scale(ssbInfo->rxdata[ant], search_samples, actual_gain);
+         LOG_I(PHY,
+-              "DPDKRF_UE_SYNC_IQ_GAIN gain=%d samples=%zu clipped_components=%zu "
++              "DPDKRF_UE_SYNC_IQ_GAIN requested_gain=%d gain=%d samples=%zu clipped_components=%zu "
+               "components=%zu input_rx_shift=1 effective_shift=%d peak_input=%d peak_output=%d antenna=%d gscn=%d\n",
+-              sync_private_iq_gain, stats.complex_samples, stats.clipped_components, stats.component_samples,
+-              sync_private_iq_gain == 4 ? 3 : 2, stats.peak_input, stats.peak_output, ant, s);
++              sync_private_iq_gain, actual_gain, stats.complex_samples, stats.clipped_components, stats.component_samples,
++              actual_gain == 4 ? 3 : actual_gain == 2 ? 2 : 1, stats.peak_input, stats.peak_output, ant, s);
+       }
+       memset(ssbInfo->rxdata[ant] + fp->samples_per_frame * n_frames, 0, fp->ofdm_symbol_size * sizeof(c16_t));
+       ssbInfo->rxdata_sz = fp->samples_per_frame * n_frames + fp->ofdm_symbol_size;
+--- oai_sync_private_iq.before.h
++++ oai_sync_private_iq.h
+@@ -37,4 +37,20 @@
+   }
+   return stats;
+ }
++/* Select one common scale for the entire private search buffer. A pre-scan
++ * prevents irreversible clipping before correlation; no sample is discarded.
++ * Conservative symmetric headroom also handles INT16_MIN without overflow. */
++static inline int oai_sync_private_iq_headroom_gain(const c16_t *data, size_t samples, int requested)
++{
++  int32_t peak = 0;
++  for (size_t i = 0; i < samples; i++) {
++    const int32_t r = data[i].r < 0 ? -(int32_t)data[i].r : data[i].r;
++    const int32_t q = data[i].i < 0 ? -(int32_t)data[i].i : data[i].i;
++    if (r > peak) peak = r;
++    if (q > peak) peak = q;
++  }
++  int gain = requested;
++  while (gain > 1 && peak > INT16_MAX / gain) gain /= 2;
++  return gain;
++}
+ #endif

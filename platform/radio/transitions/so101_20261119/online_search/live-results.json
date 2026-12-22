@@ -1,0 +1,3807 @@
+{
+  "metric": "UE monotonic observation start to validated action-block receipt, linear p95 over accepted responses; failed requests recorded separately. Replay starts with an in-memory real recorded observation and omits live acquisition. Zero motor writes in new cases.",
+  "baseline": {
+    "case": "X310",
+    "selection": "060000/50",
+    "status": "complete",
+    "error": "",
+    "mode": "execute",
+    "seconds": 30.002695486,
+    "requests": 12,
+    "accepted": 12,
+    "motors": 568,
+    "accepted_e2e_ms": {
+      "n": 12,
+      "mean": 168.2483135,
+      "p95": 183.50453315,
+      "max": 194.72677
+    },
+    "output_gap_ms": {
+      "n": 567,
+      "mean": 52.57004015696649,
+      "p95": 50.4798292,
+      "max": 174.82626
+    },
+    "gaps_over_250ms": 0,
+    "inference_ms": {
+      "n": 12,
+      "mean": 14.483784499999999,
+      "p95": 14.7333692,
+      "max": 14.961353
+    },
+    "decode_ms": {
+      "n": 12,
+      "mean": 5.587199333333333,
+      "p95": 9.578234199999994,
+      "max": 15.37301
+    },
+    "jpeg_pair_bytes": {
+      "n": 12,
+      "mean": 116172.66666666667,
+      "p95": 128019.65,
+      "max": 128194
+    },
+    "failed_requests": [],
+    "source_hashes": {
+      "attempts.json": "06ddae9adfd0702d3d770bb4b660e5e969ac974ccfca929f0976f120c760afe6",
+      "responses.json": "e9194ff850da9efdecaf538e7bba0b213697938d68aa96fbd4da3677bb0b226d",
+      "summary.json": "73cb18280ebcda9fec15263346b8bd35705f71cbb70b4e9520103e9d5bb750f8",
+      "control.jsonl": "e7d0f52ba34494044b9e464ba1c58ae8226969f90bfd906d4c5e4187acde7170"
+    },
+    "observation_stages": {
+      "acquisition_ms": {
+        "n": 12,
+        "mean": 1.3380039166666666,
+        "p95": 2.640974499999998,
+        "max": 4.413135
+      },
+      "encoding_and_request_setup_ms": {
+        "n": 12,
+        "mean": 2.2033539166666665,
+        "p95": 2.3739181,
+        "max": 2.381122
+      },
+      "transport_and_remote_processing_ms": {
+        "n": 12,
+        "mean": 164.70695566666666,
+        "p95": 178.68192745,
+        "max": 187.945611
+      }
+    }
+  },
+  "historical_replay": {
+    "case": "X310 prior replay",
+    "selection": "prior-model/10",
+    "status": "failed",
+    "error": "timed out",
+    "mode": "replay",
+    "seconds": 612.176570836,
+    "requests": 1052,
+    "accepted": 1051,
+    "motors": 0,
+    "accepted_e2e_ms": {
+      "n": 1051,
+      "mean": 131.07998828163653,
+      "p95": 164.345443,
+      "max": 251.037733
+    },
+    "output_gap_ms": {
+      "n": 10509,
+      "mean": 58.18646369445237,
+      "p95": 179.463208,
+      "max": 301.211714
+    },
+    "gaps_over_250ms": 4,
+    "inference_ms": {
+      "n": 1051,
+      "mean": 14.39824139200761,
+      "p95": 14.517085999999999,
+      "max": 116.936714
+    },
+    "decode_ms": {
+      "n": 1051,
+      "mean": 4.2741600466222645,
+      "p95": 4.386842,
+      "max": 26.583923
+    },
+    "jpeg_pair_bytes": {
+      "n": 1052,
+      "mean": 93811.0,
+      "p95": 93811.0,
+      "max": 93811
+    },
+    "failed_requests": [
+      {
+        "id": 1051,
+        "error": "timed out",
+        "elapsed_from_capture_ms": 502.655705
+      }
+    ],
+    "source_hashes": {
+      "attempts.json": "e1042ae92b50888459269a1057ea106e4ae5811a04c049fe589428d8731fb0f9",
+      "responses.json": "9dd4d7ed67845899bebbb7154a275c4465299d7e1e89167711b2e7373efaf1de",
+      "summary.json": "7a9d180123188b98cb2d84f4c4f03db053fa3323e605ed7cfa89ea09310bd589",
+      "control.jsonl": "5d2aad8c9cabf59ee8d05c95f8f36c35b87a68773920c4980573308a9903f457"
+    },
+    "route": {
+      "local": "10.45.0.44",
+      "peer": "10.45.0.1",
+      "interface": "oaitun_ue1",
+      "route": {
+        "dst": "10.45.0.1",
+        "from": "10.45.0.44",
+        "dev": "oaitun_ue1",
+        "table": "9999",
+        "flags": [],
+        "uid": 1001,
+        "cache": []
+      },
+      "transport": "tcp",
+      "tcp_port": 22661,
+      "domain": 62
+    },
+    "model_id": "808f9e8c1c1037e1f6743e8c91ff0bdb7c81a2f0516b0bcd43b5530c90a391c8"
+  },
+  "runs": [
+    {
+      "case": "blind39_k8",
+      "radio_cleanup": "owned_supervisors_exited",
+      "radio_failure": null,
+      "recorded_fixture": null,
+      "image_reader_feedback_ms": 5,
+      "image_tcp": "host default",
+      "verified_image_transport": null,
+      "ue_guard_trip": null,
+      "guards": {},
+      "completion_status": "complete",
+      "application_error": null,
+      "capture_audit": {
+        "gnb": {
+          "user_plane_tcp_packets": 1305,
+          "management_port_packets": 0
+        },
+        "ue": {
+          "user_plane_tcp_packets": 1304,
+          "management_port_packets": 0
+        }
+      },
+      "profile": "a55320ab3a64080c5135f4fd462030b98fc50a05c939595f8f4e2e51a6950827",
+      "image_visible": false,
+      "user_plane_deadline_verified": true,
+      "data_interfaces": {
+        "gnb": "ogstun",
+        "ue": "oaitun_ue1"
+      },
+      "app_commit": {
+        "gnb": "3b95c86c4f22e83277e779a7a97df98098b26d64",
+        "ue": "3b95c86c4f22e83277e779a7a97df98098b26d64"
+      },
+      "requested_seconds": 90,
+      "selection": "060000/50",
+      "status": "complete",
+      "error": "",
+      "mode": "shadow",
+      "seconds": 90.040754326,
+      "requests": 36,
+      "accepted": 36,
+      "motors": 0,
+      "accepted_e2e_ms": {
+        "n": 36,
+        "mean": 103.26574258333333,
+        "p95": 165.5504265,
+        "max": 190.36086
+      },
+      "output_gap_ms": {
+        "n": 1758,
+        "mean": 51.10913246245734,
+        "p95": 50.1064674,
+        "max": 167.625332
+      },
+      "gaps_over_250ms": 0,
+      "inference_ms": {
+        "n": 36,
+        "mean": 7.816943444444444,
+        "p95": 8.306050249999998,
+        "max": 11.69977
+      },
+      "decode_ms": {
+        "n": 36,
+        "mean": 4.595174916666667,
+        "p95": 10.59881325,
+        "max": 22.729108
+      },
+      "jpeg_pair_bytes": {
+        "n": 36,
+        "mean": 11926.916666666666,
+        "p95": 11952.75,
+        "max": 11956
+      },
+      "failed_requests": [],
+      "source_hashes": {
+        "attempts.json": "feafa9513af70e48dc4584adb086fe73ef6ca6c900566894731e588b22a99d48",
+        "responses.json": "b86a8cc639424092aa91d4d7873b8ae8b79eefd923a13d539ac0ffbe38cc9934",
+        "summary.json": "74fed3f882402fc61eb649baf7baeb6c437451a9b236b676efb2afcb34d8349a",
+        "control.jsonl": "09d11589893c7599f4704ee711cec2677a1bdb8d4bfcfe3e821008f980d85eb8"
+      },
+      "radio_profile_sha256": "a55320ab3a64080c5135f4fd462030b98fc50a05c939595f8f4e2e51a6950827",
+      "readiness": false,
+      "cleanup": {
+        "ue": "stopped",
+        "gnb": "stopped"
+      },
+      "management_port_packets": {
+        "gnb": 0,
+        "ue": 0
+      },
+      "observation_stages": {
+        "acquisition_ms": {
+          "n": 36,
+          "mean": 1.1263820833333333,
+          "p95": 1.42623275,
+          "max": 4.62285
+        },
+        "encoding_and_request_setup_ms": {
+          "n": 36,
+          "mean": 1.2635921666666665,
+          "p95": 1.339191,
+          "max": 1.465725
+        },
+        "transport_and_remote_processing_ms": {
+          "n": 36,
+          "mean": 100.87576833333334,
+          "p95": 163.33935400000001,
+          "max": 184.388553
+        }
+      },
+      "episode_windows": {
+        "full_30_second_windows": 3,
+        "with_responses_and_no_failed_request": 3,
+        "without_output_gap_above_250ms": 3,
+        "mean_at_or_below_old_episode": 3,
+        "p95_at_or_below_old_episode": 3,
+        "scope": "All full windows from application start. Requests are indexed by observation start; output gaps by the later timestamp. Old short episode is a descriptive reference."
+      },
+      "minutes": [
+        {
+          "minute": 0,
+          "requests": 24,
+          "accepted_ms": {
+            "n": 24,
+            "mean": 110.66874833333333,
+            "p95": 166.8531525,
+            "max": 190.36086
+          }
+        },
+        {
+          "minute": 1,
+          "requests": 12,
+          "accepted_ms": {
+            "n": 12,
+            "mean": 88.45973108333334,
+            "p95": 150.8143275,
+            "max": 157.43927
+          }
+        }
+      ],
+      "idle_grant_frames_override": null,
+      "announced_candidates_config": null,
+      "tdd_pattern": "dl5ul4",
+      "ue_log_sha256": "a54abfcc80ba4cfedc146dc2d10547c3485a88b906f016919d65d3b2b1d285b1",
+      "native_crc": [
+        "BLIND_SSB_CRC_OK frame=0 pci=0 ibar=0 pos=1059004 cfo=-450 sss=0.1237 dmrs=0.4733"
+      ],
+      "ue_specific_candidates": [
+        [
+          0,
+          4,
+          0,
+          0,
+          0
+        ]
+      ],
+      "steady_pbch_failure_count": 4265,
+      "gnb_log_sha256": "5be48d829258f21d46636ca8e742fc9fffe08d02dea3cf423dfc96b8241cf255"
+    },
+    {
+      "case": "blind40_replay",
+      "radio_cleanup": "owned_supervisors_exited",
+      "radio_failure": {
+        "type": "RuntimeError",
+        "message": "UE application failed: TimeoutError: timed out; evidence=C:\\Users\\11563\\Desktop\\ORAN_Robotics\\so101_migration_20261119\\evidence\\blind40_replay\\application-result.json"
+      },
+      "recorded_fixture": null,
+      "image_reader_feedback_ms": 5,
+      "image_tcp": "host default",
+      "verified_image_transport": null,
+      "ue_guard_trip": null,
+      "guards": {},
+      "completion_status": "failed",
+      "application_error": "RuntimeError: UE application failed: TimeoutError: timed out; evidence=C:\\Users\\11563\\Desktop\\ORAN_Robotics\\so101_migration_20261119\\evidence\\blind40_replay\\application-result.json",
+      "capture_audit": {
+        "gnb": {
+          "user_plane_tcp_packets": 406,
+          "management_port_packets": 0
+        },
+        "ue": {
+          "user_plane_tcp_packets": 400,
+          "management_port_packets": 0
+        }
+      },
+      "profile": "a55320ab3a64080c5135f4fd462030b98fc50a05c939595f8f4e2e51a6950827",
+      "image_visible": null,
+      "user_plane_deadline_verified": null,
+      "data_interfaces": {
+        "gnb": "ogstun",
+        "ue": "oaitun_ue1"
+      },
+      "app_commit": null,
+      "requested_seconds": 120,
+      "selection": "060000/50",
+      "status": "failed",
+      "error": "TimeoutError: timed out",
+      "mode": "replay",
+      "seconds": 0.503691343,
+      "requests": 1,
+      "accepted": 0,
+      "motors": 0,
+      "accepted_e2e_ms": null,
+      "output_gap_ms": null,
+      "gaps_over_250ms": 0,
+      "inference_ms": null,
+      "decode_ms": null,
+      "jpeg_pair_bytes": {
+        "n": 1,
+        "mean": 93811.0,
+        "p95": 93811.0,
+        "max": 93811
+      },
+      "failed_requests": [
+        {
+          "id": 0,
+          "error": "timed out",
+          "elapsed_from_capture_ms": 503.536412
+        }
+      ],
+      "source_hashes": {
+        "attempts.json": "0ce8ba98bea384b577c040eda49928fe8548b798e8c0daca6c9e4490fb0512dd",
+        "responses.json": "a5338d955b09046ec0b16f3a9625b7955c763aae07dc722e474e6078745f932f",
+        "summary.json": "daa887c7d5a47dd1efffd2eeaa9ae962633fe9b84f1913c32255a97dcd8e44fc",
+        "control.jsonl": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+      },
+      "radio_profile_sha256": "a55320ab3a64080c5135f4fd462030b98fc50a05c939595f8f4e2e51a6950827",
+      "readiness": false,
+      "cleanup": {
+        "ue": "stopped",
+        "gnb": "stopped"
+      },
+      "management_port_packets": {
+        "gnb": 0,
+        "ue": 0
+      },
+      "observation_stages": {
+        "acquisition_ms": null,
+        "encoding_and_request_setup_ms": null,
+        "transport_and_remote_processing_ms": null
+      },
+      "episode_windows": null,
+      "minutes": [
+        {
+          "minute": 0,
+          "requests": 1,
+          "accepted_ms": null
+        }
+      ],
+      "idle_grant_frames_override": null,
+      "announced_candidates_config": null,
+      "tdd_pattern": "dl5ul4",
+      "ue_log_sha256": "2742a3f1dc2f0e35c769644b28baeaf7f994921e61fa266cbbae647fc646406f",
+      "native_crc": [
+        "BLIND_SSB_CRC_OK frame=0 pci=0 ibar=0 pos=1062331 cfo=61 sss=0.0610 dmrs=0.4273"
+      ],
+      "ue_specific_candidates": [
+        [
+          0,
+          4,
+          0,
+          0,
+          0
+        ]
+      ],
+      "steady_pbch_failure_count": 756,
+      "gnb_log_sha256": "7e5dee5446d903be741883d8c9b4862e7da47f4acac23c12498b2f1a57a5031c"
+    },
+    {
+      "case": "blind41_k4replay",
+      "radio_cleanup": "owned_supervisors_exited",
+      "radio_failure": {
+        "type": "RuntimeError",
+        "message": "UE application failed: TimeoutError: timed out; evidence=C:\\Users\\11563\\Desktop\\ORAN_Robotics\\so101_migration_20261119\\evidence\\blind41_k4replay\\application-result.json"
+      },
+      "recorded_fixture": null,
+      "image_reader_feedback_ms": 5,
+      "image_tcp": "host default",
+      "verified_image_transport": null,
+      "ue_guard_trip": null,
+      "guards": {},
+      "completion_status": "failed",
+      "application_error": "RuntimeError: UE application failed: TimeoutError: timed out; evidence=C:\\Users\\11563\\Desktop\\ORAN_Robotics\\so101_migration_20261119\\evidence\\blind41_k4replay\\application-result.json",
+      "capture_audit": {
+        "gnb": {
+          "user_plane_tcp_packets": 517,
+          "management_port_packets": 0
+        },
+        "ue": {
+          "user_plane_tcp_packets": 515,
+          "management_port_packets": 0
+        }
+      },
+      "profile": "323a0a2265162370600688e3e7774fee774cca1e40c9849bbed07b5c59b3d40b",
+      "image_visible": null,
+      "user_plane_deadline_verified": null,
+      "data_interfaces": {
+        "gnb": "ogstun",
+        "ue": "oaitun_ue1"
+      },
+      "app_commit": null,
+      "requested_seconds": 100,
+      "selection": "060000/50",
+      "status": "failed",
+      "error": "TimeoutError: timed out",
+      "mode": "replay",
+      "seconds": 3.45135698,
+      "requests": 2,
+      "accepted": 1,
+      "motors": 0,
+      "accepted_e2e_ms": {
+        "n": 1,
+        "mean": 492.708142,
+        "p95": 492.708142,
+        "max": 492.708142
+      },
+      "output_gap_ms": {
+        "n": 49,
+        "mean": 50.102883061224496,
+        "p95": 50.1151952,
+        "max": 50.151187
+      },
+      "gaps_over_250ms": 0,
+      "inference_ms": {
+        "n": 1,
+        "mean": 7.620748,
+        "p95": 7.620748,
+        "max": 7.620748
+      },
+      "decode_ms": {
+        "n": 1,
+        "mean": 6.913029,
+        "p95": 6.913029,
+        "max": 6.913029
+      },
+      "jpeg_pair_bytes": {
+        "n": 2,
+        "mean": 93811.0,
+        "p95": 93811.0,
+        "max": 93811
+      },
+      "failed_requests": [
+        {
+          "id": 1,
+          "error": "timed out",
+          "elapsed_from_capture_ms": 503.036725
+        }
+      ],
+      "source_hashes": {
+        "attempts.json": "2e4748e8c121901fcb5741df5b5679620129c6fd15653345497d0d3e9b73d9e3",
+        "responses.json": "fd89394b54148ae507efee507e02574fa3547a540049029a4ee6785fa93e9ab1",
+        "summary.json": "1f185e7c3fd382309593fea2779c6f939c252a557aa48d3f2ab32928efd79817",
+        "control.jsonl": "3d8729badf5dd86241545c45df7df37991fd5b3813c03fe66eae1fc5bdc0d09e"
+      },
+      "radio_profile_sha256": "323a0a2265162370600688e3e7774fee774cca1e40c9849bbed07b5c59b3d40b",
+      "readiness": false,
+      "cleanup": {
+        "ue": "stopped",
+        "gnb": "stopped"
+      },
+      "management_port_packets": {
+        "gnb": 0,
+        "ue": 0
+      },
+      "observation_stages": {
+        "acquisition_ms": {
+          "n": 1,
+          "mean": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "encoding_and_request_setup_ms": {
+          "n": 1,
+          "mean": 2.729085,
+          "p95": 2.729085,
+          "max": 2.729085
+        },
+        "transport_and_remote_processing_ms": {
+          "n": 1,
+          "mean": 489.979057,
+          "p95": 489.979057,
+          "max": 489.979057
+        }
+      },
+      "episode_windows": null,
+      "minutes": [
+        {
+          "minute": 0,
+          "requests": 2,
+          "accepted_ms": {
+            "n": 1,
+            "mean": 492.708142,
+            "p95": 492.708142,
+            "max": 492.708142
+          }
+        }
+      ],
+      "idle_grant_frames_override": null,
+      "announced_candidates_config": null,
+      "tdd_pattern": "dl3ul6s10",
+      "ue_log_sha256": "e31f7266a8821075651e55e0e533aeff73e51a5f616876988a6bf559ac23208a",
+      "native_crc": [
+        "BLIND_SSB_CRC_OK frame=0 pci=0 ibar=0 pos=1064524 cfo=-277 sss=0.0847 dmrs=0.3665"
+      ],
+      "ue_specific_candidates": [
+        [
+          0,
+          4,
+          0,
+          0,
+          0
+        ]
+      ],
+      "steady_pbch_failure_count": 922,
+      "gnb_log_sha256": "3680fad8aa89e5ffb56950b3e4cd4f51198a26d6a3144f56afe53f56ee460d07"
+    },
+    {
+      "case": "blind42_ulrange",
+      "radio_cleanup": "owned_supervisors_exited",
+      "radio_failure": {
+        "type": "RuntimeError",
+        "message": "UE application failed: TimeoutError: timed out; evidence=C:\\Users\\11563\\Desktop\\ORAN_Robotics\\so101_migration_20261119\\evidence\\blind42_ulrange\\application-result.json"
+      },
+      "recorded_fixture": null,
+      "image_reader_feedback_ms": 5,
+      "image_tcp": "host default",
+      "verified_image_transport": null,
+      "ue_guard_trip": null,
+      "guards": {},
+      "completion_status": "failed",
+      "application_error": "RuntimeError: UE application failed: TimeoutError: timed out; evidence=C:\\Users\\11563\\Desktop\\ORAN_Robotics\\so101_migration_20261119\\evidence\\blind42_ulrange\\application-result.json",
+      "capture_audit": {
+        "gnb": {
+          "user_plane_tcp_packets": 5035,
+          "management_port_packets": 0
+        },
+        "ue": {
+          "user_plane_tcp_packets": 5031,
+          "management_port_packets": 0
+        }
+      },
+      "profile": "3ecf4e1a8ccea27db905e793ca467ccccab31ccd3f41270bf06fe1e8d28104f1",
+      "image_visible": null,
+      "user_plane_deadline_verified": null,
+      "data_interfaces": {
+        "gnb": "ogstun",
+        "ue": "oaitun_ue1"
+      },
+      "app_commit": null,
+      "requested_seconds": 120,
+      "selection": "060000/50",
+      "status": "failed",
+      "error": "TimeoutError: timed out",
+      "mode": "replay",
+      "seconds": 93.394097521,
+      "requests": 35,
+      "accepted": 34,
+      "motors": 0,
+      "accepted_e2e_ms": {
+        "n": 34,
+        "mean": 276.81010226470585,
+        "p95": 419.2190099,
+        "max": 438.466943
+      },
+      "output_gap_ms": {
+        "n": 1699,
+        "mean": 54.54888142142437,
+        "p95": 50.109486499999996,
+        "max": 438.785723
+      },
+      "gaps_over_250ms": 21,
+      "inference_ms": {
+        "n": 34,
+        "mean": 8.060018911764706,
+        "p95": 8.215431599999999,
+        "max": 18.610882
+      },
+      "decode_ms": {
+        "n": 34,
+        "mean": 4.771215,
+        "p95": 6.492720549999999,
+        "max": 20.003434
+      },
+      "jpeg_pair_bytes": {
+        "n": 35,
+        "mean": 93811.0,
+        "p95": 93811.0,
+        "max": 93811
+      },
+      "failed_requests": [
+        {
+          "id": 34,
+          "error": "timed out",
+          "elapsed_from_capture_ms": 503.142212
+        }
+      ],
+      "source_hashes": {
+        "attempts.json": "1b70f3fac78bba0dfb8294e1eda8a2062b94d90c5bc3529727f0e50a4ebb1150",
+        "responses.json": "afe1fac84d58844d3d93546a4b7c1a95c6a5863381ce563f69070ce0b9769680",
+        "summary.json": "7b7a2a3ad19d2c427d750a3302f708b834bd1228d42652fab91880bd2f5a3dba",
+        "control.jsonl": "7ea9cde1e98f9ba69142d7c04437c8747ab0db8cf9520b2b7ddc837f6a7bf901"
+      },
+      "radio_profile_sha256": "3ecf4e1a8ccea27db905e793ca467ccccab31ccd3f41270bf06fe1e8d28104f1",
+      "readiness": false,
+      "cleanup": {
+        "ue": "stopped",
+        "gnb": "stopped"
+      },
+      "management_port_packets": {
+        "gnb": 0,
+        "ue": 0
+      },
+      "observation_stages": {
+        "acquisition_ms": {
+          "n": 34,
+          "mean": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "encoding_and_request_setup_ms": {
+          "n": 34,
+          "mean": 2.0863800294117647,
+          "p95": 2.332249549999999,
+          "max": 2.786408
+        },
+        "transport_and_remote_processing_ms": {
+          "n": 34,
+          "mean": 274.72372223529413,
+          "p95": 417.19991175,
+          "max": 436.384302
+        }
+      },
+      "episode_windows": {
+        "full_30_second_windows": 3,
+        "with_responses_and_no_failed_request": 3,
+        "without_output_gap_above_250ms": 0,
+        "mean_at_or_below_old_episode": 0,
+        "p95_at_or_below_old_episode": 0,
+        "scope": "All full windows from application start. Requests are indexed by observation start; output gaps by the later timestamp. Old short episode is a descriptive reference."
+      },
+      "minutes": [
+        {
+          "minute": 0,
+          "requests": 23,
+          "accepted_ms": {
+            "n": 23,
+            "mean": 258.4132606956522,
+            "p95": 324.2625542,
+            "max": 438.466943
+          }
+        },
+        {
+          "minute": 1,
+          "requests": 12,
+          "accepted_ms": {
+            "n": 11,
+            "mean": 315.27622554545457,
+            "p95": 421.66364,
+            "max": 429.812407
+          }
+        }
+      ],
+      "idle_grant_frames_override": null,
+      "announced_candidates_config": null,
+      "tdd_pattern": "dl5ul4",
+      "ue_log_sha256": "411943ae1bca272aac9f83311b4c361423b6d97607957fce2f0f746a6e517823",
+      "native_crc": [
+        "BLIND_SSB_CRC_OK frame=0 pci=0 ibar=0 pos=1066747 cfo=-696 sss=0.1051 dmrs=0.4304"
+      ],
+      "ue_specific_candidates": [
+        [
+          0,
+          4,
+          0,
+          0,
+          0
+        ]
+      ],
+      "steady_pbch_failure_count": 4927,
+      "gnb_log_sha256": "c55834e8dc260e067ad212459ce8ca3bb770aa98fb1a03c25fc02051929842a5"
+    },
+    {
+      "case": "blind43_al4",
+      "radio_cleanup": "owned_supervisors_exited",
+      "radio_failure": null,
+      "recorded_fixture": null,
+      "image_reader_feedback_ms": 5,
+      "image_tcp": "host default",
+      "verified_image_transport": null,
+      "ue_guard_trip": null,
+      "guards": {},
+      "completion_status": "complete",
+      "application_error": null,
+      "capture_audit": {
+        "gnb": {
+          "user_plane_tcp_packets": 6584,
+          "management_port_packets": 0
+        },
+        "ue": {
+          "user_plane_tcp_packets": 6584,
+          "management_port_packets": 0
+        }
+      },
+      "profile": "08c671f72f3c1605ca1ac8d30a140181df4cc720f1547e79e3b369d13e891a1f",
+      "image_visible": true,
+      "user_plane_deadline_verified": true,
+      "data_interfaces": {
+        "gnb": "ogstun",
+        "ue": "oaitun_ue1"
+      },
+      "app_commit": {
+        "gnb": "3b95c86c4f22e83277e779a7a97df98098b26d64",
+        "ue": "3b95c86c4f22e83277e779a7a97df98098b26d64"
+      },
+      "requested_seconds": 120,
+      "selection": "060000/50",
+      "status": "complete",
+      "error": "",
+      "mode": "replay",
+      "seconds": 120.017617104,
+      "requests": 46,
+      "accepted": 46,
+      "motors": 0,
+      "accepted_e2e_ms": {
+        "n": 46,
+        "mean": 175.69985245652174,
+        "p95": 227.2960985,
+        "max": 254.786051
+      },
+      "output_gap_ms": {
+        "n": 2279,
+        "mean": 52.61156054585344,
+        "p95": 50.1097586,
+        "max": 255.192246
+      },
+      "gaps_over_250ms": 1,
+      "inference_ms": {
+        "n": 46,
+        "mean": 7.709649826086957,
+        "p95": 8.09904975,
+        "max": 9.176536
+      },
+      "decode_ms": {
+        "n": 46,
+        "mean": 6.219593282608696,
+        "p95": 19.15516775,
+        "max": 26.680096
+      },
+      "jpeg_pair_bytes": {
+        "n": 46,
+        "mean": 93811.0,
+        "p95": 93811.0,
+        "max": 93811
+      },
+      "failed_requests": [],
+      "source_hashes": {
+        "attempts.json": "141707b3386b498be1f896bd106cf0661157b25cca0cf00a0f9c391e7233532b",
+        "responses.json": "5b2ea8fb2fe793b891d2a94719a38deeaa3df0994d569ce90e5bf97a8d89b245",
+        "summary.json": "a53944b533483358400f6178dd86b49c411fc6ecac265e537ed4943c4f57dde8",
+        "control.jsonl": "3170c1621f0c489c45fb96bfa7699e28dfd1506e120e7e1be66c4496f34b75d5"
+      },
+      "radio_profile_sha256": "08c671f72f3c1605ca1ac8d30a140181df4cc720f1547e79e3b369d13e891a1f",
+      "readiness": false,
+      "cleanup": {
+        "ue": "stopped",
+        "gnb": "stopped"
+      },
+      "management_port_packets": {
+        "gnb": 0,
+        "ue": 0
+      },
+      "observation_stages": {
+        "acquisition_ms": {
+          "n": 46,
+          "mean": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "encoding_and_request_setup_ms": {
+          "n": 46,
+          "mean": 2.0932665,
+          "p95": 2.501072,
+          "max": 2.784957
+        },
+        "transport_and_remote_processing_ms": {
+          "n": 46,
+          "mean": 173.60658595652174,
+          "p95": 225.26986525,
+          "max": 252.273844
+        }
+      },
+      "episode_windows": {
+        "full_30_second_windows": 4,
+        "with_responses_and_no_failed_request": 4,
+        "without_output_gap_above_250ms": 3,
+        "mean_at_or_below_old_episode": 1,
+        "p95_at_or_below_old_episode": 0,
+        "scope": "All full windows from application start. Requests are indexed by observation start; output gaps by the later timestamp. Old short episode is a descriptive reference."
+      },
+      "minutes": [
+        {
+          "minute": 0,
+          "requests": 23,
+          "accepted_ms": {
+            "n": 23,
+            "mean": 173.43367104347826,
+            "p95": 210.5695141,
+            "max": 254.786051
+          }
+        },
+        {
+          "minute": 1,
+          "requests": 23,
+          "accepted_ms": {
+            "n": 23,
+            "mean": 177.96603386956522,
+            "p95": 227.8165148,
+            "max": 233.679337
+          }
+        }
+      ],
+      "idle_grant_frames_override": null,
+      "announced_candidates_config": [
+        0,
+        0,
+        4,
+        0,
+        0
+      ],
+      "tdd_pattern": "dl5ul4",
+      "ue_log_sha256": "6cc3a2bcad3cb2294d5f901b492109edf40e8e649473964fb87e0d155c8d6f3a",
+      "native_crc": [
+        "BLIND_SSB_CRC_OK frame=0 pci=0 ibar=0 pos=1070929 cfo=-628 sss=0.1377 dmrs=0.4718"
+      ],
+      "ue_specific_candidates": [
+        [
+          0,
+          0,
+          4,
+          0,
+          0
+        ]
+      ],
+      "steady_pbch_failure_count": 6072,
+      "gnb_log_sha256": "611a62fd8f89a94fce6c5be32bbff917753a17151f20ee9805841e624d822934"
+    },
+    {
+      "case": "blind44_al4repeat",
+      "radio_cleanup": "owned_supervisors_exited",
+      "radio_failure": {
+        "type": "RuntimeError",
+        "message": "UE application failed: TimeoutError: timed out; evidence=C:\\Users\\11563\\Desktop\\ORAN_Robotics\\so101_migration_20261119\\evidence\\blind44_al4repeat\\application-result.json"
+      },
+      "recorded_fixture": null,
+      "image_reader_feedback_ms": 5,
+      "image_tcp": "host default",
+      "verified_image_transport": null,
+      "ue_guard_trip": null,
+      "guards": {},
+      "completion_status": "failed",
+      "application_error": "RuntimeError: UE application failed: TimeoutError: timed out; evidence=C:\\Users\\11563\\Desktop\\ORAN_Robotics\\so101_migration_20261119\\evidence\\blind44_al4repeat\\application-result.json",
+      "capture_audit": {
+        "gnb": {
+          "user_plane_tcp_packets": 342,
+          "management_port_packets": 0
+        },
+        "ue": {
+          "user_plane_tcp_packets": 342,
+          "management_port_packets": 0
+        }
+      },
+      "profile": "08c671f72f3c1605ca1ac8d30a140181df4cc720f1547e79e3b369d13e891a1f",
+      "image_visible": null,
+      "user_plane_deadline_verified": null,
+      "data_interfaces": {
+        "gnb": "ogstun",
+        "ue": "oaitun_ue1"
+      },
+      "app_commit": null,
+      "requested_seconds": 180,
+      "selection": "060000/50",
+      "status": "failed",
+      "error": "TimeoutError: timed out",
+      "mode": "replay",
+      "seconds": 0.503697814,
+      "requests": 1,
+      "accepted": 0,
+      "motors": 0,
+      "accepted_e2e_ms": null,
+      "output_gap_ms": null,
+      "gaps_over_250ms": 0,
+      "inference_ms": null,
+      "decode_ms": null,
+      "jpeg_pair_bytes": {
+        "n": 1,
+        "mean": 93811.0,
+        "p95": 93811.0,
+        "max": 93811
+      },
+      "failed_requests": [
+        {
+          "id": 0,
+          "error": "timed out",
+          "elapsed_from_capture_ms": 503.50734
+        }
+      ],
+      "source_hashes": {
+        "attempts.json": "2625453621ed0ab4c458a50448fefea4dea8e8f9c931217793f07879b4932fea",
+        "responses.json": "a5338d955b09046ec0b16f3a9625b7955c763aae07dc722e474e6078745f932f",
+        "summary.json": "2680763a9196762949ceb0635501b6537789eee709d6b7458319248ccc92f13f",
+        "control.jsonl": "7eb70257593da06f682a3ddda54a9d260d4fc514f645237f5ca74b08f8da61a6"
+      },
+      "radio_profile_sha256": "08c671f72f3c1605ca1ac8d30a140181df4cc720f1547e79e3b369d13e891a1f",
+      "readiness": false,
+      "cleanup": {
+        "ue": "stopped",
+        "gnb": "stopped"
+      },
+      "management_port_packets": {
+        "gnb": 0,
+        "ue": 0
+      },
+      "observation_stages": {
+        "acquisition_ms": null,
+        "encoding_and_request_setup_ms": null,
+        "transport_and_remote_processing_ms": null
+      },
+      "episode_windows": null,
+      "minutes": [
+        {
+          "minute": 0,
+          "requests": 1,
+          "accepted_ms": null
+        }
+      ],
+      "idle_grant_frames_override": null,
+      "announced_candidates_config": [
+        0,
+        0,
+        4,
+        0,
+        0
+      ],
+      "tdd_pattern": "dl5ul4",
+      "ue_log_sha256": "bdd0e5f4a70d25067e55b570d9b0a7b988a65d6dd25100def6cbde0a33f582d6",
+      "native_crc": [
+        "BLIND_SSB_CRC_OK frame=0 pci=0 ibar=0 pos=1075154 cfo=-31 sss=0.1181 dmrs=0.5520"
+      ],
+      "ue_specific_candidates": [
+        [
+          0,
+          0,
+          4,
+          0,
+          0
+        ]
+      ],
+      "steady_pbch_failure_count": 926,
+      "gnb_log_sha256": "7d09758ce6ca6fd677da67c694e886bf78bba3b94fc55c9da08f13c66d225c02"
+    },
+    {
+      "case": "blind45_al4ul",
+      "radio_cleanup": "owned_supervisors_exited",
+      "radio_failure": null,
+      "recorded_fixture": null,
+      "image_reader_feedback_ms": 5,
+      "image_tcp": "host default",
+      "verified_image_transport": null,
+      "ue_guard_trip": null,
+      "guards": {},
+      "completion_status": "complete",
+      "application_error": null,
+      "capture_audit": {
+        "gnb": {
+          "user_plane_tcp_packets": 12959,
+          "management_port_packets": 0
+        },
+        "ue": {
+          "user_plane_tcp_packets": 12959,
+          "management_port_packets": 0
+        }
+      },
+      "profile": "8c0635a9c4179847636a685609ccaab1d0e623daad8d960f75e2211d400d73ab",
+      "image_visible": true,
+      "user_plane_deadline_verified": true,
+      "data_interfaces": {
+        "gnb": "ogstun",
+        "ue": "oaitun_ue1"
+      },
+      "app_commit": {
+        "gnb": "3b95c86c4f22e83277e779a7a97df98098b26d64",
+        "ue": "3b95c86c4f22e83277e779a7a97df98098b26d64"
+      },
+      "requested_seconds": 240,
+      "selection": "060000/50",
+      "status": "complete",
+      "error": "",
+      "mode": "replay",
+      "seconds": 240.010030907,
+      "requests": 91,
+      "accepted": 91,
+      "motors": 0,
+      "accepted_e2e_ms": {
+        "n": 91,
+        "mean": 187.74312126373627,
+        "p95": 214.8066765,
+        "max": 224.840115
+      },
+      "output_gap_ms": {
+        "n": 4539,
+        "mean": 52.838895172284644,
+        "p95": 50.109256,
+        "max": 225.158299
+      },
+      "gaps_over_250ms": 0,
+      "inference_ms": {
+        "n": 91,
+        "mean": 8.892408901098902,
+        "p95": 10.510712999999999,
+        "max": 17.103189
+      },
+      "decode_ms": {
+        "n": 91,
+        "mean": 7.673189593406594,
+        "p95": 26.5633835,
+        "max": 35.018131
+      },
+      "jpeg_pair_bytes": {
+        "n": 91,
+        "mean": 93811.0,
+        "p95": 93811.0,
+        "max": 93811
+      },
+      "failed_requests": [],
+      "source_hashes": {
+        "attempts.json": "271a633e9fe173d9b5c00ea04397d0226bdb83c932eb1a8058b247c0c38714ab",
+        "responses.json": "12a6809574e6058dd8e15f652ab681dcc32f558e53bcf9550b18573672c26715",
+        "summary.json": "516769bd6794460928fa60aa296cab3d5fbaa079f473c1086f17ceb6ddf7a3a9",
+        "control.jsonl": "3bab343c433c2475dd7b63e03411f731b7b53976d7c90978a402e12743288230"
+      },
+      "radio_profile_sha256": "8c0635a9c4179847636a685609ccaab1d0e623daad8d960f75e2211d400d73ab",
+      "readiness": false,
+      "cleanup": {
+        "ue": "stopped",
+        "gnb": "stopped"
+      },
+      "management_port_packets": {
+        "gnb": 0,
+        "ue": 0
+      },
+      "observation_stages": {
+        "acquisition_ms": {
+          "n": 91,
+          "mean": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "encoding_and_request_setup_ms": {
+          "n": 91,
+          "mean": 2.047427615384615,
+          "p95": 2.079016,
+          "max": 2.731027
+        },
+        "transport_and_remote_processing_ms": {
+          "n": 91,
+          "mean": 185.69569364835164,
+          "p95": 212.7832975,
+          "max": 222.76306
+        }
+      },
+      "episode_windows": {
+        "full_30_second_windows": 8,
+        "with_responses_and_no_failed_request": 8,
+        "without_output_gap_above_250ms": 8,
+        "mean_at_or_below_old_episode": 0,
+        "p95_at_or_below_old_episode": 0,
+        "scope": "All full windows from application start. Requests are indexed by observation start; output gaps by the later timestamp. Old short episode is a descriptive reference."
+      },
+      "minutes": [
+        {
+          "minute": 0,
+          "requests": 23,
+          "accepted_ms": {
+            "n": 23,
+            "mean": 190.95145195652174,
+            "p95": 214.6193883,
+            "max": 219.699976
+          }
+        },
+        {
+          "minute": 1,
+          "requests": 23,
+          "accepted_ms": {
+            "n": 23,
+            "mean": 187.63606052173913,
+            "p95": 214.7061873,
+            "max": 218.933833
+          }
+        },
+        {
+          "minute": 2,
+          "requests": 23,
+          "accepted_ms": {
+            "n": 23,
+            "mean": 188.55998539130434,
+            "p95": 218.41422709999998,
+            "max": 224.840115
+          }
+        },
+        {
+          "minute": 3,
+          "requests": 22,
+          "accepted_ms": {
+            "n": 22,
+            "mean": 183.64689018181818,
+            "p95": 199.0682865,
+            "max": 204.189603
+          }
+        }
+      ],
+      "idle_grant_frames_override": null,
+      "announced_candidates_config": [
+        0,
+        0,
+        4,
+        0,
+        0
+      ],
+      "tdd_pattern": "dl5ul4",
+      "ue_log_sha256": "c1ba72c059b389ecd09a2ee56f4952e0ed08afbe6cad0dc858409bae39171dde",
+      "native_crc": [
+        "BLIND_SSB_CRC_OK frame=0 pci=0 ibar=0 pos=1076538 cfo=-270 sss=0.0532 dmrs=0.3880"
+      ],
+      "ue_specific_candidates": [
+        [
+          0,
+          0,
+          4,
+          0,
+          0
+        ]
+      ],
+      "steady_pbch_failure_count": 11119,
+      "gnb_log_sha256": "09e76f354f84f49010912b7cbe0bbd7438fe4438a9cb0e371b34485e7c4781d6"
+    },
+    {
+      "case": "blind46_rx18",
+      "radio_cleanup": "owned_supervisors_exited",
+      "radio_failure": {
+        "type": "RuntimeError",
+        "message": "No UE PDU session in startup window; inspect retained logs"
+      },
+      "idle_grant_frames_override": null,
+      "announced_candidates_config": [
+        0,
+        0,
+        4,
+        0,
+        0
+      ],
+      "tdd_pattern": "dl5ul4",
+      "ue_log_sha256": "c49f879ea21de2ea1bc059142f517482daa84c321054e6978ec10ef18b6129c5",
+      "native_crc": [
+        "BLIND_SSB_CRC_OK frame=0 pci=0 ibar=0 pos=1081996 cfo=-984 sss=0.0713 dmrs=0.3362",
+        "BLIND_SSB_CRC_OK frame=1 pci=0 ibar=0 pos=1110766 cfo=-714 sss=0.0877 dmrs=0.2165",
+        "BLIND_SSB_CRC_OK frame=1 pci=0 ibar=0 pos=1111214 cfo=-1029 sss=0.0684 dmrs=0.2465"
+      ],
+      "ue_specific_candidates": [],
+      "steady_pbch_failure_count": 303,
+      "gnb_log_sha256": "dd8dda2fa7b42adbad4ac5ef279557d0fdc1c347db45ccc713c28f61b8d58462"
+    },
+    {
+      "case": "blind47_native_long",
+      "radio_cleanup": "owned_supervisors_exited",
+      "radio_failure": null,
+      "recorded_fixture": null,
+      "image_reader_feedback_ms": 5,
+      "image_tcp": "host default",
+      "verified_image_transport": null,
+      "ue_guard_trip": null,
+      "guards": {},
+      "completion_status": "complete",
+      "application_error": null,
+      "capture_audit": {
+        "gnb": {
+          "user_plane_tcp_packets": 65133,
+          "management_port_packets": 0
+        },
+        "ue": {
+          "user_plane_tcp_packets": 65133,
+          "management_port_packets": 0
+        }
+      },
+      "profile": "8c0635a9c4179847636a685609ccaab1d0e623daad8d960f75e2211d400d73ab",
+      "image_visible": true,
+      "user_plane_deadline_verified": true,
+      "data_interfaces": {
+        "gnb": "ogstun",
+        "ue": "oaitun_ue1"
+      },
+      "app_commit": {
+        "gnb": "80f68cbfa58ee1cc6dad0d9462ebdce107e13fe9",
+        "ue": "80f68cbfa58ee1cc6dad0d9462ebdce107e13fe9"
+      },
+      "requested_seconds": 1200,
+      "selection": "060000/50",
+      "status": "complete",
+      "error": "",
+      "mode": "replay",
+      "seconds": 1200.006187456,
+      "requests": 463,
+      "accepted": 463,
+      "motors": 0,
+      "accepted_e2e_ms": {
+        "n": 463,
+        "mean": 138.1096198963283,
+        "p95": 174.47421719999997,
+        "max": 256.556319
+      },
+      "output_gap_ms": {
+        "n": 23130,
+        "mean": 51.875024891958496,
+        "p95": 50.10986455,
+        "max": 256.965964
+      },
+      "gaps_over_250ms": 1,
+      "inference_ms": {
+        "n": 463,
+        "mean": 9.01838516198704,
+        "p95": 11.133930399999999,
+        "max": 90.267257
+      },
+      "decode_ms": {
+        "n": 463,
+        "mean": 6.363666298056156,
+        "p95": 18.041954499999996,
+        "max": 29.680815
+      },
+      "jpeg_pair_bytes": {
+        "n": 463,
+        "mean": 93811.0,
+        "p95": 93811.0,
+        "max": 93811
+      },
+      "failed_requests": [],
+      "source_hashes": {
+        "attempts.json": "43bb48141dd347f26462c9c26d4fd1b99217016ef09335940dfcfff1225fdbba",
+        "responses.json": "70391fdc0cc476dacd4b42229b298a78bfb696bd973f2abd8342bbbb253f87c8",
+        "summary.json": "eaf92f7123a7271769072058bdfffea4e68031b66cc899d05bfec2af12e7dd25",
+        "control.jsonl": "1417b444d5fed4cae2c4d5f6ec30832305eb7e3f1198fd3ba821c787a99bfa24"
+      },
+      "radio_profile_sha256": "8c0635a9c4179847636a685609ccaab1d0e623daad8d960f75e2211d400d73ab",
+      "readiness": false,
+      "cleanup": {
+        "ue": "stopped",
+        "gnb": "stopped"
+      },
+      "management_port_packets": {
+        "gnb": 0,
+        "ue": 0
+      },
+      "observation_stages": {
+        "acquisition_ms": {
+          "n": 463,
+          "mean": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "encoding_and_request_setup_ms": {
+          "n": 463,
+          "mean": 2.073643220302376,
+          "p95": 2.4334396000000003,
+          "max": 2.873364
+        },
+        "transport_and_remote_processing_ms": {
+          "n": 463,
+          "mean": 136.0359766760259,
+          "p95": 172.4208724,
+          "max": 254.108595
+        }
+      },
+      "episode_windows": {
+        "full_30_second_windows": 40,
+        "with_responses_and_no_failed_request": 40,
+        "without_output_gap_above_250ms": 39,
+        "mean_at_or_below_old_episode": 40,
+        "p95_at_or_below_old_episode": 36,
+        "scope": "All full windows from application start. Requests are indexed by observation start; output gaps by the later timestamp. Old short episode is a descriptive reference."
+      },
+      "minutes": [
+        {
+          "minute": 0,
+          "requests": 24,
+          "accepted_ms": {
+            "n": 24,
+            "mean": 145.66644558333334,
+            "p95": 184.3094545,
+            "max": 202.703282
+          }
+        },
+        {
+          "minute": 1,
+          "requests": 23,
+          "accepted_ms": {
+            "n": 23,
+            "mean": 126.55262839130435,
+            "p95": 164.4725722,
+            "max": 164.693264
+          }
+        },
+        {
+          "minute": 2,
+          "requests": 23,
+          "accepted_ms": {
+            "n": 23,
+            "mean": 127.81546052173913,
+            "p95": 159.361518,
+            "max": 178.816654
+          }
+        },
+        {
+          "minute": 3,
+          "requests": 23,
+          "accepted_ms": {
+            "n": 23,
+            "mean": 133.05744073913044,
+            "p95": 159.86419809999998,
+            "max": 163.42239
+          }
+        },
+        {
+          "minute": 4,
+          "requests": 23,
+          "accepted_ms": {
+            "n": 23,
+            "mean": 138.5610407826087,
+            "p95": 164.38555829999999,
+            "max": 182.932925
+          }
+        },
+        {
+          "minute": 5,
+          "requests": 23,
+          "accepted_ms": {
+            "n": 23,
+            "mean": 144.64960047826088,
+            "p95": 169.0494412,
+            "max": 173.53272
+          }
+        },
+        {
+          "minute": 6,
+          "requests": 23,
+          "accepted_ms": {
+            "n": 23,
+            "mean": 150.7663623478261,
+            "p95": 185.24760909999998,
+            "max": 201.239001
+          }
+        },
+        {
+          "minute": 7,
+          "requests": 24,
+          "accepted_ms": {
+            "n": 24,
+            "mean": 130.78223229166667,
+            "p95": 172.37310914999998,
+            "max": 190.868575
+          }
+        },
+        {
+          "minute": 8,
+          "requests": 23,
+          "accepted_ms": {
+            "n": 23,
+            "mean": 126.07982391304348,
+            "p95": 163.9546298,
+            "max": 174.895868
+          }
+        },
+        {
+          "minute": 9,
+          "requests": 23,
+          "accepted_ms": {
+            "n": 23,
+            "mean": 132.19874234782608,
+            "p95": 163.862662,
+            "max": 166.946335
+          }
+        },
+        {
+          "minute": 10,
+          "requests": 23,
+          "accepted_ms": {
+            "n": 23,
+            "mean": 146.35181160869567,
+            "p95": 184.3041968,
+            "max": 184.920518
+          }
+        },
+        {
+          "minute": 11,
+          "requests": 23,
+          "accepted_ms": {
+            "n": 23,
+            "mean": 148.81761247826088,
+            "p95": 178.8795586,
+            "max": 195.204789
+          }
+        },
+        {
+          "minute": 12,
+          "requests": 23,
+          "accepted_ms": {
+            "n": 23,
+            "mean": 137.92512439130434,
+            "p95": 169.0956933,
+            "max": 182.170723
+          }
+        },
+        {
+          "minute": 13,
+          "requests": 23,
+          "accepted_ms": {
+            "n": 23,
+            "mean": 134.38023017391305,
+            "p95": 163.9212582,
+            "max": 190.831429
+          }
+        },
+        {
+          "minute": 14,
+          "requests": 24,
+          "accepted_ms": {
+            "n": 24,
+            "mean": 149.176249,
+            "p95": 169.16053955,
+            "max": 256.556319
+          }
+        },
+        {
+          "minute": 15,
+          "requests": 23,
+          "accepted_ms": {
+            "n": 23,
+            "mean": 140.85921334782608,
+            "p95": 164.984511,
+            "max": 178.516513
+          }
+        },
+        {
+          "minute": 16,
+          "requests": 23,
+          "accepted_ms": {
+            "n": 23,
+            "mean": 133.30929760869566,
+            "p95": 158.3019607,
+            "max": 160.245254
+          }
+        },
+        {
+          "minute": 17,
+          "requests": 23,
+          "accepted_ms": {
+            "n": 23,
+            "mean": 133.5708392173913,
+            "p95": 169.5329591,
+            "max": 174.539427
+          }
+        },
+        {
+          "minute": 18,
+          "requests": 23,
+          "accepted_ms": {
+            "n": 23,
+            "mean": 147.58637017391305,
+            "p95": 176.6551154,
+            "max": 184.98436
+          }
+        },
+        {
+          "minute": 19,
+          "requests": 23,
+          "accepted_ms": {
+            "n": 23,
+            "mean": 133.59473917391304,
+            "p95": 163.22249049999996,
+            "max": 166.426775
+          }
+        }
+      ],
+      "idle_grant_frames_override": null,
+      "announced_candidates_config": [
+        0,
+        0,
+        4,
+        0,
+        0
+      ],
+      "tdd_pattern": "dl5ul4",
+      "ue_log_sha256": "f23c19f27c5660aa33bb4248e1272c9f057827a6835074e3b30bd07e60bad440",
+      "native_crc": [
+        "BLIND_SSB_CRC_OK frame=0 pci=0 ibar=0 pos=1085413 cfo=-716 sss=0.1081 dmrs=0.3446"
+      ],
+      "ue_specific_candidates": [
+        [
+          0,
+          0,
+          4,
+          0,
+          0
+        ]
+      ],
+      "steady_pbch_failure_count": 53296,
+      "gnb_log_sha256": "75f609b00e1a92c71adc6ea38ceeb1a23da2996966581ab3caa7f3b2c2156dcb"
+    },
+    {
+      "case": "blind48_lit_long",
+      "radio_cleanup": "owned_supervisors_exited",
+      "radio_failure": null,
+      "recorded_fixture": "sensor03_lights/live_frame.npz",
+      "image_reader_feedback_ms": 5,
+      "image_tcp": "host default",
+      "verified_image_transport": null,
+      "ue_guard_trip": null,
+      "guards": {},
+      "completion_status": "complete",
+      "application_error": null,
+      "capture_audit": {
+        "gnb": {
+          "user_plane_tcp_packets": 91209,
+          "management_port_packets": 0
+        },
+        "ue": {
+          "user_plane_tcp_packets": 91209,
+          "management_port_packets": 0
+        }
+      },
+      "profile": "8c0635a9c4179847636a685609ccaab1d0e623daad8d960f75e2211d400d73ab",
+      "image_visible": true,
+      "user_plane_deadline_verified": true,
+      "data_interfaces": {
+        "gnb": "ogstun",
+        "ue": "oaitun_ue1"
+      },
+      "app_commit": {
+        "gnb": "4e673ae4506f973d49487f14bdfd35d5b5833689",
+        "ue": "4e673ae4506f973d49487f14bdfd35d5b5833689"
+      },
+      "requested_seconds": 1200,
+      "selection": "060000/50",
+      "status": "complete",
+      "error": "",
+      "mode": "replay",
+      "seconds": 1200.030367897,
+      "requests": 456,
+      "accepted": 456,
+      "motors": 0,
+      "accepted_e2e_ms": {
+        "n": 456,
+        "mean": 179.1488343464912,
+        "p95": 243.60071125000002,
+        "max": 337.888002
+      },
+      "output_gap_ms": {
+        "n": 22768,
+        "mean": 52.69617394992972,
+        "p95": 50.10943795,
+        "max": 338.247818
+      },
+      "gaps_over_250ms": 15,
+      "inference_ms": {
+        "n": 456,
+        "mean": 8.379614559210525,
+        "p95": 9.4117175,
+        "max": 80.280428
+      },
+      "decode_ms": {
+        "n": 456,
+        "mean": 5.2653153881578945,
+        "p95": 9.07795225,
+        "max": 24.614712
+      },
+      "jpeg_pair_bytes": {
+        "n": 456,
+        "mean": 125557.0,
+        "p95": 125557.0,
+        "max": 125557
+      },
+      "failed_requests": [],
+      "source_hashes": {
+        "attempts.json": "85739ab7b48fcd7db2340e41e4593a92feb54a202a0042904efab01e6c04096a",
+        "responses.json": "6a1193012f8e3a64e3b5529ac41f83d8f3bb790d35ed5c0cc90355af38dd54cb",
+        "summary.json": "2090c67a1f62c1c0888c0bcb924df28c6b0e0fa0e7253df5191391d824ccff81",
+        "control.jsonl": "6d367af32097fd1836674f4319f27828402000891ae03fa4fa70e849f5ed815a"
+      },
+      "radio_profile_sha256": "8c0635a9c4179847636a685609ccaab1d0e623daad8d960f75e2211d400d73ab",
+      "readiness": false,
+      "cleanup": {
+        "ue": "stopped",
+        "gnb": "stopped"
+      },
+      "management_port_packets": {
+        "gnb": 0,
+        "ue": 0
+      },
+      "observation_stages": {
+        "acquisition_ms": {
+          "n": 456,
+          "mean": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "encoding_and_request_setup_ms": {
+          "n": 456,
+          "mean": 2.3856053004385966,
+          "p95": 2.71588525,
+          "max": 3.269297
+        },
+        "transport_and_remote_processing_ms": {
+          "n": 456,
+          "mean": 176.76322904605263,
+          "p95": 240.6008325,
+          "max": 335.524568
+        }
+      },
+      "episode_windows": {
+        "full_30_second_windows": 40,
+        "with_responses_and_no_failed_request": 40,
+        "without_output_gap_above_250ms": 31,
+        "mean_at_or_below_old_episode": 11,
+        "p95_at_or_below_old_episode": 1,
+        "scope": "All full windows from application start. Requests are indexed by observation start; output gaps by the later timestamp. Old short episode is a descriptive reference."
+      },
+      "minutes": [
+        {
+          "minute": 0,
+          "requests": 23,
+          "accepted_ms": {
+            "n": 23,
+            "mean": 177.8440736521739,
+            "p95": 228.14816759999997,
+            "max": 243.387503
+          }
+        },
+        {
+          "minute": 1,
+          "requests": 23,
+          "accepted_ms": {
+            "n": 23,
+            "mean": 186.95290173913043,
+            "p95": 298.0323032,
+            "max": 304.817943
+          }
+        },
+        {
+          "minute": 2,
+          "requests": 23,
+          "accepted_ms": {
+            "n": 23,
+            "mean": 171.94006326086955,
+            "p95": 224.1108496,
+            "max": 229.008927
+          }
+        },
+        {
+          "minute": 3,
+          "requests": 23,
+          "accepted_ms": {
+            "n": 23,
+            "mean": 182.78831126086953,
+            "p95": 215.2250222,
+            "max": 246.461996
+          }
+        },
+        {
+          "minute": 4,
+          "requests": 22,
+          "accepted_ms": {
+            "n": 22,
+            "mean": 183.98766931818182,
+            "p95": 230.932537,
+            "max": 244.876283
+          }
+        },
+        {
+          "minute": 5,
+          "requests": 23,
+          "accepted_ms": {
+            "n": 23,
+            "mean": 174.34372730434782,
+            "p95": 219.77247549999998,
+            "max": 233.438917
+          }
+        },
+        {
+          "minute": 6,
+          "requests": 23,
+          "accepted_ms": {
+            "n": 23,
+            "mean": 191.2088737826087,
+            "p95": 235.20180649999998,
+            "max": 274.817862
+          }
+        },
+        {
+          "minute": 7,
+          "requests": 23,
+          "accepted_ms": {
+            "n": 23,
+            "mean": 167.00994556521738,
+            "p95": 229.17923249999998,
+            "max": 236.268341
+          }
+        },
+        {
+          "minute": 8,
+          "requests": 22,
+          "accepted_ms": {
+            "n": 22,
+            "mean": 200.8459715909091,
+            "p95": 283.983914,
+            "max": 337.888002
+          }
+        },
+        {
+          "minute": 9,
+          "requests": 23,
+          "accepted_ms": {
+            "n": 23,
+            "mean": 194.9877683478261,
+            "p95": 263.47598139999997,
+            "max": 282.991543
+          }
+        },
+        {
+          "minute": 10,
+          "requests": 23,
+          "accepted_ms": {
+            "n": 23,
+            "mean": 197.69138143478258,
+            "p95": 243.77067599999998,
+            "max": 305.218839
+          }
+        },
+        {
+          "minute": 11,
+          "requests": 22,
+          "accepted_ms": {
+            "n": 22,
+            "mean": 166.41469095454545,
+            "p95": 234.56575664999997,
+            "max": 254.880316
+          }
+        },
+        {
+          "minute": 12,
+          "requests": 23,
+          "accepted_ms": {
+            "n": 23,
+            "mean": 181.61155895652175,
+            "p95": 224.87705169999998,
+            "max": 225.02028
+          }
+        },
+        {
+          "minute": 13,
+          "requests": 23,
+          "accepted_ms": {
+            "n": 23,
+            "mean": 167.94713043478262,
+            "p95": 209.3966754,
+            "max": 239.610826
+          }
+        },
+        {
+          "minute": 14,
+          "requests": 23,
+          "accepted_ms": {
+            "n": 23,
+            "mean": 170.78487373913043,
+            "p95": 209.4836778,
+            "max": 224.799763
+          }
+        },
+        {
+          "minute": 15,
+          "requests": 23,
+          "accepted_ms": {
+            "n": 23,
+            "mean": 176.7768494347826,
+            "p95": 223.39153639999998,
+            "max": 246.713283
+          }
+        },
+        {
+          "minute": 16,
+          "requests": 22,
+          "accepted_ms": {
+            "n": 22,
+            "mean": 178.4157809090909,
+            "p95": 234.06281175,
+            "max": 240.312989
+          }
+        },
+        {
+          "minute": 17,
+          "requests": 23,
+          "accepted_ms": {
+            "n": 23,
+            "mean": 179.1368133478261,
+            "p95": 224.4079709,
+            "max": 264.835679
+          }
+        },
+        {
+          "minute": 18,
+          "requests": 23,
+          "accepted_ms": {
+            "n": 23,
+            "mean": 165.37480030434781,
+            "p95": 223.9168211,
+            "max": 234.455699
+          }
+        },
+        {
+          "minute": 19,
+          "requests": 23,
+          "accepted_ms": {
+            "n": 23,
+            "mean": 167.48170921739128,
+            "p95": 241.33420489999995,
+            "max": 245.029083
+          }
+        }
+      ],
+      "idle_grant_frames_override": null,
+      "announced_candidates_config": [
+        0,
+        0,
+        4,
+        0,
+        0
+      ],
+      "tdd_pattern": "dl5ul4",
+      "ue_log_sha256": "bd88ae7f5c15490daeab7c6e2bcc1bde56d0af68a03eedf53220f2c36b0d18b0",
+      "native_crc": [
+        "BLIND_SSB_CRC_OK frame=0 pci=0 ibar=0 pos=1108565 cfo=-43 sss=0.0960 dmrs=0.4352"
+      ],
+      "ue_specific_candidates": [
+        [
+          0,
+          0,
+          4,
+          0,
+          0
+        ]
+      ],
+      "steady_pbch_failure_count": 53061,
+      "gnb_log_sha256": "8a1bc104679a9bb74d3d161f65e18cb30a2a23cae81bbfa5e5fbc6a301419d22"
+    },
+    {
+      "case": "blind49_lit_feedback",
+      "radio_cleanup": "owned_supervisors_exited",
+      "radio_failure": {
+        "type": "RuntimeError",
+        "message": "UE application failed: InterruptedError: Local STOP requested; evidence=/home/kong/so101/on_dpdkrf_20261119/control_ue/so101_migration_20261119/evidence/blind49_lit_feedback/application-result.json"
+      },
+      "recorded_fixture": "sensor03_lights/live_frame.npz",
+      "image_reader_feedback_ms": 80,
+      "image_tcp": "host default",
+      "verified_image_transport": null,
+      "ue_guard_trip": null,
+      "guards": {},
+      "completion_status": "failed",
+      "application_error": "RuntimeError: UE application failed: InterruptedError: Local STOP requested; evidence=/home/kong/so101/on_dpdkrf_20261119/control_ue/so101_migration_20261119/evidence/blind49_lit_feedback/application-result.json",
+      "capture_audit": {
+        "gnb": {
+          "user_plane_tcp_packets": 9166,
+          "management_port_packets": 0
+        },
+        "ue": {
+          "user_plane_tcp_packets": 9164,
+          "management_port_packets": 0
+        }
+      },
+      "profile": "8c0635a9c4179847636a685609ccaab1d0e623daad8d960f75e2211d400d73ab",
+      "image_visible": null,
+      "user_plane_deadline_verified": null,
+      "data_interfaces": {
+        "gnb": "ogstun",
+        "ue": "oaitun_ue1"
+      },
+      "app_commit": null,
+      "requested_seconds": 1200,
+      "selection": "060000/50",
+      "status": "failed",
+      "error": "InterruptedError: Local STOP requested",
+      "mode": "replay",
+      "seconds": 139.11616347,
+      "requests": 51,
+      "accepted": 51,
+      "motors": 0,
+      "accepted_e2e_ms": {
+        "n": 51,
+        "mean": 272.46080647058824,
+        "p95": 342.518618,
+        "max": 365.706569
+      },
+      "output_gap_ms": {
+        "n": 2548,
+        "mean": 54.43479980416012,
+        "p95": 50.11005825,
+        "max": 361.18981
+      },
+      "gaps_over_250ms": 34,
+      "inference_ms": {
+        "n": 51,
+        "mean": 7.700605039215686,
+        "p95": 8.0732785,
+        "max": 8.667383
+      },
+      "decode_ms": {
+        "n": 51,
+        "mean": 5.140576862745098,
+        "p95": 9.337707,
+        "max": 26.705372
+      },
+      "jpeg_pair_bytes": {
+        "n": 51,
+        "mean": 125557.0,
+        "p95": 125557.0,
+        "max": 125557
+      },
+      "failed_requests": [],
+      "source_hashes": {
+        "attempts.json": "ee56cf868de97b7441c395216a7df51e640fe3870e1a8d1900fb93879ee58996",
+        "responses.json": "ddf010ec04ecad912c728de3e1958f1b225312d649675e0a26c3e96f5c9e0beb",
+        "summary.json": "36879156f1dbf0d3a70d73388c588970fd44825ccdbba07ed0e37119d19e901f",
+        "control.jsonl": "8a1abbe3736bcd7cfcd8dc1292ad7aa2e376dcdafd0c04de217e40910cf1b3ee"
+      },
+      "radio_profile_sha256": "8c0635a9c4179847636a685609ccaab1d0e623daad8d960f75e2211d400d73ab",
+      "readiness": false,
+      "cleanup": {
+        "ue": "stopped",
+        "gnb": "stopped"
+      },
+      "management_port_packets": {
+        "gnb": 0,
+        "ue": 0
+      },
+      "observation_stages": {
+        "acquisition_ms": {
+          "n": 51,
+          "mean": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "encoding_and_request_setup_ms": {
+          "n": 51,
+          "mean": 2.3604333333333334,
+          "p95": 2.445927,
+          "max": 3.715422
+        },
+        "transport_and_remote_processing_ms": {
+          "n": 51,
+          "mean": 270.1003731372549,
+          "p95": 340.210533,
+          "max": 361.991147
+        }
+      },
+      "episode_windows": {
+        "full_30_second_windows": 4,
+        "with_responses_and_no_failed_request": 4,
+        "without_output_gap_above_250ms": 0,
+        "mean_at_or_below_old_episode": 0,
+        "p95_at_or_below_old_episode": 0,
+        "scope": "All full windows from application start. Requests are indexed by observation start; output gaps by the later timestamp. Old short episode is a descriptive reference."
+      },
+      "minutes": [
+        {
+          "minute": 0,
+          "requests": 22,
+          "accepted_ms": {
+            "n": 22,
+            "mean": 289.81692563636364,
+            "p95": 359.55878325,
+            "max": 365.706569
+          }
+        },
+        {
+          "minute": 1,
+          "requests": 22,
+          "accepted_ms": {
+            "n": 22,
+            "mean": 260.4486600909091,
+            "p95": 330.35066735,
+            "max": 350.232218
+          }
+        },
+        {
+          "minute": 2,
+          "requests": 7,
+          "accepted_ms": {
+            "n": 7,
+            "mean": 255.66546342857143,
+            "p95": 311.9812095,
+            "max": 320.286519
+          }
+        }
+      ],
+      "idle_grant_frames_override": null,
+      "announced_candidates_config": [
+        0,
+        0,
+        4,
+        0,
+        0
+      ],
+      "tdd_pattern": "dl5ul4",
+      "ue_log_sha256": "c946a72eb1270d1bddf31ef1673fd1938a46156bf05176881b8ff0e55610b6d5",
+      "native_crc": [
+        "BLIND_SSB_CRC_OK frame=0 pci=0 ibar=0 pos=1131713 cfo=-809 sss=0.0630 dmrs=0.4374"
+      ],
+      "ue_specific_candidates": [
+        [
+          0,
+          0,
+          4,
+          0,
+          0
+        ]
+      ],
+      "steady_pbch_failure_count": 6723,
+      "gnb_log_sha256": "d55eeead82e3a140bae1f73450c05b55d8162f744f8b89a8004973c5121c5cf7"
+    },
+    {
+      "case": "blind50_lit_bbr",
+      "radio_cleanup": "owned_supervisors_exited",
+      "radio_failure": {
+        "type": "RuntimeError",
+        "message": "Evidence capture exited early on ue"
+      },
+      "recorded_fixture": "sensor03_lights/live_frame.npz",
+      "image_reader_feedback_ms": 5,
+      "image_tcp": "bbr",
+      "verified_image_transport": {
+        "algorithm": "bbr",
+        "local": "10.45.0.44",
+        "peer": "10.45.0.1",
+        "port": 22660,
+        "owned_sockets": 1
+      },
+      "ue_guard_trip": {
+        "reason": "Radio epoch changed: Starting re-sync detection",
+        "monotonic_ns": 697690062138632,
+        "radio_identity": {
+          "pid": 720713,
+          "start_ticks": 69759698,
+          "boot_id": "dfcb031e-225a-461a-a740-74d2a123daba"
+        }
+      },
+      "guards": {},
+      "completion_status": "failed",
+      "application_error": "RuntimeError: Evidence capture exited early on ue",
+      "capture_audit": {
+        "gnb": {
+          "user_plane_tcp_packets": 5584,
+          "management_port_packets": 0
+        },
+        "ue": {
+          "user_plane_tcp_packets": 5600,
+          "management_port_packets": 0
+        }
+      },
+      "profile": "08ff3896985433c466247e937bf1f85b9987016d8704b2e5a08bdd63e65e2d05",
+      "image_visible": null,
+      "user_plane_deadline_verified": null,
+      "data_interfaces": {
+        "gnb": "ogstun",
+        "ue": "oaitun_ue1"
+      },
+      "app_commit": null,
+      "requested_seconds": 1200,
+      "selection": "060000/50",
+      "status": "failed",
+      "error": "InterruptedError: Local STOP requested",
+      "mode": "replay",
+      "seconds": 69.246777571,
+      "requests": 26,
+      "accepted": 26,
+      "motors": 0,
+      "accepted_e2e_ms": {
+        "n": 26,
+        "mean": 262.0309612692308,
+        "p95": 300.09439499999996,
+        "max": 313.170704
+      },
+      "output_gap_ms": {
+        "n": 1270,
+        "mean": 54.23860338346457,
+        "p95": 50.10888565,
+        "max": 302.073805
+      },
+      "gaps_over_250ms": 16,
+      "inference_ms": {
+        "n": 26,
+        "mean": 7.80972573076923,
+        "p95": 8.25434275,
+        "max": 8.282789
+      },
+      "decode_ms": {
+        "n": 26,
+        "mean": 4.8241905,
+        "p95": 6.657116,
+        "max": 8.52898
+      },
+      "jpeg_pair_bytes": {
+        "n": 26,
+        "mean": 125557.0,
+        "p95": 125557.0,
+        "max": 125557
+      },
+      "failed_requests": [],
+      "source_hashes": {
+        "attempts.json": "b2bfb367c06c901183a6e63da7ed6362d5d203a3910441bb22ae20040d96fd13",
+        "responses.json": "b1367e756c6d14d5c91beefcc2f371715e2cfec0d2f345f6a78751bcd68dba2e",
+        "summary.json": "d91448f7258d66d7f61f7f73e5d3598c2384a221092dc27d4891d5a9361b7d4c",
+        "control.jsonl": "b882c250f711701d4a044fb0eb9ac0d638c2989fcbb9d1d981faf2485d64cd77"
+      },
+      "radio_profile_sha256": "08ff3896985433c466247e937bf1f85b9987016d8704b2e5a08bdd63e65e2d05",
+      "readiness": false,
+      "cleanup": {
+        "ue": "stopped",
+        "gnb": "stopped"
+      },
+      "management_port_packets": {
+        "gnb": 0,
+        "ue": 0
+      },
+      "observation_stages": {
+        "acquisition_ms": {
+          "n": 26,
+          "mean": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "encoding_and_request_setup_ms": {
+          "n": 26,
+          "mean": 2.3697476153846155,
+          "p95": 2.78535025,
+          "max": 3.136657
+        },
+        "transport_and_remote_processing_ms": {
+          "n": 26,
+          "mean": 259.6612136538462,
+          "p95": 297.78539175000003,
+          "max": 310.034047
+        }
+      },
+      "episode_windows": {
+        "full_30_second_windows": 2,
+        "with_responses_and_no_failed_request": 2,
+        "without_output_gap_above_250ms": 0,
+        "mean_at_or_below_old_episode": 0,
+        "p95_at_or_below_old_episode": 0,
+        "scope": "All full windows from application start. Requests are indexed by observation start; output gaps by the later timestamp. Old short episode is a descriptive reference."
+      },
+      "minutes": [
+        {
+          "minute": 0,
+          "requests": 23,
+          "accepted_ms": {
+            "n": 23,
+            "mean": 258.92700717391307,
+            "p95": 299.45023729999997,
+            "max": 313.170704
+          }
+        },
+        {
+          "minute": 1,
+          "requests": 3,
+          "accepted_ms": {
+            "n": 3,
+            "mean": 285.8279426666666,
+            "p95": 294.90340899999995,
+            "max": 295.173078
+          }
+        }
+      ],
+      "idle_grant_frames_override": null,
+      "announced_candidates_config": [
+        0,
+        0,
+        4,
+        0,
+        0
+      ],
+      "tdd_pattern": "dl5ul4",
+      "ue_log_sha256": "f761c8fcee24869d0b7ecb175fbc0cc2b1ffb3b7ff61a12087889aa4d0fdac4e",
+      "native_crc": [
+        "BLIND_SSB_CRC_OK frame=0 pci=0 ibar=0 pos=1147907 cfo=-880 sss=0.0968 dmrs=0.4527 target=-1",
+        "BLIND_SSB_CRC_OK frame=0 pci=0 ibar=0 pos=741953 cfo=-1045 sss=0.0584 dmrs=0.4331 target=0"
+      ],
+      "ue_specific_candidates": [
+        [
+          0,
+          0,
+          4,
+          0,
+          0
+        ]
+      ],
+      "steady_pbch_failure_count": 3751,
+      "gnb_log_sha256": "c49e9d213e9732f8bcd05a2eb97babf34290486274ac5f5a525d68014ae28d84"
+    },
+    {
+      "case": "blind51_lit_idle1",
+      "radio_cleanup": "owned_supervisors_exited",
+      "radio_failure": null,
+      "recorded_fixture": "sensor03_lights/live_frame.npz",
+      "image_reader_feedback_ms": 5,
+      "image_tcp": "host default",
+      "verified_image_transport": null,
+      "ue_guard_trip": null,
+      "guards": {},
+      "completion_status": "complete",
+      "application_error": null,
+      "capture_audit": {
+        "gnb": {
+          "user_plane_tcp_packets": 93322,
+          "management_port_packets": 0
+        },
+        "ue": {
+          "user_plane_tcp_packets": 93322,
+          "management_port_packets": 0
+        }
+      },
+      "profile": "42a7c2cc6551be120db956bd48c17f637a1fb06269d00914c7e33675e2773ab8",
+      "image_visible": true,
+      "user_plane_deadline_verified": true,
+      "data_interfaces": {
+        "gnb": "ogstun",
+        "ue": "oaitun_ue1"
+      },
+      "app_commit": {
+        "gnb": "edfd3abd73f07d67137d4ab15435a25b1f8c6d1a",
+        "ue": "edfd3abd73f07d67137d4ab15435a25b1f8c6d1a"
+      },
+      "requested_seconds": 1200,
+      "selection": "060000/50",
+      "status": "complete",
+      "error": "",
+      "mode": "replay",
+      "seconds": 1200.028381551,
+      "requests": 458,
+      "accepted": 458,
+      "motors": 0,
+      "accepted_e2e_ms": {
+        "n": 458,
+        "mean": 169.88791479475984,
+        "p95": 230.61802219999998,
+        "max": 285.673089
+      },
+      "output_gap_ms": {
+        "n": 22853,
+        "mean": 52.50358095659214,
+        "p95": 50.1099362,
+        "max": 286.004549
+      },
+      "gaps_over_250ms": 5,
+      "inference_ms": {
+        "n": 458,
+        "mean": 7.9030172641921395,
+        "p95": 8.134779850000001,
+        "max": 79.968329
+      },
+      "decode_ms": {
+        "n": 458,
+        "mean": 4.697406093886463,
+        "p95": 6.102441199999999,
+        "max": 25.133567
+      },
+      "jpeg_pair_bytes": {
+        "n": 458,
+        "mean": 125557.0,
+        "p95": 125557.0,
+        "max": 125557
+      },
+      "failed_requests": [],
+      "source_hashes": {
+        "attempts.json": "0693dc5b45dad3e8cad78170606d1f00d11f2740d316c387434b1eb71ba023eb",
+        "responses.json": "33d6a79f5574027f7aeaf60891f93aa6bcd2ae62a96454f180c5aa2c9ecbeaa6",
+        "summary.json": "2180af9000c70828fa898085ef214acab2d95573e3908d4aedfc5ccee7efcd59",
+        "control.jsonl": "a4b266be658102049a225e7d3939068187dd6d5c74b76c1d11e4d7af968bf04e"
+      },
+      "radio_profile_sha256": "42a7c2cc6551be120db956bd48c17f637a1fb06269d00914c7e33675e2773ab8",
+      "readiness": false,
+      "cleanup": {
+        "ue": "stopped",
+        "gnb": "stopped"
+      },
+      "management_port_packets": {
+        "gnb": 0,
+        "ue": 0
+      },
+      "observation_stages": {
+        "acquisition_ms": {
+          "n": 458,
+          "mean": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "encoding_and_request_setup_ms": {
+          "n": 458,
+          "mean": 2.3620464104803496,
+          "p95": 2.6798696499999997,
+          "max": 3.336089
+        },
+        "transport_and_remote_processing_ms": {
+          "n": 458,
+          "mean": 167.52586838427948,
+          "p95": 228.27226894999998,
+          "max": 283.300755
+        }
+      },
+      "episode_windows": {
+        "full_30_second_windows": 40,
+        "with_responses_and_no_failed_request": 40,
+        "without_output_gap_above_250ms": 35,
+        "mean_at_or_below_old_episode": 20,
+        "p95_at_or_below_old_episode": 1,
+        "scope": "All full windows from application start. Requests are indexed by observation start; output gaps by the later timestamp. Old short episode is a descriptive reference."
+      },
+      "minutes": [
+        {
+          "minute": 0,
+          "requests": 23,
+          "accepted_ms": {
+            "n": 23,
+            "mean": 186.47495217391304,
+            "p95": 239.3310702,
+            "max": 244.957869
+          }
+        },
+        {
+          "minute": 1,
+          "requests": 23,
+          "accepted_ms": {
+            "n": 23,
+            "mean": 174.2757675652174,
+            "p95": 217.0434828,
+            "max": 240.026786
+          }
+        },
+        {
+          "minute": 2,
+          "requests": 23,
+          "accepted_ms": {
+            "n": 23,
+            "mean": 170.7021809130435,
+            "p95": 215.3987552,
+            "max": 231.026046
+          }
+        },
+        {
+          "minute": 3,
+          "requests": 23,
+          "accepted_ms": {
+            "n": 23,
+            "mean": 172.82803630434782,
+            "p95": 231.93669159999996,
+            "max": 259.895779
+          }
+        },
+        {
+          "minute": 4,
+          "requests": 23,
+          "accepted_ms": {
+            "n": 23,
+            "mean": 154.7955350869565,
+            "p95": 202.92184179999998,
+            "max": 267.807675
+          }
+        },
+        {
+          "minute": 5,
+          "requests": 22,
+          "accepted_ms": {
+            "n": 22,
+            "mean": 176.62107968181817,
+            "p95": 224.29569234999997,
+            "max": 256.736955
+          }
+        },
+        {
+          "minute": 6,
+          "requests": 23,
+          "accepted_ms": {
+            "n": 23,
+            "mean": 171.85093830434784,
+            "p95": 229.4515676,
+            "max": 229.639865
+          }
+        },
+        {
+          "minute": 7,
+          "requests": 23,
+          "accepted_ms": {
+            "n": 23,
+            "mean": 161.50522304347825,
+            "p95": 201.1817354,
+            "max": 206.434729
+          }
+        },
+        {
+          "minute": 8,
+          "requests": 23,
+          "accepted_ms": {
+            "n": 23,
+            "mean": 174.39987030434781,
+            "p95": 212.6729624,
+            "max": 238.43586
+          }
+        },
+        {
+          "minute": 9,
+          "requests": 23,
+          "accepted_ms": {
+            "n": 23,
+            "mean": 177.14052182608694,
+            "p95": 231.67991579999997,
+            "max": 246.388514
+          }
+        },
+        {
+          "minute": 10,
+          "requests": 23,
+          "accepted_ms": {
+            "n": 23,
+            "mean": 159.80364513043477,
+            "p95": 204.663129,
+            "max": 204.890872
+          }
+        },
+        {
+          "minute": 11,
+          "requests": 23,
+          "accepted_ms": {
+            "n": 23,
+            "mean": 158.05601939130435,
+            "p95": 207.01338159999997,
+            "max": 217.388223
+          }
+        },
+        {
+          "minute": 12,
+          "requests": 23,
+          "accepted_ms": {
+            "n": 23,
+            "mean": 170.30528226086955,
+            "p95": 225.7104407,
+            "max": 228.048561
+          }
+        },
+        {
+          "minute": 13,
+          "requests": 23,
+          "accepted_ms": {
+            "n": 23,
+            "mean": 163.2166138695652,
+            "p95": 249.97367249999994,
+            "max": 285.673089
+          }
+        },
+        {
+          "minute": 14,
+          "requests": 22,
+          "accepted_ms": {
+            "n": 22,
+            "mean": 162.15185518181818,
+            "p95": 230.30565495,
+            "max": 239.731453
+          }
+        },
+        {
+          "minute": 15,
+          "requests": 23,
+          "accepted_ms": {
+            "n": 23,
+            "mean": 175.45064547826087,
+            "p95": 219.49406019999998,
+            "max": 233.936669
+          }
+        },
+        {
+          "minute": 16,
+          "requests": 23,
+          "accepted_ms": {
+            "n": 23,
+            "mean": 164.06027026086957,
+            "p95": 215.58946379999998,
+            "max": 227.174382
+          }
+        },
+        {
+          "minute": 17,
+          "requests": 23,
+          "accepted_ms": {
+            "n": 23,
+            "mean": 167.98109082608696,
+            "p95": 234.27493709999996,
+            "max": 241.851873
+          }
+        },
+        {
+          "minute": 18,
+          "requests": 23,
+          "accepted_ms": {
+            "n": 23,
+            "mean": 174.00202813043478,
+            "p95": 213.0048649,
+            "max": 219.858162
+          }
+        },
+        {
+          "minute": 19,
+          "requests": 23,
+          "accepted_ms": {
+            "n": 23,
+            "mean": 182.09313604347827,
+            "p95": 228.62742889999996,
+            "max": 240.104342
+          }
+        }
+      ],
+      "idle_grant_frames_override": 1,
+      "announced_candidates_config": [
+        0,
+        0,
+        4,
+        0,
+        0
+      ],
+      "tdd_pattern": "dl5ul4",
+      "ue_log_sha256": "b7630d4dccf5378bf2efa5577d19c931ca8e153242a620b5d5f6c25462f66484",
+      "native_crc": [
+        "BLIND_SSB_CRC_OK frame=0 pci=0 ibar=0 pos=1152110 cfo=-738 sss=0.1838 dmrs=0.4582 target=-1"
+      ],
+      "ue_specific_candidates": [
+        [
+          0,
+          0,
+          4,
+          0,
+          0
+        ]
+      ],
+      "steady_pbch_failure_count": 52722,
+      "gnb_log_sha256": "d26347bd0899db16d65302d6452ef8c1fb3f4176783b68f3792dd5e9971e59ec"
+    },
+    {
+      "case": "blind52_lit_repeat",
+      "radio_cleanup": "owned_supervisors_exited",
+      "radio_failure": null,
+      "recorded_fixture": "sensor03_lights/live_frame.npz",
+      "image_reader_feedback_ms": 5,
+      "image_tcp": "host default",
+      "verified_image_transport": null,
+      "ue_guard_trip": null,
+      "guards": {},
+      "completion_status": "complete",
+      "application_error": null,
+      "capture_audit": {
+        "gnb": {
+          "user_plane_tcp_packets": 9339,
+          "management_port_packets": 0
+        },
+        "ue": {
+          "user_plane_tcp_packets": 9341,
+          "management_port_packets": 0
+        }
+      },
+      "profile": "42a7c2cc6551be120db956bd48c17f637a1fb06269d00914c7e33675e2773ab8",
+      "image_visible": true,
+      "user_plane_deadline_verified": true,
+      "data_interfaces": {
+        "gnb": "ogstun",
+        "ue": "oaitun_ue1"
+      },
+      "app_commit": {
+        "gnb": "edfd3abd73f07d67137d4ab15435a25b1f8c6d1a",
+        "ue": "edfd3abd73f07d67137d4ab15435a25b1f8c6d1a"
+      },
+      "requested_seconds": 120,
+      "selection": "060000/50",
+      "status": "complete",
+      "error": "",
+      "mode": "replay",
+      "seconds": 120.009231594,
+      "requests": 45,
+      "accepted": 45,
+      "motors": 0,
+      "accepted_e2e_ms": {
+        "n": 45,
+        "mean": 213.1182468888889,
+        "p95": 295.07180420000003,
+        "max": 355.345988
+      },
+      "output_gap_ms": {
+        "n": 2246,
+        "mean": 53.321538606856635,
+        "p95": 50.1094305,
+        "max": 355.679766
+      },
+      "gaps_over_250ms": 12,
+      "inference_ms": {
+        "n": 45,
+        "mean": 7.713520711111111,
+        "p95": 7.9723398,
+        "max": 8.238577
+      },
+      "decode_ms": {
+        "n": 45,
+        "mean": 4.516363466666666,
+        "p95": 5.695625,
+        "max": 7.137506
+      },
+      "jpeg_pair_bytes": {
+        "n": 45,
+        "mean": 125557.0,
+        "p95": 125557.0,
+        "max": 125557
+      },
+      "failed_requests": [],
+      "source_hashes": {
+        "attempts.json": "ce8cacb0499ed608cca0d77c91c528ba2ac7b5971f71f25116f063437c8404e9",
+        "responses.json": "ef03f2833d24cb6038dd85b5aa9e569ee2c97eb055dbd3603ba3774a1e06909f",
+        "summary.json": "fed1600551921fa8c947e3e7b24446d2642aa42f9f6206ff8616a10f8d64e8d3",
+        "control.jsonl": "dabd2f9006b3942d1a308b17fe25773c76ab6a966d9d80a8ab2f0cdb8852b0e0"
+      },
+      "radio_profile_sha256": "42a7c2cc6551be120db956bd48c17f637a1fb06269d00914c7e33675e2773ab8",
+      "readiness": false,
+      "cleanup": {
+        "ue": "stopped",
+        "gnb": "stopped"
+      },
+      "management_port_packets": {
+        "gnb": 0,
+        "ue": 0
+      },
+      "observation_stages": {
+        "acquisition_ms": {
+          "n": 45,
+          "mean": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "encoding_and_request_setup_ms": {
+          "n": 45,
+          "mean": 2.388057022222222,
+          "p95": 2.9293335999999988,
+          "max": 3.76389
+        },
+        "transport_and_remote_processing_ms": {
+          "n": 45,
+          "mean": 210.73018986666668,
+          "p95": 292.77889,
+          "max": 352.704588
+        }
+      },
+      "episode_windows": {
+        "full_30_second_windows": 4,
+        "with_responses_and_no_failed_request": 4,
+        "without_output_gap_above_250ms": 0,
+        "mean_at_or_below_old_episode": 0,
+        "p95_at_or_below_old_episode": 0,
+        "scope": "All full windows from application start. Requests are indexed by observation start; output gaps by the later timestamp. Old short episode is a descriptive reference."
+      },
+      "minutes": [
+        {
+          "minute": 0,
+          "requests": 23,
+          "accepted_ms": {
+            "n": 23,
+            "mean": 200.08149917391304,
+            "p95": 283.9643123,
+            "max": 310.170586
+          }
+        },
+        {
+          "minute": 1,
+          "requests": 22,
+          "accepted_ms": {
+            "n": 22,
+            "mean": 226.74757404545454,
+            "p95": 295.0785473,
+            "max": 355.345988
+          }
+        }
+      ],
+      "idle_grant_frames_override": 1,
+      "announced_candidates_config": [
+        0,
+        0,
+        4,
+        0,
+        0
+      ],
+      "tdd_pattern": "dl5ul4",
+      "ue_log_sha256": "655877a08c3ad01ea800d2bf84f1dd7642b3861a01f679fc8c0c249083cd00f1",
+      "native_crc": [
+        "BLIND_SSB_CRC_OK frame=0 pci=0 ibar=0 pos=1174919 cfo=-262 sss=0.1363 dmrs=0.3826 target=-1"
+      ],
+      "ue_specific_candidates": [
+        [
+          0,
+          0,
+          4,
+          0,
+          0
+        ]
+      ],
+      "steady_pbch_failure_count": 6154,
+      "gnb_log_sha256": "903ff7a84b4a8dc16a25e4bca235bc39fd80da23a08f4e118736fd310a801d05"
+    },
+    {
+      "case": "blind53_twoal8",
+      "radio_cleanup": "owned_supervisors_exited",
+      "radio_failure": null,
+      "recorded_fixture": "sensor03_lights/live_frame.npz",
+      "image_reader_feedback_ms": 5,
+      "image_tcp": "host default",
+      "verified_image_transport": null,
+      "ue_guard_trip": null,
+      "guards": {},
+      "completion_status": "complete",
+      "application_error": null,
+      "capture_audit": {
+        "gnb": {
+          "user_plane_tcp_packets": 14327,
+          "management_port_packets": 0
+        },
+        "ue": {
+          "user_plane_tcp_packets": 14327,
+          "management_port_packets": 0
+        }
+      },
+      "profile": "51aa535de6fb06cb542c97cca7b174fad382520df84e0f7f2053da7aa597a46c",
+      "image_visible": true,
+      "user_plane_deadline_verified": true,
+      "data_interfaces": {
+        "gnb": "ogstun",
+        "ue": "oaitun_ue1"
+      },
+      "app_commit": {
+        "gnb": "effe011c56c901e89e07f97a7d0941bceef9efca",
+        "ue": "effe011c56c901e89e07f97a7d0941bceef9efca"
+      },
+      "requested_seconds": 180,
+      "selection": "060000/50",
+      "status": "complete",
+      "error": "",
+      "mode": "replay",
+      "seconds": 180.023989613,
+      "requests": 69,
+      "accepted": 69,
+      "motors": 0,
+      "accepted_e2e_ms": {
+        "n": 69,
+        "mean": 154.39848882608695,
+        "p95": 179.63197,
+        "max": 185.555982
+      },
+      "output_gap_ms": {
+        "n": 3448,
+        "mean": 52.16099483729698,
+        "p95": 50.10913625,
+        "max": 185.88166
+      },
+      "gaps_over_250ms": 0,
+      "inference_ms": {
+        "n": 69,
+        "mean": 7.712775550724638,
+        "p95": 8.059439,
+        "max": 8.291079
+      },
+      "decode_ms": {
+        "n": 69,
+        "mean": 4.874308449275363,
+        "p95": 8.415015999999989,
+        "max": 18.311821
+      },
+      "jpeg_pair_bytes": {
+        "n": 69,
+        "mean": 125557.0,
+        "p95": 125557.0,
+        "max": 125557
+      },
+      "failed_requests": [],
+      "source_hashes": {
+        "attempts.json": "a121cb0515fd3b9a18bbad2107407b69cba894d9bbab92a76c4dd0f06454695b",
+        "responses.json": "bb4f5a53b92de9d3f230ac67e8e6bcf10498643bb97234428cbc83b39f559960",
+        "summary.json": "69cfc6fe84e9c6f727451664bbc93f74e2412f48171d369f9adefe522d7f7760",
+        "control.jsonl": "3e8514ed586ac625d3ac2dbc449deb8b9e3edf1c7e6243464642e9370d7ee574"
+      },
+      "radio_profile_sha256": "51aa535de6fb06cb542c97cca7b174fad382520df84e0f7f2053da7aa597a46c",
+      "readiness": false,
+      "cleanup": {
+        "ue": "stopped",
+        "gnb": "stopped"
+      },
+      "management_port_packets": {
+        "gnb": 0,
+        "ue": 0
+      },
+      "observation_stages": {
+        "acquisition_ms": {
+          "n": 69,
+          "mean": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "encoding_and_request_setup_ms": {
+          "n": 69,
+          "mean": 2.35864947826087,
+          "p95": 2.4402107999999996,
+          "max": 3.017767
+        },
+        "transport_and_remote_processing_ms": {
+          "n": 69,
+          "mean": 152.0398393478261,
+          "p95": 177.3339514,
+          "max": 183.252631
+        }
+      },
+      "episode_windows": {
+        "full_30_second_windows": 6,
+        "with_responses_and_no_failed_request": 6,
+        "without_output_gap_above_250ms": 6,
+        "mean_at_or_below_old_episode": 6,
+        "p95_at_or_below_old_episode": 5,
+        "scope": "All full windows from application start. Requests are indexed by observation start; output gaps by the later timestamp. Old short episode is a descriptive reference."
+      },
+      "minutes": [
+        {
+          "minute": 0,
+          "requests": 23,
+          "accepted_ms": {
+            "n": 23,
+            "mean": 153.86485839130435,
+            "p95": 175.625474,
+            "max": 177.360464
+          }
+        },
+        {
+          "minute": 1,
+          "requests": 23,
+          "accepted_ms": {
+            "n": 23,
+            "mean": 159.46060726086958,
+            "p95": 185.22253890000002,
+            "max": 185.555982
+          }
+        },
+        {
+          "minute": 2,
+          "requests": 23,
+          "accepted_ms": {
+            "n": 23,
+            "mean": 149.87000082608694,
+            "p95": 175.6067436,
+            "max": 178.341853
+          }
+        }
+      ],
+      "idle_grant_frames_override": 1,
+      "announced_candidates_config": [
+        0,
+        0,
+        0,
+        2,
+        0
+      ],
+      "tdd_pattern": "dl5ul4",
+      "ue_log_sha256": "41017b81d1cca5cc58018545b28f559fa088ebdaa9f07fcd2f3568f0fac84594",
+      "native_crc": [
+        "BLIND_SSB_CRC_OK frame=0 pci=0 ibar=0 pos=1180688 cfo=21 sss=0.1289 dmrs=0.4095 target=-1"
+      ],
+      "ue_specific_candidates": [
+        [
+          0,
+          0,
+          0,
+          2,
+          0
+        ]
+      ],
+      "steady_pbch_failure_count": 8907,
+      "gnb_log_sha256": "561b27119ae3ca15c45fcb182ca5ad04b23234cead8c443cd1ec3da9577d5e51"
+    },
+    {
+      "case": "blind54_al8_long",
+      "radio_cleanup": "owned_supervisors_exited",
+      "radio_failure": {
+        "type": "RuntimeError",
+        "message": "gNB application exited"
+      },
+      "recorded_fixture": "sensor03_lights/live_frame.npz",
+      "image_reader_feedback_ms": 5,
+      "image_tcp": "host default",
+      "verified_image_transport": null,
+      "ue_guard_trip": {
+        "reason": "Radio epoch changed: Timer T310 expired",
+        "monotonic_ns": 700315733885274,
+        "radio_identity": {
+          "pid": 733145,
+          "start_ticks": 69967965,
+          "boot_id": "dfcb031e-225a-461a-a740-74d2a123daba"
+        }
+      },
+      "guards": {},
+      "completion_status": "failed",
+      "application_error": "RuntimeError: gNB application exited",
+      "capture_audit": {
+        "gnb": {
+          "user_plane_tcp_packets": 48142,
+          "management_port_packets": 0
+        },
+        "ue": {
+          "user_plane_tcp_packets": 48142,
+          "management_port_packets": 0
+        }
+      },
+      "profile": "51aa535de6fb06cb542c97cca7b174fad382520df84e0f7f2053da7aa597a46c",
+      "image_visible": null,
+      "user_plane_deadline_verified": null,
+      "data_interfaces": {
+        "gnb": "ogstun",
+        "ue": "oaitun_ue1"
+      },
+      "app_commit": null,
+      "requested_seconds": 1200,
+      "selection": "060000/50",
+      "status": "failed",
+      "error": "TimeoutError: timed out",
+      "mode": "replay",
+      "seconds": 608.675755561,
+      "requests": 235,
+      "accepted": 234,
+      "motors": 0,
+      "accepted_e2e_ms": {
+        "n": 234,
+        "mean": 143.79061081623934,
+        "p95": 175.4282563,
+        "max": 223.111482
+      },
+      "output_gap_ms": {
+        "n": 11699,
+        "mean": 51.971024071630055,
+        "p95": 50.1096104,
+        "max": 223.433216
+      },
+      "gaps_over_250ms": 0,
+      "inference_ms": {
+        "n": 234,
+        "mean": 7.732384978632479,
+        "p95": 8.10808855,
+        "max": 8.736484
+      },
+      "decode_ms": {
+        "n": 234,
+        "mean": 4.740181961538462,
+        "p95": 5.793196799999998,
+        "max": 16.160636
+      },
+      "jpeg_pair_bytes": {
+        "n": 235,
+        "mean": 125557.0,
+        "p95": 125557.0,
+        "max": 125557
+      },
+      "failed_requests": [
+        {
+          "id": 234,
+          "error": "timed out",
+          "elapsed_from_capture_ms": 503.40014
+        }
+      ],
+      "source_hashes": {
+        "attempts.json": "93cb7d3d3a63205c62f1127e6c617c4aafaa9eea2d39a3d01ddf1b62721e6dc1",
+        "responses.json": "3daa1c5272c37b5d2bd68493bf9a472f446bfb6a91cf73c85ad6cd7fd64422e6",
+        "summary.json": "1896555f15bc8da1cfbaab0c6f6a777cf14b5835f77603119cc78578a5135161",
+        "control.jsonl": "02a2bead4cc2e22e67f8b1952842a617e82e8497ea375fa12ee5e485e22278b2"
+      },
+      "radio_profile_sha256": "51aa535de6fb06cb542c97cca7b174fad382520df84e0f7f2053da7aa597a46c",
+      "readiness": false,
+      "cleanup": {
+        "ue": "stopped",
+        "gnb": "stopped"
+      },
+      "management_port_packets": {
+        "gnb": 0,
+        "ue": 0
+      },
+      "observation_stages": {
+        "acquisition_ms": {
+          "n": 234,
+          "mean": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "encoding_and_request_setup_ms": {
+          "n": 234,
+          "mean": 2.4052355,
+          "p95": 2.8329776499999997,
+          "max": 3.672969
+        },
+        "transport_and_remote_processing_ms": {
+          "n": 234,
+          "mean": 141.3853753162393,
+          "p95": 173.10003659999998,
+          "max": 220.802863
+        }
+      },
+      "episode_windows": {
+        "full_30_second_windows": 20,
+        "with_responses_and_no_failed_request": 20,
+        "without_output_gap_above_250ms": 20,
+        "mean_at_or_below_old_episode": 19,
+        "p95_at_or_below_old_episode": 17,
+        "scope": "All full windows from application start. Requests are indexed by observation start; output gaps by the later timestamp. Old short episode is a descriptive reference."
+      },
+      "minutes": [
+        {
+          "minute": 0,
+          "requests": 24,
+          "accepted_ms": {
+            "n": 24,
+            "mean": 143.763944875,
+            "p95": 170.97040615,
+            "max": 204.799615
+          }
+        },
+        {
+          "minute": 1,
+          "requests": 23,
+          "accepted_ms": {
+            "n": 23,
+            "mean": 140.76684234782607,
+            "p95": 174.44047,
+            "max": 175.228296
+          }
+        },
+        {
+          "minute": 2,
+          "requests": 23,
+          "accepted_ms": {
+            "n": 23,
+            "mean": 154.32223791304347,
+            "p95": 169.9262459,
+            "max": 175.251237
+          }
+        },
+        {
+          "minute": 3,
+          "requests": 23,
+          "accepted_ms": {
+            "n": 23,
+            "mean": 138.98476286956523,
+            "p95": 170.2832481,
+            "max": 170.468019
+          }
+        },
+        {
+          "minute": 4,
+          "requests": 23,
+          "accepted_ms": {
+            "n": 23,
+            "mean": 150.88624939130435,
+            "p95": 174.3881085,
+            "max": 179.372084
+          }
+        },
+        {
+          "minute": 5,
+          "requests": 23,
+          "accepted_ms": {
+            "n": 23,
+            "mean": 153.9074621304348,
+            "p95": 198.22388959999998,
+            "max": 223.111482
+          }
+        },
+        {
+          "minute": 6,
+          "requests": 23,
+          "accepted_ms": {
+            "n": 23,
+            "mean": 148.69836408695653,
+            "p95": 188.7552222,
+            "max": 205.096619
+          }
+        },
+        {
+          "minute": 7,
+          "requests": 23,
+          "accepted_ms": {
+            "n": 23,
+            "mean": 134.00152360869563,
+            "p95": 169.7595323,
+            "max": 189.227896
+          }
+        },
+        {
+          "minute": 8,
+          "requests": 23,
+          "accepted_ms": {
+            "n": 23,
+            "mean": 128.15771186956522,
+            "p95": 164.47657139999998,
+            "max": 185.242342
+          }
+        },
+        {
+          "minute": 9,
+          "requests": 23,
+          "accepted_ms": {
+            "n": 23,
+            "mean": 143.62677673913043,
+            "p95": 174.46976869999997,
+            "max": 175.469179
+          }
+        },
+        {
+          "minute": 10,
+          "requests": 4,
+          "accepted_ms": {
+            "n": 3,
+            "mean": 149.85794733333333,
+            "p95": 168.316528,
+            "max": 169.251065
+          }
+        }
+      ],
+      "idle_grant_frames_override": 1,
+      "announced_candidates_config": [
+        0,
+        0,
+        0,
+        2,
+        0
+      ],
+      "tdd_pattern": "dl5ul4",
+      "ue_log_sha256": "c9e2afcf89ed508c57eebfd28a23ef115105b107bc2e161274775cbf76d3f8e9",
+      "native_crc": [
+        "BLIND_SSB_CRC_OK frame=0 pci=0 ibar=0 pos=1184805 cfo=-991 sss=0.1004 dmrs=0.4747 target=-1"
+      ],
+      "ue_specific_candidates": [
+        [
+          0,
+          0,
+          0,
+          2,
+          0
+        ]
+      ],
+      "steady_pbch_failure_count": 27637,
+      "gnb_log_sha256": "e3fbfd2a2422251b69367a558304d554056c0c250f4d3bbfd1f7ca8b2e0495aa"
+    },
+    {
+      "case": "blind55_al8_guard",
+      "radio_cleanup": "owned_supervisors_exited",
+      "radio_failure": null,
+      "recorded_fixture": "sensor03_lights/live_frame.npz",
+      "image_reader_feedback_ms": 5,
+      "image_tcp": "host default",
+      "verified_image_transport": null,
+      "ue_guard_trip": null,
+      "guards": {
+        "gnb": {
+          "storage": "tmpfs",
+          "closed": true,
+          "max_publication_interval_ms": 106.220722
+        },
+        "ue": {
+          "storage": "tmpfs",
+          "closed": true,
+          "max_publication_interval_ms": 104.006843
+        }
+      },
+      "completion_status": "complete",
+      "application_error": null,
+      "capture_audit": {
+        "gnb": {
+          "user_plane_tcp_packets": 95003,
+          "management_port_packets": 0
+        },
+        "ue": {
+          "user_plane_tcp_packets": 95003,
+          "management_port_packets": 0
+        }
+      },
+      "profile": "51aa535de6fb06cb542c97cca7b174fad382520df84e0f7f2053da7aa597a46c",
+      "image_visible": true,
+      "user_plane_deadline_verified": true,
+      "data_interfaces": {
+        "gnb": "ogstun",
+        "ue": "oaitun_ue1"
+      },
+      "app_commit": {
+        "gnb": "5b14342feec93450b1bc836bddf0163fcc70056a",
+        "ue": "5b14342feec93450b1bc836bddf0163fcc70056a"
+      },
+      "requested_seconds": 1200,
+      "selection": "060000/50",
+      "status": "complete",
+      "error": "",
+      "mode": "replay",
+      "seconds": 1200.016335041,
+      "requests": 462,
+      "accepted": 462,
+      "motors": 0,
+      "accepted_e2e_ms": {
+        "n": 462,
+        "mean": 144.4782244199134,
+        "p95": 178.1988682,
+        "max": 221.45224
+      },
+      "output_gap_ms": {
+        "n": 23077,
+        "mean": 51.992790563764785,
+        "p95": 50.1107714,
+        "max": 221.775809
+      },
+      "gaps_over_250ms": 0,
+      "inference_ms": {
+        "n": 462,
+        "mean": 7.8960581969696975,
+        "p95": 8.0940112,
+        "max": 79.516246
+      },
+      "decode_ms": {
+        "n": 462,
+        "mean": 4.698421632034632,
+        "p95": 5.160208699999999,
+        "max": 28.335822
+      },
+      "jpeg_pair_bytes": {
+        "n": 462,
+        "mean": 125557.0,
+        "p95": 125557.0,
+        "max": 125557
+      },
+      "failed_requests": [],
+      "source_hashes": {
+        "attempts.json": "896fe3c455bf203ba6a5c4d60212e48b1736292919c2345b08233d670d217862",
+        "responses.json": "5469f84b20ab85b2cb242af20d6f646f7f790f055c892a3fc2920651c3883acb",
+        "summary.json": "069749b6a6c7d354d449b3f9c11e9a5855ad48eb5263c017e203d61aa1dcd196",
+        "control.jsonl": "40eefcacb4b14912b2adfda7bf4e306ca46372d4696a7d05f86fa59db03a6f66"
+      },
+      "radio_profile_sha256": "51aa535de6fb06cb542c97cca7b174fad382520df84e0f7f2053da7aa597a46c",
+      "readiness": false,
+      "cleanup": {
+        "ue": "stopped",
+        "gnb": "stopped"
+      },
+      "management_port_packets": {
+        "gnb": 0,
+        "ue": 0
+      },
+      "observation_stages": {
+        "acquisition_ms": {
+          "n": 462,
+          "mean": 0.0,
+          "p95": 0.0,
+          "max": 0.0
+        },
+        "encoding_and_request_setup_ms": {
+          "n": 462,
+          "mean": 2.381153560606061,
+          "p95": 2.78267735,
+          "max": 3.449485
+        },
+        "transport_and_remote_processing_ms": {
+          "n": 462,
+          "mean": 142.09707085930737,
+          "p95": 175.28279884999998,
+          "max": 219.128799
+        }
+      },
+      "episode_windows": {
+        "full_30_second_windows": 40,
+        "with_responses_and_no_failed_request": 40,
+        "without_output_gap_above_250ms": 40,
+        "mean_at_or_below_old_episode": 40,
+        "p95_at_or_below_old_episode": 37,
+        "scope": "All full windows from application start. Requests are indexed by observation start; output gaps by the later timestamp. Old short episode is a descriptive reference."
+      },
+      "minutes": [
+        {
+          "minute": 0,
+          "requests": 24,
+          "accepted_ms": {
+            "n": 24,
+            "mean": 148.23951708333334,
+            "p95": 179.84437555,
+            "max": 179.896894
+          }
+        },
+        {
+          "minute": 1,
+          "requests": 23,
+          "accepted_ms": {
+            "n": 23,
+            "mean": 136.34903795652173,
+            "p95": 169.95617239999999,
+            "max": 169.996153
+          }
+        },
+        {
+          "minute": 2,
+          "requests": 23,
+          "accepted_ms": {
+            "n": 23,
+            "mean": 140.29966434782608,
+            "p95": 170.1585967,
+            "max": 178.348294
+          }
+        },
+        {
+          "minute": 3,
+          "requests": 23,
+          "accepted_ms": {
+            "n": 23,
+            "mean": 156.08683004347827,
+            "p95": 177.92307839999998,
+            "max": 178.932564
+          }
+        },
+        {
+          "minute": 4,
+          "requests": 23,
+          "accepted_ms": {
+            "n": 23,
+            "mean": 146.09220047826085,
+            "p95": 179.661901,
+            "max": 185.245391
+          }
+        },
+        {
+          "minute": 5,
+          "requests": 23,
+          "accepted_ms": {
+            "n": 23,
+            "mean": 148.28880765217392,
+            "p95": 174.4149983,
+            "max": 175.176483
+          }
+        },
+        {
+          "minute": 6,
+          "requests": 23,
+          "accepted_ms": {
+            "n": 23,
+            "mean": 137.106142,
+            "p95": 164.66183479999998,
+            "max": 164.967251
+          }
+        },
+        {
+          "minute": 7,
+          "requests": 23,
+          "accepted_ms": {
+            "n": 23,
+            "mean": 144.60054352173913,
+            "p95": 174.030072,
+            "max": 175.620653
+          }
+        },
+        {
+          "minute": 8,
+          "requests": 23,
+          "accepted_ms": {
+            "n": 23,
+            "mean": 146.80503017391305,
+            "p95": 174.8258704,
+            "max": 180.15418
+          }
+        },
+        {
+          "minute": 9,
+          "requests": 23,
+          "accepted_ms": {
+            "n": 23,
+            "mean": 146.63128065217393,
+            "p95": 176.1530706,
+            "max": 177.576223
+          }
+        },
+        {
+          "minute": 10,
+          "requests": 23,
+          "accepted_ms": {
+            "n": 23,
+            "mean": 152.6926224347826,
+            "p95": 174.00926040000002,
+            "max": 174.70812
+          }
+        },
+        {
+          "minute": 11,
+          "requests": 23,
+          "accepted_ms": {
+            "n": 23,
+            "mean": 149.63578917391303,
+            "p95": 179.6234115,
+            "max": 198.117326
+          }
+        },
+        {
+          "minute": 12,
+          "requests": 23,
+          "accepted_ms": {
+            "n": 23,
+            "mean": 130.36983091304347,
+            "p95": 172.78220929999998,
+            "max": 194.924436
+          }
+        },
+        {
+          "minute": 13,
+          "requests": 24,
+          "accepted_ms": {
+            "n": 24,
+            "mean": 139.90429854166666,
+            "p95": 174.20196124999998,
+            "max": 179.917286
+          }
+        },
+        {
+          "minute": 14,
+          "requests": 23,
+          "accepted_ms": {
+            "n": 23,
+            "mean": 136.79391869565217,
+            "p95": 174.4829346,
+            "max": 221.45224
+          }
+        },
+        {
+          "minute": 15,
+          "requests": 23,
+          "accepted_ms": {
+            "n": 23,
+            "mean": 142.4738784347826,
+            "p95": 174.24454269999998,
+            "max": 179.570033
+          }
+        },
+        {
+          "minute": 16,
+          "requests": 23,
+          "accepted_ms": {
+            "n": 23,
+            "mean": 140.44417430434783,
+            "p95": 174.4669822,
+            "max": 180.119148
+          }
+        },
+        {
+          "minute": 17,
+          "requests": 23,
+          "accepted_ms": {
+            "n": 23,
+            "mean": 139.91768191304348,
+            "p95": 172.76496379999998,
+            "max": 194.889956
+          }
+        },
+        {
+          "minute": 18,
+          "requests": 23,
+          "accepted_ms": {
+            "n": 23,
+            "mean": 149.6323089130435,
+            "p95": 175.5051264,
+            "max": 184.846856
+          }
+        },
+        {
+          "minute": 19,
+          "requests": 23,
+          "accepted_ms": {
+            "n": 23,
+            "mean": 157.23626304347826,
+            "p95": 185.2789277,
+            "max": 189.77554
+          }
+        }
+      ],
+      "idle_grant_frames_override": 1,
+      "announced_candidates_config": [
+        0,
+        0,
+        0,
+        2,
+        0
+      ],
+      "tdd_pattern": "dl5ul4",
+      "ue_log_sha256": "fe0649edee5d4c4f8654bd3c6479a46e9fdde9e98bce2728e33c61745812671c",
+      "native_crc": [
+        "BLIND_SSB_CRC_OK frame=0 pci=0 ibar=0 pos=1200787 cfo=-1035 sss=0.0806 dmrs=0.4072 target=-1"
+      ],
+      "ue_specific_candidates": [
+        [
+          0,
+          0,
+          0,
+          2,
+          0
+        ]
+      ],
+      "steady_pbch_failure_count": 54325,
+      "gnb_log_sha256": "e5192bfffac678ed2a6d13385fbf6aa7813d92accc9215844d1a35384fb68e13"
+    },
+    {
+      "case": "demo_1120_023605_037a_s",
+      "radio_cleanup": "owned_supervisors_exited",
+      "radio_failure": {
+        "type": "RuntimeError",
+        "message": "No UE PDU session in startup window; inspect retained logs"
+      },
+      "idle_grant_frames_override": 1,
+      "announced_candidates_config": [
+        0,
+        0,
+        0,
+        2,
+        0
+      ],
+      "tdd_pattern": "dl5ul4",
+      "ue_log_sha256": "2f81a29ca1598246867bdf7da0f7c6f17852ca485d806f59a06e0f76385c5f7a",
+      "native_crc": [],
+      "ue_specific_candidates": [],
+      "steady_pbch_failure_count": 0,
+      "gnb_log_sha256": "5ed84a742768e1940cc64b0c89f8bba0fccc81076ce481233350a414b1b0569e"
+    },
+    {
+      "case": "demo_1120_024534_ecdd_s",
+      "radio_cleanup": "owned_supervisors_exited",
+      "radio_failure": null,
+      "recorded_fixture": null,
+      "image_reader_feedback_ms": 5,
+      "image_tcp": "host default",
+      "verified_image_transport": null,
+      "ue_guard_trip": null,
+      "guards": {
+        "gnb": {
+          "storage": "tmpfs",
+          "closed": true,
+          "max_publication_interval_ms": 102.76235
+        },
+        "ue": {
+          "storage": "tmpfs",
+          "closed": true,
+          "max_publication_interval_ms": 104.208569
+        }
+      },
+      "completion_status": "complete",
+      "application_error": null,
+      "capture_audit": {
+        "gnb": {
+          "user_plane_tcp_packets": 1272,
+          "management_port_packets": 0
+        },
+        "ue": {
+          "user_plane_tcp_packets": 1272,
+          "management_port_packets": 0
+        }
+      },
+      "profile": "51aa535de6fb06cb542c97cca7b174fad382520df84e0f7f2053da7aa597a46c",
+      "image_visible": false,
+      "user_plane_deadline_verified": true,
+      "data_interfaces": {
+        "gnb": "ogstun",
+        "ue": "oaitun_ue1"
+      },
+      "app_commit": {
+        "gnb": "4dff9421433b5d1dd0d045c6f80a1fdb25395574",
+        "ue": "4dff9421433b5d1dd0d045c6f80a1fdb25395574"
+      },
+      "requested_seconds": 90,
+      "selection": "060000/50",
+      "status": "complete",
+      "error": "",
+      "mode": "shadow",
+      "seconds": 90.034312731,
+      "requests": 36,
+      "accepted": 36,
+      "motors": 0,
+      "accepted_e2e_ms": {
+        "n": 36,
+        "mean": 53.67299663888889,
+        "p95": 64.84011674999999,
+        "max": 65.624838
+      },
+      "output_gap_ms": {
+        "n": 1793,
+        "mean": 50.181062128834355,
+        "p95": 50.108184599999994,
+        "max": 65.957148
+      },
+      "gaps_over_250ms": 0,
+      "inference_ms": {
+        "n": 36,
+        "mean": 7.667248638888889,
+        "p95": 7.80269625,
+        "max": 8.299133
+      },
+      "decode_ms": {
+        "n": 36,
+        "mean": 3.667480166666666,
+        "p95": 5.3932709999999995,
+        "max": 12.77534
+      },
+      "jpeg_pair_bytes": {
+        "n": 36,
+        "mean": 11909.138888888889,
+        "p95": 11961.75,
+        "max": 11978
+      },
+      "failed_requests": [],
+      "source_hashes": {
+        "attempts.json": "098108e0f0bf2bbf19f2c53e3d7b5f80209714f9ae4c3e11a25c2810f250ab28",
+        "responses.json": "5c446b857c165d115de53e7e7e398617361db0a73a0c2c5918ca3b6d22ea01f0",
+        "summary.json": "e135fd959a5c90c99d477c60f317456a8110c025237bc022dede0af035b8ee38",
+        "control.jsonl": "596a9b032d9682a4290445708f7f6075bf294036d91b49d20a30b50b13db04d7"
+      },
+      "radio_profile_sha256": "51aa535de6fb06cb542c97cca7b174fad382520df84e0f7f2053da7aa597a46c",
+      "readiness": false,
+      "cleanup": {
+        "ue": "stopped",
+        "gnb": "stopped"
+      },
+      "management_port_packets": {
+        "gnb": 0,
+        "ue": 0
+      },
+      "observation_stages": {
+        "acquisition_ms": {
+          "n": 36,
+          "mean": 1.077149,
+          "p95": 1.05576725,
+          "max": 4.047417
+        },
+        "encoding_and_request_setup_ms": {
+          "n": 36,
+          "mean": 1.3102509722222222,
+          "p95": 1.67980125,
+          "max": 1.941825
+        },
+        "transport_and_remote_processing_ms": {
+          "n": 36,
+          "mean": 51.28559666666667,
+          "p95": 62.604907499999996,
+          "max": 63.386964
+        }
+      },
+      "episode_windows": {
+        "full_30_second_windows": 3,
+        "with_responses_and_no_failed_request": 3,
+        "without_output_gap_above_250ms": 3,
+        "mean_at_or_below_old_episode": 3,
+        "p95_at_or_below_old_episode": 3,
+        "scope": "All full windows from application start. Requests are indexed by observation start; output gaps by the later timestamp. Old short episode is a descriptive reference."
+      },
+      "minutes": [
+        {
+          "minute": 0,
+          "requests": 24,
+          "accepted_ms": {
+            "n": 24,
+            "mean": 54.72956691666667,
+            "p95": 65.22119775,
+            "max": 65.624838
+          }
+        },
+        {
+          "minute": 1,
+          "requests": 12,
+          "accepted_ms": {
+            "n": 12,
+            "mean": 51.55985608333333,
+            "p95": 55.07116845,
+            "max": 55.20109
+          }
+        }
+      ],
+      "idle_grant_frames_override": 1,
+      "announced_candidates_config": [
+        0,
+        0,
+        0,
+        2,
+        0
+      ],
+      "tdd_pattern": "dl5ul4",
+      "ue_log_sha256": "5879cae5da507d89d629c6b3b3acf349b9f15b526eb791824293abd393a460e4",
+      "native_crc": [
+        "BLIND_SSB_CRC_OK frame=1 pci=0 ibar=0 pos=6580 cfo=-808 sss=0.0457 dmrs=0.4103 target=-1"
+      ],
+      "ue_specific_candidates": [
+        [
+          0,
+          0,
+          0,
+          2,
+          0
+        ]
+      ],
+      "steady_pbch_failure_count": 4993,
+      "gnb_log_sha256": "b0e0490ef1a5219d1b0b52c6fa99638062c483c2664e992a4a73a9feceedd039"
+    }
+  ],
+  "al8_cold_starts": [
+    {
+      "case": "blind53_twoal8",
+      "pdu_accepted": true,
+      "ue_log_sha256": "41017b81d1cca5cc58018545b28f559fa088ebdaa9f07fcd2f3568f0fac84594"
+    },
+    {
+      "case": "blind54_al8_long",
+      "pdu_accepted": true,
+      "ue_log_sha256": "c9e2afcf89ed508c57eebfd28a23ef115105b107bc2e161274775cbf76d3f8e9"
+    },
+    {
+      "case": "blind55_al8_guard",
+      "pdu_accepted": true,
+      "ue_log_sha256": "fe0649edee5d4c4f8654bd3c6479a46e9fdde9e98bce2728e33c61745812671c"
+    },
+    {
+      "case": "demo_1120_023605_037a_s",
+      "pdu_accepted": false,
+      "ue_log_sha256": "2f81a29ca1598246867bdf7da0f7c6f17852ca485d806f59a06e0f76385c5f7a"
+    },
+    {
+      "case": "demo_1120_024534_ecdd_s",
+      "pdu_accepted": true,
+      "ue_log_sha256": "5879cae5da507d89d629c6b3b3acf349b9f15b526eb791824293abd393a460e4"
+    },
+    {
+      "case": "rfblind_recover04",
+      "pdu_accepted": false,
+      "ue_log_sha256": "abdc69324b596c5bcf0e2b1d4883843524acdecf18d6d09114f189b3a6e3d4b9"
+    },
+    {
+      "case": "rfblind_recover05",
+      "pdu_accepted": true,
+      "ue_log_sha256": "2255ec9fad8f2a740a6bbe59d3d155472b411d56e3f0fe006e875fad3b1a23fb"
+    }
+  ]
+}

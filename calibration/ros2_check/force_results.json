@@ -1,0 +1,84 @@
+{
+  "execution": "disconnected mock only",
+  "stationary_record": "20261213_143056_728018.json",
+  "baseline_record": "20261213_141856_969067.json",
+  "touch_record": "touch_20261213_141724.jsonl",
+  "stationary_samples": 21,
+  "median_response_interval_ms": 50.74246251024306,
+  "max_response_interval_ms": 51.79005098761991,
+  "touch_already_present_at_first_sample": true,
+  "synthetic_quiet_prefix": 6,
+  "physical_stop_latency_ms": null,
+  "cases": {
+    "still": {
+      "trigger": "quiet",
+      "mock_downloads": 18,
+      "mock_stop_requests": 1,
+      "result": "success",
+      "local_mock_processing_ns": null
+    },
+    "touch_normal": {
+      "trigger": "force_change",
+      "mock_downloads": 7,
+      "mock_stop_requests": 1,
+      "result": "canceled",
+      "local_mock_processing_ns": 2109
+    },
+    "touch_stop_timeout": {
+      "trigger": "force_change",
+      "mock_downloads": 7,
+      "mock_stop_requests": 1,
+      "result": "abort",
+      "local_mock_processing_ns": 1954
+    },
+    "touch_moving": {
+      "trigger": "force_change",
+      "mock_downloads": 7,
+      "mock_stop_requests": 1,
+      "result": "abort",
+      "local_mock_processing_ns": 1897
+    },
+    "touch_motion_timeout": {
+      "trigger": "force_change",
+      "mock_downloads": 7,
+      "mock_stop_requests": 1,
+      "result": "abort",
+      "local_mock_processing_ns": 3216
+    },
+    "read_error": {
+      "trigger": "feedback_invalid",
+      "mock_downloads": 7,
+      "mock_stop_requests": 1,
+      "result": "canceled",
+      "local_mock_processing_ns": 1747
+    },
+    "late": {
+      "trigger": "feedback_invalid",
+      "mock_downloads": 7,
+      "mock_stop_requests": 1,
+      "result": "canceled",
+      "local_mock_processing_ns": 1537
+    },
+    "nonfinite": {
+      "trigger": "feedback_invalid",
+      "mock_downloads": 7,
+      "mock_stop_requests": 1,
+      "result": "canceled",
+      "local_mock_processing_ns": 3156
+    },
+    "missing": {
+      "trigger": "feedback_invalid",
+      "mock_downloads": 7,
+      "mock_stop_requests": 1,
+      "result": "canceled",
+      "local_mock_processing_ns": 3121
+    },
+    "mode_change": {
+      "trigger": "feedback_invalid",
+      "mock_downloads": 7,
+      "mock_stop_requests": 1,
+      "result": "canceled",
+      "local_mock_processing_ns": 3122
+    }
+  }
+}

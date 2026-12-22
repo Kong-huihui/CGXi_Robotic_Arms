@@ -17,10 +17,11 @@ from rclpy.signals import SignalHandlerOptions
 from c6_tcp import MOUNT, orientation
 from g6_clearance import ClearanceError
 from parallel_feedback import ParallelPair
+from placement_motion import min_jerk, placement_profile, seating_step
 from pico_device import Cabinet, Mock, ReadOnly, STOPPED
 from pico_guard import Guard, Request, PERIOD, Q_TOL, require
 from read_pose import check, connection
-from read_force import ForceData
+from force_watch import ForceWatch, read_wrench
 from rua_harness.benches.pose import angles_of
 from sim_ros2.pico_motion import Motion
 from sim_ros2.pico_right import metal_tips, midpoint
@@ -31,6 +32,9 @@ STAGE="sim_ros2/flat_d455.usda"
 
 
 class PrimitiveGuard(Guard):
+    # A wrist rotation showed 0.11522 deg between the reported TCP and encoder FK.
+    MOVING_TCP_ANGLE_DEG = .12
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self._planned = set()
@@ -86,34 +90,6 @@ def pose(guard, stage):
 
 
 
-def force_sample(device):
-    if isinstance(device, Mock):
-        return {"available": False, "reason": "mock has no measured wrench"}
-    data = ForceData()
-    started = time.monotonic()
-    rc = device.sdk.cr_force_data_get(device.handle, ct.byref(data))
-    if rc or not np.isfinite([*data.raw, *data.control]).all():
-        return {"available": False, "reason": "invalid force feedback", "rc": rc}
-    return {"available": True, "raw": list(data.raw), "control": list(data.control),
-            "mode": int(data.mode), "time": time.monotonic(),
-            "read_seconds": time.monotonic() - started}
-
-
-def contact_observation(contact, sample):
-    if not sample.get("available"):
-        contact.update(status="feedback_unavailable", sample=sample)
-        return True
-    delta = np.subtract(sample["raw"], contact["baseline"]["raw"])
-    change = float(np.linalg.norm(delta[:3]))
-    contact.update(force_change_norm=change, torque_change_norm=float(np.linalg.norm(delta[3:])),
-                   peak_force_change_norm=max(change, contact.get("peak_force_change_norm", 0.)),
-                   raw_delta=delta.tolist(), sample=sample)
-    if change >= contact["threshold"]:
-        contact["status"] = "contact_detected"
-        return True
-    return False
-
-
 def force_feedback(device):
     """Sample the cabinet wrench at rest, without taring or changing control mode."""
     if isinstance(device, Mock):
@@ -121,7 +97,7 @@ def force_feedback(device):
     raw, control = [], []
     for index in range(5):
         due = time.monotonic() + PERIOD
-        sample = force_sample(device)
+        sample = read_wrench(device.sdk, device.handle)
         if not sample["available"]:
             return sample
         raw.append(sample["raw"])
@@ -137,7 +113,7 @@ def force_feedback(device):
             "units": "cabinet native; axes/units not independently calibrated"}
 
 
-def prepare_contact(device, request):
+def prepare_contact(device, request, before, points):
     if request.get("force_delta") is None:
         return None
     threshold = float(request["force_delta"])
@@ -146,7 +122,19 @@ def prepare_contact(device, request):
     baseline = force_feedback(device)
     if not baseline["available"]:
         raise ValueError("force feedback unavailable")
-    return {"status": "pending", "threshold": threshold, "baseline": baseline}
+    fast = request.get("approach_speed")
+    contact = {"status": "pending", "threshold": threshold, "baseline": baseline,
+               "placement": fast is not None}
+    if fast is not None:
+        distance = np.linalg.norm(np.subtract(request["xyz"], before["at"]))
+        search = min(float(request.get("search_m", 0.)), distance)
+        contact["seat_step"] = seating_step(distance, float(fast), float(request["speed"]),
+                                            PERIOD, len(points), search)
+        if search:
+            limit = request["xyz"][2]
+            contact.update(search_m=search, search_limit_z=limit, probe_start_z=limit+search,
+                           seat_z=request.get("seat_z", limit+search))
+    return contact
 
 
 def settled_contact(contact, sample):
@@ -194,13 +182,25 @@ def path(guard,stage,request):
         interpolate=Slerp([0.,1.],Rotation.concatenate([rot,endrot]))
         def sample(s):
             return start+(target-start)*s,interpolate(s)
-    n=max(20,int(np.ceil(1.875*20*max(length/speed,rotation_length/.6))))
+    progress = min_jerk
+    frames = 1.875 * 20 * max(length/speed, rotation_length/.6)
+    if request.get("approach_speed") is not None:
+        fast = float(request["approach_speed"])
+        require(not arc and request.get("force_delta") is not None and target[2] < start[2]
+                and speed <= fast <= .30, "invalid placement approach")
+        # A fresh idle read can put the fingers just inside the probe interval.
+        search = min(float(request.get("search_m", 0.)), length)
+        seconds, progress = placement_profile(length, fast, speed, PERIOD, search)
+        frames = max(seconds, 1.875 * rotation_length / .6) / PERIOD
+    n=max(20,int(np.ceil(frames)))
     while True:
         points=[]
         q=q0.copy()
         peak=0.
-        for t in np.arange(1,n+1)/n:
-            p,r=sample(t**3*(10-15*t+6*t*t))
+        fractions = progress(np.arange(1,n+1)/n)
+        fractions[-1] = 1.
+        for fraction in fractions:
+            p,r=sample(fraction)
             candidate=solver.solve(0,q,p,r)
             guard.limits(candidate)
             peak=max(peak,float(np.max(abs(candidate-q)/(guard.joint_rate*PERIOD))))
@@ -244,19 +244,26 @@ def stream(d,pair,points,goal,trace_path=None,contact=None):
     trace=[]
     at_goal = False
     completed = False
+    watch = ForceWatch(contact) if contact is not None and not mock else None
     try:
-        while index<len(pending):
+        # Establish independent readback while stationary, before timing an arm frame.
+        initial = {}
+        if watch and watch.wait(initial, after=0., deadline=time.monotonic()+4.):
+            trace.append(initial)
+        while index<len(pending) and (not watch or contact["status"] == "pending"):
             if stopped():raise InterruptedError("task stopped")
-            if not mock:time.sleep(max(0,due-time.monotonic()))
+            if watch and trace:
+                if watch.wait(trace[-1], due):
+                    break
+            elif not mock:
+                time.sleep(max(0,due-time.monotonic()))
             due=time.monotonic()+PERIOD
             active=d.active
             row=d.read() if mock else pair.frame(pair.index,None,streaming=active)
-            contact_reached = False
-            if contact is not None:
-                wrench = force_sample(d)
-                row["wrench"] = wrench
-                contact_reached = contact_observation(contact, wrench)
+            if not trace:
+                row.update(initial)
             trace.append(row)
+            contact_reached = watch and watch.wait(row)
             require(row["path_status"] in STOPPED or (active and row["path_status"]==1 and row["path_index"]==d.path_index),"foreign path")
             require(row["speed"]==g.status["speed"],"cabinet speed changed")
             wait=active and i==1 and row["mode"]==103 and not row["moving"] and row["path_status"] in STOPPED
@@ -281,14 +288,28 @@ def stream(d,pair,points,goal,trace_path=None,contact=None):
             row["checked_segments"] = g.authorize(cmd)
             row["authorize_ms"] = (time.monotonic() - checking) * 1000
             if not mock:
-                time.sleep(max(0,last+PERIOD-time.monotonic()))
+                if watch and watch.wait(row, last + PERIOD):
+                    break
+                if not watch:
+                    time.sleep(max(0,last+PERIOD-time.monotonic()))
                 d.refresh_bus_for_submit(cmd, row)
+                if watch and watch.wait(row, after=max(last, time.monotonic()-.100),
+                                        deadline=row["received"]+.100):
+                    break
+                if watch:
+                    row["wrench"] = contact["sample"]
                 require(time.monotonic()-row["received"]<.100,"stale feedback")
             if stopped():raise InterruptedError("task stopped")
             last=time.monotonic()
+            if watch and cmd.kind == "arm" and index == contact.get("seat_step"):
+                # Index zero seeds a goto. Only actual submissions advance index.
+                contact["seat_started"] = last
+                row["seat_start"] = True
             d.submit(cmd)
             g.accepted(cmd,i)
             index+=1
+            if watch and watch.wait(row):
+                break
             # The measured state, rather than the entire reserved jaw wait,
             # determines when the jaw action is complete.
             if goal is not None and index>=2 and cmd.kind=="arm" and g.jaw_since is None:
@@ -304,23 +325,31 @@ def stream(d,pair,points,goal,trace_path=None,contact=None):
                     d.stop()
                     stopped_ok = True
                 finally:
+                    if watch:
+                        watch.disconnect()
                     if mock:d.verify_halt()
                     elif completed and stopped_ok:
                         d.verify_halt(after_drop=True, sample_period=PERIOD)
                     else:d.verify_halt(after_drop=True)
                     if trace:
                         trace[-1]["halt_ms"] = (time.monotonic() - start_halt) * 1000
+                        if watch and contact["status"] in ("contact_detected", "early_contact"):
+                            trace[-1]["sample_to_stop_ms"] = (start_halt - contact["sample"]["time"]) * 1000
         finally:
+            if watch:
+                watch.close()
             (trace_path or (OUT/"trace.json")).write_text(json.dumps(trace))
     if contact is not None:
         # The first submission only seeds the stream; the tail holds the final pose.
         contact["arm_steps"] = min(len(points), max(0, index - 1))
         if contact["status"] == "pending":
-            contact["status"] = "target_reached"
+            contact["status"] = "search_exhausted" if contact.get("search_m") else "target_reached"
         # No extra SDK traffic on the streaming path. The arm has halted and
         # verify_halt has completed. Never convert this reading into a release.
         if contact["status"] != "feedback_unavailable" and not stopped():
             settled_contact(contact, force_feedback(d))
+            if contact.get("placement") and contact["settled"]["available"] and not stopped():
+                contact["recheck"] = force_feedback(d)
     return index
 
 
@@ -419,7 +448,7 @@ def run(stage,mode,request,link):
     try:
         if pair:pair.ready()
         try:
-            contact = prepare_contact(d, request)
+            contact = prepare_contact(d, request, before, points)
         except ValueError as error:
             return {"state": before, "steps": 0, "error": str(error)}
         steps=stream(d,pair,points,goal,contact=contact)
@@ -483,7 +512,7 @@ def session_request(device, pair, stage, mode, request, call, readonly):
         return result
     try:
         preparing = time.monotonic()
-        contact = prepare_contact(device, request)
+        contact = prepare_contact(device, request, before, points)
     except ValueError as exc:
         return dict(result, error=str(exc))
     finally:

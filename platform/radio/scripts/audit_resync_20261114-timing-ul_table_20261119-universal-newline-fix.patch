@@ -1,0 +1,13 @@
+--- a/ul_mcs_table_guard.py
++++ b/ul_mcs_table_guard.py
+@@ -128,7 +128,9 @@
+  log=work/'radio.log';assert not log.is_symlink()
+  with log.open('rb') as f:
+   st=os.fstat(f.fileno());assert st.st_size<=MAX_LOG;raw=f.read(st.st_size)
+- proof=registered(root,work,m,raw.decode('utf8',errors='strict'));assert proof['state_verified'] is True
++ # Registered verifier reads text with universal newlines; retain raw bytes below for identity/hash proof.
++ text=raw.decode('utf8',errors='strict').replace('\r\n','\n').replace('\r','\n')
++ proof=registered(root,work,m,text);assert proof['state_verified'] is True
+  pid=proof['identity']['pid'];proc=Path('/proc')/str(pid);start=proof['identity']['start_ticks']
+  observed=ue_rrc(raw);assert ticks(proc)==start and ident(log.stat())==ident(st)
+  return {'state_verified':True,'case':work.name,'role':'ue','binding':m['ul_mcs_table'],'identity':proof['identity'],'log_identity':ident(st),

@@ -1,0 +1,14 @@
+{
+  "before": "19b94540c5af0ec50d8ee7f91d90551a1747624d2753627a5401b51f874bf79c",
+  "after": "362c75025d34884d19b50cd9d784f47757197b8a79b31589bc96b03741dca12e",
+  "config_before": "f6aef7a4c998a0e89378ed922bfd4d64e6f5fdc5e7f4c4058b3c9a0728737750",
+  "config_after": "7482ebc486959f0b9857c65d0a0ed3b2eaf1406fbd4008102a8e953c1d4238bb",
+  "candidates": [
+    0,
+    0,
+    0,
+    2,
+    0
+  ],
+  "ue_specific_candidate_cce_upper_bound": 16
+}

@@ -1,0 +1,100 @@
+--- a/openair2/LAYER2/nr_rlc/nr_rlc_entity_am.c
++++ b/openair2/LAYER2/nr_rlc/nr_rlc_entity_am.c
+@@ -6,12 +6,33 @@
+ 
+ #include <stdlib.h>
+ #include <string.h>
++#include <pthread.h>
+ 
+ #include "nr_rlc_pdu.h"
+ 
+ #include "LOG/log.h"
+ #include "common/utils/time_stat.h"
+ #include "common/utils/assertions.h"
++
++
++/* Opt-in gNB experiment; no public layout/ABI change. The selected deployment
++ * builds only nr-softmodem. This is process-wide for AM entities (including SRB).
++ * Environment is read once, on a cold timeout path; never per PDU/ACK.
++ */
++static pthread_once_t rlc_poll_strategy_once = PTHREAD_ONCE_INIT;
++static int rlc_poll_highest_sn;
++
++static void rlc_poll_strategy_init(void)
++{
++  const char *value = getenv("OAI_RLC_POLL_HIGHEST_SN");
++  rlc_poll_highest_sn = value != NULL && strcmp(value, "1") == 0;
++}
++
++static int rlc_poll_highest_enabled(void)
++{
++  pthread_once(&rlc_poll_strategy_once, rlc_poll_strategy_init);
++  return rlc_poll_highest_sn;
++}
+ 
+ /* for a given SDU/SDU segment, computes the corresponding PDU header size */
+ static int compute_pdu_header_size(nr_rlc_entity_am_t *entity,
+@@ -1892,17 +1913,32 @@
+   if (!check_poll_after_pdu_assembly(entity))
+     return;
+ 
+-  /* retransmit the SDU at the head of wait list, this is the case
+-   * "consider any RLC SDU which has not been positively acknowledged for
+-   * retransmission" of 36.322 5.3.3.4.
+-   * We don't search for the highest SN, it's simpler to just take the head
+-   * of wait list. This can be changed if needed.
++  /* 38.322 5.3.3.4 permits any unacknowledged SDU. Default preserves
++   * the original head choice; opt-in chooses highest outstanding wait SN.
++   * Compare modulo tx_next_ack, never the raw SN integer. Keep the FIRST
++   * segment of that SN so the existing loop moves every waiting segment.
++   * This may be below tx_next-1 if that last submitted SN was already ACKed.
+    */
++  nr_rlc_sdu_segment_t **wait_link = &entity->wait_list;
++  nr_rlc_sdu_segment_t *wait_prev = NULL;
+   cur = entity->wait_list;
+-
+-  /* todo: do we need to for check cur == NULL?
+-   * It seems that no, the wait list should not be empty here, but not sure.
+-   */
++  if (rlc_poll_highest_enabled()) {
++    /* Empty wait is possible when a stalled window has only retx segments.
++     * force_poll remains set for the next normally generated data PDU.
++     * Do not dereference NULL or fabricate an outstanding SDU.
++     */
++    if (cur == NULL)
++      return;
++    nr_rlc_sdu_segment_t *prev = cur;
++    for (nr_rlc_sdu_segment_t *p = cur->next; p != NULL; p = p->next) {
++      if (sn_compare_tx(entity, p->sdu->sn, cur->sdu->sn) > 0) {
++        cur = p;
++        wait_link = &prev->next;
++        wait_prev = prev;
++      }
++      prev = p;
++    }
++  }
+ 
+   /* increase retx count. Don't care about segmentation, so maybe we
+    * increase too much.
+@@ -1916,9 +1952,9 @@
+    * SDU segments with the retransmit SN in the wait list.
+    */
+   do {
+-    entity->wait_list = cur->next;
+-    if (entity->wait_list == NULL)
+-       entity->wait_end = NULL;
++    *wait_link = cur->next;
++    if (entity->wait_end == cur)
++      entity->wait_end = wait_prev;
+ 
+     /* update buffer status */
+     entity->common.bstatus.retx_size += compute_pdu_header_size(entity, cur)
+@@ -1931,7 +1967,7 @@
+     entity->retransmit_list = nr_rlc_tx_sdu_segment_list_add(entity,
+                                   entity->retransmit_list, cur);
+ 
+-    cur = entity->wait_list;
++    cur = *wait_link;
+   } while (cur != NULL && cur->sdu->sn == retransmit_sn);
+ 
+   /* report max RETX reached for all retx_count >= max_retx_threshold

@@ -1,0 +1,27 @@
+--- a/run_communication_profile.py
++++ b/run_communication_profile.py
+@@ -193,6 +193,7 @@
+     return {'case':args.case,'valid_full_window':valid,'direction':args.direction,'congestion':args.congestion,
+             'prach_digital_reference':getattr(args,'prach_linear_amp',None),
+             'dl_mcs_ceiling':getattr(args,'mcs_ceiling',19),
++            'pdcp_reordering_ms':getattr(args,'pdcp_reordering_ms',100),
+             'gnb_rx_burst_limit':getattr(args,'gnb_rx_burst_limit',64),
+             'gnb_rx_burst_final_verified':burst_verified if burst_limit!=64 else None,
+             'fo_phase_continuous':getattr(args,'fo_phase_continuous',False),
+@@ -229,6 +230,7 @@
+     p.add_argument('--gnb-ul-outcome-diag',action='store_true')
+     p.add_argument('--gnb-chest-freq',type=int,choices=[0,1])
+     p.add_argument('--gnb-ldpc-iterations',type=int,choices=[8,16])
++    p.add_argument('--pdcp-reordering-ms',type=int,choices=[100,200],default=100,help='Explicit PDCP reordering timer; 200ms permits longer gap waiting and is reported separately')
+     p.add_argument('--rlc-poll-stage',help='Explicit registered stage; UL diagnostic selects its sealed stage if omitted')
+     p.add_argument('--outage-seconds',type=int,choices=range(10,61),default=30)
+     p.add_argument('--dry-run',action='store_true')
+@@ -248,7 +250,7 @@
+           '--fixed-rx-shift','1','--software-fo','--ldpc-input-shift','0',
+           '--mcs-ceiling',str(a.mcs_ceiling),'--tx-backoff','26','--streams','1',
+           '--gnb-rx-burst-limit',str(a.gnb_rx_burst_limit),
+-          '--pdcp-reordering-ms','100',
++          '--pdcp-reordering-ms',str(a.pdcp_reordering_ms),
+           '--rlc-poll-stage',a.rlc_poll_stage,'--rlc-poll-highest',
+           '--seconds',str(a.seconds),'--congestion',a.congestion,'--direction',a.direction]
+     if a.recovery_cycles:args+=['--recovery-cycles',str(a.recovery_cycles),'--outage-seconds',str(a.outage_seconds)]

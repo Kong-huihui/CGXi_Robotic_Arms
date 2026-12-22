@@ -1,0 +1,34 @@
+{
+  "checked_utc": "2026-11-23T09:30:15.385582+00:00",
+  "profile": "so101_targeted_twoal8",
+  "profile_sha256": "51aa535de6fb06cb542c97cca7b174fad382520df84e0f7f2053da7aa597a46c",
+  "hosts": {
+    "gnb": {
+      "verified_files": 11,
+      "expected_files": 11,
+      "mismatches": [],
+      "processes_absent": {
+        "nr-softmodem": true,
+        "nr-uesoftmodem": true,
+        "iperf3": true
+      },
+      "radio_supervisors": [],
+      "default_tcp_congestion": "cubic"
+    },
+    "ue": {
+      "verified_files": 19,
+      "expected_files": 19,
+      "mismatches": [],
+      "processes_absent": {
+        "nr-softmodem": true,
+        "nr-uesoftmodem": true,
+        "iperf3": true
+      },
+      "radio_supervisors": [],
+      "default_tcp_congestion": "cubic"
+    }
+  },
+  "workspace_tdd_restored": true,
+  "passed": true,
+  "scope": "File identity and stopped processes after the bounded experiment"
+}

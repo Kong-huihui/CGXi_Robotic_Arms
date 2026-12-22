@@ -1,0 +1,62 @@
+--- a/openair1/PHY/NR_UE_TRANSPORT/nr_dlsch_decoding.c
++++ b/openair1/PHY/NR_UE_TRANSPORT/nr_dlsch_decoding.c
+@@ -83,6 +83,15 @@
+   AssertFatal(dmrs_Type == 0 || dmrs_Type == 1, "Illegal dmrs_type %d\n", dmrs_Type);
+   fapi_nr_dl_cw_info_t *cw_info = &dlsch->cw_info;
+   NR_DL_UE_HARQ_t *harq_process = &phy_vars_ue->dl_harq_processes[cw_idx][dlsch_config->harq_process_nbr];
++  /* Optional bounded diagnostics distinguish a missed first transmission from
++   * normal soft combining and retransmission after an earlier successful TB. */
++  static _Thread_local int harq_diag_enabled = -1;
++  static _Thread_local unsigned harq_diag_zero_reports;
++  if (harq_diag_enabled < 0)
++    harq_diag_enabled = getenv("OAI_HARQ_DIAG") != NULL;
++  const int diag_first_rx_before = harq_process->first_rx;
++  const int diag_round_before = harq_process->DLround;
++  const int diag_previous_decode_success = harq_process->decodeResult;
+   LOG_D(PHY, "Round %d RV idx %d\n", harq_process->DLround, cw_info->rv);
+   uint8_t nb_re_dmrs;
+   if (dmrs_Type == NFAPI_NR_DMRS_TYPE1)
+@@ -285,6 +294,43 @@
+       while (b[i] == 0 && i < sz)
+         i++;
+       if (i == sz) {
++        if (harq_diag_enabled && harq_diag_zero_reports++ < 4) {
++          int llr_pos = 0, llr_neg = 0, d_sys_nz = 0, d_parity_nz = 0, d_peak = 0;
++          for (int j = 0; j < G; ++j) {
++            llr_pos += dlsch_llr[j] > 0;
++            llr_neg += dlsch_llr[j] < 0;
++          }
++          /* First code block, after puncturing the first 2Z systematic bits. */
++          const int sys_len = (TB_parameters.BG == 1 ? 20 : 8) * TB_parameters.Z;
++          int ncb = (TB_parameters.BG == 1 ? 66 : 50) * TB_parameters.Z;
++          if (TB_parameters.tbslbrm && TB_parameters.C > 0) {
++            const int nref = 3 * TB_parameters.tbslbrm / (2 * TB_parameters.C);
++            if (nref < ncb) ncb = nref;
++          }
++          for (int j = 0; j < ncb; ++j) {
++            int v = TB_parameters.d[j];
++            int av = v < 0 ? -v : v;
++            d_peak = av > d_peak ? av : d_peak;
++            if (j < sys_len) d_sys_nz += v != 0;
++            else d_parity_nz += v != 0;
++          }
++          const int context_changed = diag_first_rx_before != harq_process->first_rx
++                                      || diag_round_before != harq_process->DLround
++                                      || TB_parameters.C != harq_process->C
++                                      || TB_parameters.K != harq_process->K
++                                      || TB_parameters.Z != harq_process->Z;
++          LOG_I(PHY,
++                "OAI_HARQ_DIAG zero frame=%d slot=%d pid=%d cw=%d rv=%d new=%d first=%d round=%d prev_ok=%d "
++                "C=%d K=%d Z=%d F=%d BG=%d G=%d E=%d R=%d E2=%d R2=%d first_E2=%d "
++                "llr_pos=%d llr_neg=%d Ncb=%d sys_len=%d d_sys_nz=%d d_parity_nz=%d d_peak=%d context_changed=%d\n",
++                proc->frame_rx, proc->nr_slot_rx, harq_pid, cw_idx, cw_info->rv,
++                cw_info->new_data_indicator, diag_first_rx_before, diag_round_before,
++                diag_previous_decode_success, TB_parameters.C, TB_parameters.K,
++                TB_parameters.Z, TB_parameters.F, TB_parameters.BG, G,
++                TB_parameters.E, TB_parameters.R, TB_parameters.E2, TB_parameters.R2,
++                TB_parameters.first_rE2, llr_pos, llr_neg, ncb, sys_len, d_sys_nz, d_parity_nz, d_peak,
++                context_changed);
++        }
+         if (diag_enabled && diag_zero_reports++ < 12)
+           dpdkrf_llr_diagnostic("zero_pdu",dlsch_llr,G,proc->frame_rx,proc->nr_slot_rx,
+                                cw_info->mcs,cw_info->qamModOrder,cw_info->rv,diag_us);

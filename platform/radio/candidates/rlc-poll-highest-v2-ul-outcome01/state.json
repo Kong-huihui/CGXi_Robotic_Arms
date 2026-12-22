@@ -1,0 +1,22 @@
+{
+  "phase": "complete",
+  "stage": "/home/yuzhuo/fix_oran/hardware_migration_20261113/candidates/rlc-poll-highest-v2-ul-outcome01",
+  "source_sha256": "c7e79155c61ef553df607765331eea2de2ba0dc13ea71732838fcef20a82e8e4",
+  "main_sha256": "c797f8bf48e1a108627fc765f1d39b7e58df73d1cac9074d77a1a521598efb43",
+  "current": {
+    "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/nr-softmodem": {
+      "sha256": "c797f8bf48e1a108627fc765f1d39b7e58df73d1cac9074d77a1a521598efb43",
+      "size": 31081144,
+      "mode": 493,
+      "uid": 1001,
+      "gid": 1001,
+      "mtime_ns": 1794817245526629313
+    }
+  },
+  "parent_stage": "/home/yuzhuo/fix_oran/hardware_migration_20261113/candidates/rlc-poll-highest-v2-initial",
+  "parent_stage_sha256": "c4358c8e76aa079b5e12b3d2d4d01546335da08f0877439a697233f8d083beae",
+  "diagnostic_build_receipt": "/home/yuzhuo/fix_oran/hardware_migration_20261113/private/gnb-ul-outcome-20261116T082042/built-manifest.json",
+  "diagnostic_default": "OFF",
+  "rf_restart_forbidden": false,
+  "scope": "Original RLC unchanged; isolated UL outcome metadata-only candidate"
+}

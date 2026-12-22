@@ -1,0 +1,413 @@
+{
+  "method": "Offline site-PCI 0 only, contiguous 20 ms with no wrapping; 5 frequency hypotheses, 8 paired PSS/SSS peaks each and the top 3 DMRS candidates decoded per offset. Negative control from the first 20 ms of a nonconstant recording with the owned gNB stopped. No effect on deployed receiver.",
+  "cases": {
+    "lat38_onlinebuf": {
+      "complex_rms": 138.68077896275133,
+      "input_20ms_sha256": "d60d47a25cd0f680878412306dfb3d81bdd2a00c91719383210ebd2dcd161e89",
+      "offsets": [
+        {
+          "offset_hz": 0,
+          "best_candidates": [
+            {
+              "sample": 1027208,
+              "ibar": 0,
+              "pilot_score": 0.4969607908078721,
+              "crc_pass": true,
+              "sfn_if_crc_pass": 632
+            },
+            {
+              "sample": 708217,
+              "ibar": 7,
+              "pilot_score": 0.0970267525255419,
+              "crc_pass": false,
+              "sfn_if_crc_pass": null
+            },
+            {
+              "sample": 1335130,
+              "ibar": 5,
+              "pilot_score": 0.06987146856674747,
+              "crc_pass": false,
+              "sfn_if_crc_pass": null
+            }
+          ]
+        },
+        {
+          "offset_hz": -15000,
+          "best_candidates": [
+            {
+              "sample": 1027207,
+              "ibar": 0,
+              "pilot_score": 0.30907536872458674,
+              "crc_pass": false,
+              "sfn_if_crc_pass": null
+            },
+            {
+              "sample": 54781,
+              "ibar": 0,
+              "pilot_score": 0.08794700317321986,
+              "crc_pass": false,
+              "sfn_if_crc_pass": null
+            },
+            {
+              "sample": 1248244,
+              "ibar": 0,
+              "pilot_score": 0.05747113723639067,
+              "crc_pass": false,
+              "sfn_if_crc_pass": null
+            }
+          ]
+        },
+        {
+          "offset_hz": 15000,
+          "best_candidates": [
+            {
+              "sample": 460311,
+              "ibar": 3,
+              "pilot_score": 0.09475466211644054,
+              "crc_pass": false,
+              "sfn_if_crc_pass": null
+            },
+            {
+              "sample": 832982,
+              "ibar": 1,
+              "pilot_score": 0.07085968920118292,
+              "crc_pass": false,
+              "sfn_if_crc_pass": null
+            },
+            {
+              "sample": 116810,
+              "ibar": 6,
+              "pilot_score": 0.06988844848647609,
+              "crc_pass": false,
+              "sfn_if_crc_pass": null
+            }
+          ]
+        },
+        {
+          "offset_hz": -30000,
+          "best_candidates": [
+            {
+              "sample": 206001,
+              "ibar": 7,
+              "pilot_score": 0.10007647139637349,
+              "crc_pass": false,
+              "sfn_if_crc_pass": null
+            },
+            {
+              "sample": 675667,
+              "ibar": 1,
+              "pilot_score": 0.056543496954483824,
+              "crc_pass": false,
+              "sfn_if_crc_pass": null
+            },
+            {
+              "sample": 2242323,
+              "ibar": 6,
+              "pilot_score": 0.05550373686532226,
+              "crc_pass": false,
+              "sfn_if_crc_pass": null
+            }
+          ]
+        },
+        {
+          "offset_hz": 30000,
+          "best_candidates": [
+            {
+              "sample": 657365,
+              "ibar": 2,
+              "pilot_score": 0.09865125245246979,
+              "crc_pass": false,
+              "sfn_if_crc_pass": null
+            },
+            {
+              "sample": 1524826,
+              "ibar": 0,
+              "pilot_score": 0.07634120899530546,
+              "crc_pass": false,
+              "sfn_if_crc_pass": null
+            },
+            {
+              "sample": 1468548,
+              "ibar": 2,
+              "pilot_score": 0.07264086101901315,
+              "crc_pass": false,
+              "sfn_if_crc_pass": null
+            }
+          ]
+        }
+      ]
+    },
+    "lat56_onlinebuf": {
+      "complex_rms": 117.63970456791371,
+      "input_20ms_sha256": "5d6b4861bd8dca19e621e6c4e9fd3b75f0bf517b6bc6a83b8a19a2467ddf333c",
+      "offsets": [
+        {
+          "offset_hz": 0,
+          "best_candidates": [
+            {
+              "sample": 254147,
+              "ibar": 0,
+              "pilot_score": 0.11567751650045625,
+              "crc_pass": false,
+              "sfn_if_crc_pass": null
+            },
+            {
+              "sample": 1094911,
+              "ibar": 2,
+              "pilot_score": 0.09077640178298672,
+              "crc_pass": false,
+              "sfn_if_crc_pass": null
+            },
+            {
+              "sample": 1327719,
+              "ibar": 4,
+              "pilot_score": 0.06194915695421608,
+              "crc_pass": false,
+              "sfn_if_crc_pass": null
+            }
+          ]
+        },
+        {
+          "offset_hz": -15000,
+          "best_candidates": [
+            {
+              "sample": 589487,
+              "ibar": 2,
+              "pilot_score": 0.09012493277637999,
+              "crc_pass": false,
+              "sfn_if_crc_pass": null
+            },
+            {
+              "sample": 644719,
+              "ibar": 6,
+              "pilot_score": 0.0710158801671445,
+              "crc_pass": false,
+              "sfn_if_crc_pass": null
+            },
+            {
+              "sample": 926523,
+              "ibar": 7,
+              "pilot_score": 0.06957717546123089,
+              "crc_pass": false,
+              "sfn_if_crc_pass": null
+            }
+          ]
+        },
+        {
+          "offset_hz": 15000,
+          "best_candidates": [
+            {
+              "sample": 1221080,
+              "ibar": 5,
+              "pilot_score": 0.12848817596202117,
+              "crc_pass": false,
+              "sfn_if_crc_pass": null
+            },
+            {
+              "sample": 812262,
+              "ibar": 2,
+              "pilot_score": 0.10661600659544283,
+              "crc_pass": false,
+              "sfn_if_crc_pass": null
+            },
+            {
+              "sample": 1128383,
+              "ibar": 7,
+              "pilot_score": 0.06477107232507674,
+              "crc_pass": false,
+              "sfn_if_crc_pass": null
+            }
+          ]
+        },
+        {
+          "offset_hz": -30000,
+          "best_candidates": [
+            {
+              "sample": 678631,
+              "ibar": 2,
+              "pilot_score": 0.09005506623902367,
+              "crc_pass": false,
+              "sfn_if_crc_pass": null
+            },
+            {
+              "sample": 41994,
+              "ibar": 5,
+              "pilot_score": 0.049791215367091524,
+              "crc_pass": false,
+              "sfn_if_crc_pass": null
+            },
+            {
+              "sample": 1989218,
+              "ibar": 1,
+              "pilot_score": 0.04439459772670894,
+              "crc_pass": false,
+              "sfn_if_crc_pass": null
+            }
+          ]
+        },
+        {
+          "offset_hz": 30000,
+          "best_candidates": [
+            {
+              "sample": 1242236,
+              "ibar": 3,
+              "pilot_score": 0.08527205045794223,
+              "crc_pass": false,
+              "sfn_if_crc_pass": null
+            },
+            {
+              "sample": 1675127,
+              "ibar": 5,
+              "pilot_score": 0.060038942840091265,
+              "crc_pass": false,
+              "sfn_if_crc_pass": null
+            },
+            {
+              "sample": 741176,
+              "ibar": 6,
+              "pilot_score": 0.04816973428145704,
+              "crc_pass": false,
+              "sfn_if_crc_pass": null
+            }
+          ]
+        }
+      ]
+    },
+    "lat32_post_background": {
+      "complex_rms": 48.34643927850835,
+      "input_20ms_sha256": "7932c8c3d7f2c129f5b3acfaa787b580a2e8cdeff24fe55e930cd68e426e6eda",
+      "offsets": [
+        {
+          "offset_hz": 0,
+          "best_candidates": [
+            {
+              "sample": 1688561,
+              "ibar": 0,
+              "pilot_score": 0.0677165408433604,
+              "crc_pass": false,
+              "sfn_if_crc_pass": null
+            },
+            {
+              "sample": 591095,
+              "ibar": 6,
+              "pilot_score": 0.05575464235605837,
+              "crc_pass": false,
+              "sfn_if_crc_pass": null
+            },
+            {
+              "sample": 1422287,
+              "ibar": 2,
+              "pilot_score": 0.04550059949717778,
+              "crc_pass": false,
+              "sfn_if_crc_pass": null
+            }
+          ]
+        },
+        {
+          "offset_hz": -15000,
+          "best_candidates": [
+            {
+              "sample": 2243512,
+              "ibar": 0,
+              "pilot_score": 0.08824074230665697,
+              "crc_pass": false,
+              "sfn_if_crc_pass": null
+            },
+            {
+              "sample": 1843547,
+              "ibar": 6,
+              "pilot_score": 0.0660927679810835,
+              "crc_pass": false,
+              "sfn_if_crc_pass": null
+            },
+            {
+              "sample": 862116,
+              "ibar": 5,
+              "pilot_score": 0.06118125178806327,
+              "crc_pass": false,
+              "sfn_if_crc_pass": null
+            }
+          ]
+        },
+        {
+          "offset_hz": 15000,
+          "best_candidates": [
+            {
+              "sample": 1020724,
+              "ibar": 6,
+              "pilot_score": 0.07782430938356347,
+              "crc_pass": false,
+              "sfn_if_crc_pass": null
+            },
+            {
+              "sample": 2223989,
+              "ibar": 5,
+              "pilot_score": 0.06512119062772778,
+              "crc_pass": false,
+              "sfn_if_crc_pass": null
+            },
+            {
+              "sample": 1759085,
+              "ibar": 0,
+              "pilot_score": 0.05655715497136679,
+              "crc_pass": false,
+              "sfn_if_crc_pass": null
+            }
+          ]
+        },
+        {
+          "offset_hz": -30000,
+          "best_candidates": [
+            {
+              "sample": 1542059,
+              "ibar": 6,
+              "pilot_score": 0.11663799913778686,
+              "crc_pass": false,
+              "sfn_if_crc_pass": null
+            },
+            {
+              "sample": 852661,
+              "ibar": 0,
+              "pilot_score": 0.10156054340278253,
+              "crc_pass": false,
+              "sfn_if_crc_pass": null
+            },
+            {
+              "sample": 780774,
+              "ibar": 6,
+              "pilot_score": 0.08650959650651936,
+              "crc_pass": false,
+              "sfn_if_crc_pass": null
+            }
+          ]
+        },
+        {
+          "offset_hz": 30000,
+          "best_candidates": [
+            {
+              "sample": 1400041,
+              "ibar": 6,
+              "pilot_score": 0.06297694297711647,
+              "crc_pass": false,
+              "sfn_if_crc_pass": null
+            },
+            {
+              "sample": 2017109,
+              "ibar": 0,
+              "pilot_score": 0.0543017406280481,
+              "crc_pass": false,
+              "sfn_if_crc_pass": null
+            },
+            {
+              "sample": 783671,
+              "ibar": 4,
+              "pilot_score": 0.05191324843358867,
+              "crc_pass": false,
+              "sfn_if_crc_pass": null
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

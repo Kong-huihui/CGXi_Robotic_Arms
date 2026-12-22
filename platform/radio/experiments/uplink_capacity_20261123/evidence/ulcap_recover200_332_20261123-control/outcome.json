@@ -1,0 +1,2535 @@
+{
+  "case": "ulcap_recover200_332_20261123",
+  "started_unix": 1795425795.842746,
+  "measurement": "completed",
+  "cleanup": "owned_supervisors_exited",
+  "pre_rf_clock_calibration": {
+    "gnb": {
+      "selected": {
+        "host_ahead_seconds": -1.11265024,
+        "round_trip_seconds": 0.0215329,
+        "local_midpoint_unix": 1795425796.2588217
+      },
+      "samples": [
+        {
+          "host_ahead_seconds": -1.108417792,
+          "round_trip_seconds": 0.0303792,
+          "local_midpoint_unix": 1795425796.2108674
+        },
+        {
+          "host_ahead_seconds": -1.1127808,
+          "round_trip_seconds": 0.0219844,
+          "local_midpoint_unix": 1795425796.2370577
+        },
+        {
+          "host_ahead_seconds": -1.11265024,
+          "round_trip_seconds": 0.0215329,
+          "local_midpoint_unix": 1795425796.2588217
+        }
+      ]
+    },
+    "ue": {
+      "selected": {
+        "host_ahead_seconds": 167.703454464,
+        "round_trip_seconds": 0.0119736,
+        "local_midpoint_unix": 1795425796.3017383
+      },
+      "samples": [
+        {
+          "host_ahead_seconds": 167.703946496,
+          "round_trip_seconds": 0.0132176,
+          "local_midpoint_unix": 1795425796.2762113
+        },
+        {
+          "host_ahead_seconds": 167.7040512,
+          "round_trip_seconds": 0.0129223,
+          "local_midpoint_unix": 1795425796.2892857
+        },
+        {
+          "host_ahead_seconds": 167.703454464,
+          "round_trip_seconds": 0.0119736,
+          "local_midpoint_unix": 1795425796.3017383
+        }
+      ]
+    }
+  },
+  "upf_buffer": "restored_original_getter",
+  "recovery": {
+    "result": "evidence\\ulcap_recover200_332_20261123-recovery\\result.json",
+    "passed": true,
+    "completed_cycles": 1
+  },
+  "harq_collector_flush_seconds": 1.2,
+  "gnb_rx_burst_final": {
+    "limit": 64,
+    "passed": true,
+    "cases": {
+      "ulcap_recover200_332_20261123": {
+        "verified": true,
+        "errors": [],
+        "limit": 64,
+        "status": "verified",
+        "final_verification_required": false,
+        "configuration_line_observed": false,
+        "configuration_records": [],
+        "default64_evidence": "Sealed executable plus actual environment; driver emits no default CONFIG line",
+        "scope": "Selected upper bound for rte_eth_rx_burst; not measured batch sizes or FPGA on-time delivery",
+        "rx_digital_scale": {
+          "verified": true,
+          "shift": 3,
+          "initialization": [
+            [
+              "3",
+              "8"
+            ]
+          ],
+          "final": [
+            [
+              "3",
+              "42635",
+              "5238988800",
+              "0"
+            ]
+          ],
+          "clipping_free_final_required": true,
+          "scope": "Receiver numeric adaptation only; not RF gain or EVM"
+        },
+        "case": "ulcap_recover200_332_20261123",
+        "pid": 987583,
+        "start_ticks": 9926576,
+        "phase": "after_stop",
+        "live_binding_verified": true,
+        "log_prefix_verified": true,
+        "same_generation_stopped": true,
+        "log_identity": [
+          66310,
+          28711319
+        ],
+        "final_log_sha256": "94af9c14956340a6f02c678f8d0ceba2cde902c077053d979c0be80ae90eb07e",
+        "helper_sha256": "af3831bdb2d4fa7f5ceb3d209527ab90a5b3c86f313273d44316c99622d988d7",
+        "files": {
+          "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/nr-softmodem": "2910025cddd22730f58ff88e587890431d9bca48bd9355e0e90397b94a6c9612",
+          "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/liboai_dpdkrfdevif.so": "2f48671646ebc11118857f57bac33eb0193240b1405307e0f47ae0476e14b32c",
+          "/home/yuzhuo/fix_oran/hardware_migration_20261113/driver-source/OAI_IF/libdpdkrf.so": "997d6be5b3f6f84a9e776cdc97520996ba032d2471be9ff05aec643184c31bd8"
+        }
+      },
+      "ulcap_recover200_332_20261123-g1": {
+        "verified": true,
+        "errors": [],
+        "limit": 64,
+        "status": "verified",
+        "final_verification_required": false,
+        "configuration_line_observed": false,
+        "configuration_records": [],
+        "default64_evidence": "Sealed executable plus actual environment; driver emits no default CONFIG line",
+        "scope": "Selected upper bound for rte_eth_rx_burst; not measured batch sizes or FPGA on-time delivery",
+        "rx_digital_scale": {
+          "verified": true,
+          "shift": 3,
+          "initialization": [
+            [
+              "3",
+              "8"
+            ]
+          ],
+          "final": [
+            [
+              "3",
+              "183108",
+              "22500311040",
+              "0"
+            ]
+          ],
+          "clipping_free_final_required": true,
+          "scope": "Receiver numeric adaptation only; not RF gain or EVM"
+        },
+        "case": "ulcap_recover200_332_20261123-g1",
+        "pid": 987970,
+        "start_ticks": 9932577,
+        "phase": "after_stop",
+        "live_binding_verified": true,
+        "log_prefix_verified": true,
+        "same_generation_stopped": true,
+        "log_identity": [
+          66310,
+          28713134
+        ],
+        "final_log_sha256": "c97de8d05d83e6500cd614d6b4212ec605976c945676a4d726e92bf2560582a1",
+        "helper_sha256": "af3831bdb2d4fa7f5ceb3d209527ab90a5b3c86f313273d44316c99622d988d7",
+        "files": {
+          "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/nr-softmodem": "2910025cddd22730f58ff88e587890431d9bca48bd9355e0e90397b94a6c9612",
+          "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/liboai_dpdkrfdevif.so": "2f48671646ebc11118857f57bac33eb0193240b1405307e0f47ae0476e14b32c",
+          "/home/yuzhuo/fix_oran/hardware_migration_20261113/driver-source/OAI_IF/libdpdkrf.so": "997d6be5b3f6f84a9e776cdc97520996ba032d2471be9ff05aec643184c31bd8"
+        }
+      }
+    }
+  },
+  "gnb_ul_outcome_final": {
+    "passed": true,
+    "cases": {
+      "ulcap_recover200_332_20261123": {
+        "verified": true,
+        "case": "ulcap_recover200_332_20261123",
+        "live": {
+          "state_verified": true,
+          "configuration_verified": true,
+          "case": "ulcap_recover200_332_20261123",
+          "pid": 987583,
+          "start_ticks": 9926576,
+          "executable_sha256": "2910025cddd22730f58ff88e587890431d9bca48bd9355e0e90397b94a6c9612",
+          "actual_environment": {
+            "OAI_UL_OUTCOME_DIAG": "1"
+          },
+          "observed": {
+            "initialized": true,
+            "scope": "UL observation enabled; no CRC success/throughput claim",
+            "warmup_calls": 5000
+          },
+          "binding": {
+            "schema": 1,
+            "case": "ulcap_recover200_332_20261123",
+            "mode": "bounded-ul-outcome-v1",
+            "files": {
+              "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/nr-softmodem": "2910025cddd22730f58ff88e587890431d9bca48bd9355e0e90397b94a6c9612",
+              "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/openair2/LAYER2/NR_MAC_gNB/gNB_scheduler_ulsch.c": "85ebe6657a858334c107e31770c9aff9b29814d1153109e24fd411cc34720ae7",
+              "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/openair2/LAYER2/NR_MAC_gNB/oai_ul_outcome_diag.h": "be05797d798c9113fe417e8a98a122ae640db7659965b6ddbd52bd509204a949"
+            },
+            "helper_sha256": "d1c3f9e68cc45d92e13077ecf19e86755ecfd8ed2a3dc9ef013336bda9a7851e",
+            "log_path": "/home/yuzhuo/fix_oran/hardware_migration_20261113/private/ulcap_recover200_332_20261123/radio.log"
+          },
+          "log_identity": [
+            66310,
+            28711319
+          ],
+          "prefix_bytes": 37958,
+          "prefix_sha256": "91013c416858f550ac849fb6db7f77545654f2fee57c290e1fb2c4282350ddbb",
+          "shutdown_snapshot_required_for_bucket_analysis": true,
+          "cleanup_gate": false,
+          "ul_mcs_table_verification": {
+            "state_verified": true,
+            "binding": {
+              "expected_table_index": 0,
+              "schema": 1,
+              "case": "ulcap_recover200_332_20261123",
+              "role": "gnb",
+              "mode": "native-ul-table0-v1",
+              "helper_sha256": "7e3676721d3d9a9024df193be3bdeb4ea9b644a84b42e0baab38f770873b4dd6",
+              "main_sha256": "2910025cddd22730f58ff88e587890431d9bca48bd9355e0e90397b94a6c9612",
+              "config_path": "/home/yuzhuo/fix_oran/hardware_migration_20261113/private/ulcap_recover200_332_20261123/run.conf",
+              "config_sha256": "b7b31b91f82c8da34ec7bcaea2a195435309bb45451ea91c770d2745579a6638",
+              "force_UL256qam_off": 1,
+              "native_sources": {
+                "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/openair2/GNB_APP/gnb_config.c": "8532a4eb8c978be6bb7ed814225d46342ad1db70b785523c3ef337b8f94f5f71",
+                "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/openair2/GNB_APP/gnb_paramdef.h": "6db3f5dbf52382b0f613328ba40bfaf6cb1bfc4dde9c7f196dfb948dc54500cd",
+                "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/openair2/LAYER2/NR_MAC_gNB/nr_radio_config.c": "b3667aabc279c4af3ddbe1b18760f2b90e1a9ac4754b692f7c924039eafbcaa6",
+                "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/openair2/LAYER2/NR_MAC_COMMON/nr_mac_common.c": "8b765c9436a48882b57940eae1da82fa80f471e1ac8553bae5b3e699e5b63e7d"
+              }
+            },
+            "observed": {
+              "state_verified": true,
+              "actual_ul_table": 0,
+              "periodic_records": 3,
+              "rntis": [
+                50792
+              ],
+              "scope": "Native UL-specific MCS(table) print; not DL modulation or forced MCS proof"
+            },
+            "post_pdu": {
+              "state_verified": true,
+              "actual_ul_table": 0,
+              "periodic_records": 1,
+              "rntis": [
+                50792
+              ],
+              "scope": "Native UL-specific MCS(table) print; not DL modulation or forced MCS proof",
+              "after_pdu_gate_offset": 36110,
+              "new_periodic_records": 1
+            }
+          }
+        },
+        "final": {
+          "snapshot_present": true,
+          "calls": 707,
+          "invalid": 0,
+          "failures_saved": 0,
+          "successes_saved": 0,
+          "buckets": [
+            {
+              "window": "all",
+              "parity": 0,
+              "slot": 4,
+              "round": 0,
+              "ok": 5,
+              "fail": 0,
+              "dtx": 0
+            },
+            {
+              "window": "all",
+              "parity": 0,
+              "slot": 5,
+              "round": 0,
+              "ok": 218,
+              "fail": 35,
+              "dtx": 0
+            },
+            {
+              "window": "all",
+              "parity": 0,
+              "slot": 6,
+              "round": 0,
+              "ok": 9,
+              "fail": 0,
+              "dtx": 0
+            },
+            {
+              "window": "all",
+              "parity": 0,
+              "slot": 7,
+              "round": 0,
+              "ok": 6,
+              "fail": 0,
+              "dtx": 0
+            },
+            {
+              "window": "all",
+              "parity": 0,
+              "slot": 8,
+              "round": 0,
+              "ok": 6,
+              "fail": 0,
+              "dtx": 0
+            },
+            {
+              "window": "all",
+              "parity": 0,
+              "slot": 14,
+              "round": 0,
+              "ok": 6,
+              "fail": 0,
+              "dtx": 0
+            },
+            {
+              "window": "all",
+              "parity": 0,
+              "slot": 15,
+              "round": 0,
+              "ok": 12,
+              "fail": 0,
+              "dtx": 0
+            },
+            {
+              "window": "all",
+              "parity": 0,
+              "slot": 16,
+              "round": 0,
+              "ok": 12,
+              "fail": 0,
+              "dtx": 0
+            },
+            {
+              "window": "all",
+              "parity": 0,
+              "slot": 16,
+              "round": 1,
+              "ok": 35,
+              "fail": 0,
+              "dtx": 0
+            },
+            {
+              "window": "all",
+              "parity": 0,
+              "slot": 17,
+              "round": 0,
+              "ok": 6,
+              "fail": 0,
+              "dtx": 0
+            },
+            {
+              "window": "all",
+              "parity": 0,
+              "slot": 18,
+              "round": 0,
+              "ok": 6,
+              "fail": 0,
+              "dtx": 0
+            },
+            {
+              "window": "all",
+              "parity": 1,
+              "slot": 4,
+              "round": 0,
+              "ok": 6,
+              "fail": 0,
+              "dtx": 0
+            },
+            {
+              "window": "all",
+              "parity": 1,
+              "slot": 5,
+              "round": 0,
+              "ok": 230,
+              "fail": 23,
+              "dtx": 0
+            },
+            {
+              "window": "all",
+              "parity": 1,
+              "slot": 6,
+              "round": 0,
+              "ok": 10,
+              "fail": 0,
+              "dtx": 0
+            },
+            {
+              "window": "all",
+              "parity": 1,
+              "slot": 7,
+              "round": 0,
+              "ok": 7,
+              "fail": 0,
+              "dtx": 0
+            },
+            {
+              "window": "all",
+              "parity": 1,
+              "slot": 8,
+              "round": 0,
+              "ok": 6,
+              "fail": 0,
+              "dtx": 0
+            },
+            {
+              "window": "all",
+              "parity": 1,
+              "slot": 14,
+              "round": 0,
+              "ok": 6,
+              "fail": 0,
+              "dtx": 0
+            },
+            {
+              "window": "all",
+              "parity": 1,
+              "slot": 15,
+              "round": 0,
+              "ok": 14,
+              "fail": 0,
+              "dtx": 0
+            },
+            {
+              "window": "all",
+              "parity": 1,
+              "slot": 16,
+              "round": 0,
+              "ok": 12,
+              "fail": 0,
+              "dtx": 0
+            },
+            {
+              "window": "all",
+              "parity": 1,
+              "slot": 16,
+              "round": 1,
+              "ok": 23,
+              "fail": 0,
+              "dtx": 0
+            },
+            {
+              "window": "all",
+              "parity": 1,
+              "slot": 17,
+              "round": 0,
+              "ok": 7,
+              "fail": 0,
+              "dtx": 0
+            },
+            {
+              "window": "all",
+              "parity": 1,
+              "slot": 18,
+              "round": 0,
+              "ok": 7,
+              "fail": 0,
+              "dtx": 0
+            }
+          ],
+          "totals": {
+            "all": {
+              "ok": 649,
+              "fail": 58,
+              "dtx": 0
+            },
+            "after5000": {
+              "ok": 0,
+              "fail": 0,
+              "dtx": 0
+            }
+          },
+          "aggregate_snapshot_coherent": true,
+          "scope": "Atomic fields sampled at shutdown; not guaranteed simultaneous. No payload is parsed.",
+          "cleanup_gate": false,
+          "performance_acceptance_gate": false,
+          "case": "ulcap_recover200_332_20261123",
+          "log_sha256": "94af9c14956340a6f02c678f8d0ceba2cde902c077053d979c0be80ae90eb07e",
+          "live_identity_verified": true,
+          "ul_mcs_table_verification": {
+            "verified": true,
+            "binding": {
+              "expected_table_index": 0,
+              "schema": 1,
+              "case": "ulcap_recover200_332_20261123",
+              "role": "gnb",
+              "mode": "native-ul-table0-v1",
+              "helper_sha256": "7e3676721d3d9a9024df193be3bdeb4ea9b644a84b42e0baab38f770873b4dd6",
+              "main_sha256": "2910025cddd22730f58ff88e587890431d9bca48bd9355e0e90397b94a6c9612",
+              "config_path": "/home/yuzhuo/fix_oran/hardware_migration_20261113/private/ulcap_recover200_332_20261123/run.conf",
+              "config_sha256": "b7b31b91f82c8da34ec7bcaea2a195435309bb45451ea91c770d2745579a6638",
+              "force_UL256qam_off": 1,
+              "native_sources": {
+                "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/openair2/GNB_APP/gnb_config.c": "8532a4eb8c978be6bb7ed814225d46342ad1db70b785523c3ef337b8f94f5f71",
+                "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/openair2/GNB_APP/gnb_paramdef.h": "6db3f5dbf52382b0f613328ba40bfaf6cb1bfc4dde9c7f196dfb948dc54500cd",
+                "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/openair2/LAYER2/NR_MAC_gNB/nr_radio_config.c": "b3667aabc279c4af3ddbe1b18760f2b90e1a9ac4754b692f7c924039eafbcaa6",
+                "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/openair2/LAYER2/NR_MAC_COMMON/nr_mac_common.c": "8b765c9436a48882b57940eae1da82fa80f471e1ac8553bae5b3e699e5b63e7d"
+              }
+            },
+            "observed": {
+              "state_verified": true,
+              "actual_ul_table": 0,
+              "periodic_records": 4,
+              "rntis": [
+                50792
+              ],
+              "scope": "Native UL-specific MCS(table) print; not DL modulation or forced MCS proof"
+            }
+          }
+        }
+      },
+      "ulcap_recover200_332_20261123-g1": {
+        "verified": true,
+        "case": "ulcap_recover200_332_20261123-g1",
+        "live": {
+          "state_verified": true,
+          "configuration_verified": true,
+          "case": "ulcap_recover200_332_20261123-g1",
+          "pid": 987970,
+          "start_ticks": 9932577,
+          "executable_sha256": "2910025cddd22730f58ff88e587890431d9bca48bd9355e0e90397b94a6c9612",
+          "actual_environment": {
+            "OAI_UL_OUTCOME_DIAG": "1"
+          },
+          "observed": {
+            "initialized": true,
+            "scope": "UL observation enabled; no CRC success/throughput claim",
+            "warmup_calls": 5000
+          },
+          "binding": {
+            "schema": 1,
+            "case": "ulcap_recover200_332_20261123-g1",
+            "mode": "bounded-ul-outcome-v1",
+            "files": {
+              "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/nr-softmodem": "2910025cddd22730f58ff88e587890431d9bca48bd9355e0e90397b94a6c9612",
+              "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/openair2/LAYER2/NR_MAC_gNB/gNB_scheduler_ulsch.c": "85ebe6657a858334c107e31770c9aff9b29814d1153109e24fd411cc34720ae7",
+              "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/openair2/LAYER2/NR_MAC_gNB/oai_ul_outcome_diag.h": "be05797d798c9113fe417e8a98a122ae640db7659965b6ddbd52bd509204a949"
+            },
+            "helper_sha256": "d1c3f9e68cc45d92e13077ecf19e86755ecfd8ed2a3dc9ef013336bda9a7851e",
+            "log_path": "/home/yuzhuo/fix_oran/hardware_migration_20261113/private/ulcap_recover200_332_20261123-g1/radio.log"
+          },
+          "log_identity": [
+            66310,
+            28713134
+          ],
+          "prefix_bytes": 30073,
+          "prefix_sha256": "1f7fc87250300f7514daf1532d007bd2b34f3c808c56591226ee491f5be135f0",
+          "shutdown_snapshot_required_for_bucket_analysis": true,
+          "cleanup_gate": false,
+          "ul_mcs_table_verification": {
+            "state_verified": true,
+            "binding": {
+              "expected_table_index": 0,
+              "schema": 1,
+              "case": "ulcap_recover200_332_20261123-g1",
+              "role": "gnb",
+              "mode": "native-ul-table0-v1",
+              "helper_sha256": "7e3676721d3d9a9024df193be3bdeb4ea9b644a84b42e0baab38f770873b4dd6",
+              "main_sha256": "2910025cddd22730f58ff88e587890431d9bca48bd9355e0e90397b94a6c9612",
+              "config_path": "/home/yuzhuo/fix_oran/hardware_migration_20261113/private/ulcap_recover200_332_20261123-g1/run.conf",
+              "config_sha256": "b7b31b91f82c8da34ec7bcaea2a195435309bb45451ea91c770d2745579a6638",
+              "force_UL256qam_off": 1,
+              "native_sources": {
+                "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/openair2/GNB_APP/gnb_config.c": "8532a4eb8c978be6bb7ed814225d46342ad1db70b785523c3ef337b8f94f5f71",
+                "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/openair2/GNB_APP/gnb_paramdef.h": "6db3f5dbf52382b0f613328ba40bfaf6cb1bfc4dde9c7f196dfb948dc54500cd",
+                "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/openair2/LAYER2/NR_MAC_gNB/nr_radio_config.c": "b3667aabc279c4af3ddbe1b18760f2b90e1a9ac4754b692f7c924039eafbcaa6",
+                "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/openair2/LAYER2/NR_MAC_COMMON/nr_mac_common.c": "8b765c9436a48882b57940eae1da82fa80f471e1ac8553bae5b3e699e5b63e7d"
+              }
+            },
+            "observed": {
+              "state_verified": true,
+              "actual_ul_table": 0,
+              "periodic_records": 3,
+              "rntis": [
+                55224
+              ],
+              "scope": "Native UL-specific MCS(table) print; not DL modulation or forced MCS proof"
+            },
+            "post_pdu": {
+              "state_verified": true,
+              "actual_ul_table": 0,
+              "periodic_records": 1,
+              "rntis": [
+                55224
+              ],
+              "scope": "Native UL-specific MCS(table) print; not DL modulation or forced MCS proof",
+              "after_pdu_gate_offset": 28707,
+              "new_periodic_records": 1
+            }
+          }
+        },
+        "final": {
+          "snapshot_present": true,
+          "calls": 80635,
+          "invalid": 0,
+          "failures_saved": 100,
+          "successes_saved": 24,
+          "buckets": [
+            {
+              "window": "all",
+              "parity": 0,
+              "slot": 4,
+              "round": 0,
+              "ok": 921,
+              "fail": 12,
+              "dtx": 1
+            },
+            {
+              "window": "all",
+              "parity": 0,
+              "slot": 4,
+              "round": 1,
+              "ok": 1,
+              "fail": 0,
+              "dtx": 0
+            },
+            {
+              "window": "all",
+              "parity": 0,
+              "slot": 4,
+              "round": 2,
+              "ok": 1,
+              "fail": 0,
+              "dtx": 0
+            },
+            {
+              "window": "all",
+              "parity": 0,
+              "slot": 4,
+              "round": 3,
+              "ok": 1,
+              "fail": 0,
+              "dtx": 0
+            },
+            {
+              "window": "all",
+              "parity": 0,
+              "slot": 5,
+              "round": 0,
+              "ok": 1226,
+              "fail": 648,
+              "dtx": 155
+            },
+            {
+              "window": "all",
+              "parity": 0,
+              "slot": 5,
+              "round": 1,
+              "ok": 135,
+              "fail": 214,
+              "dtx": 11
+            },
+            {
+              "window": "all",
+              "parity": 0,
+              "slot": 5,
+              "round": 2,
+              "ok": 850,
+              "fail": 643,
+              "dtx": 52
+            },
+            {
+              "window": "all",
+              "parity": 0,
+              "slot": 5,
+              "round": 3,
+              "ok": 66,
+              "fail": 63,
+              "dtx": 5
+            },
+            {
+              "window": "all",
+              "parity": 0,
+              "slot": 6,
+              "round": 0,
+              "ok": 359,
+              "fail": 1804,
+              "dtx": 904
+            },
+            {
+              "window": "all",
+              "parity": 0,
+              "slot": 6,
+              "round": 1,
+              "ok": 51,
+              "fail": 218,
+              "dtx": 86
+            },
+            {
+              "window": "all",
+              "parity": 0,
+              "slot": 6,
+              "round": 2,
+              "ok": 240,
+              "fail": 1054,
+              "dtx": 381
+            },
+            {
+              "window": "all",
+              "parity": 0,
+              "slot": 6,
+              "round": 3,
+              "ok": 21,
+              "fail": 114,
+              "dtx": 57
+            },
+            {
+              "window": "all",
+              "parity": 0,
+              "slot": 7,
+              "round": 0,
+              "ok": 372,
+              "fail": 707,
+              "dtx": 314
+            },
+            {
+              "window": "all",
+              "parity": 0,
+              "slot": 7,
+              "round": 1,
+              "ok": 173,
+              "fail": 1594,
+              "dtx": 439
+            },
+            {
+              "window": "all",
+              "parity": 0,
+              "slot": 7,
+              "round": 2,
+              "ok": 134,
+              "fail": 342,
+              "dtx": 85
+            },
+            {
+              "window": "all",
+              "parity": 0,
+              "slot": 7,
+              "round": 3,
+              "ok": 60,
+              "fail": 493,
+              "dtx": 126
+            },
+            {
+              "window": "all",
+              "parity": 0,
+              "slot": 8,
+              "round": 0,
+              "ok": 883,
+              "fail": 15,
+              "dtx": 1
+            },
+            {
+              "window": "all",
+              "parity": 0,
+              "slot": 8,
+              "round": 1,
+              "ok": 1119,
+              "fail": 1399,
+              "dtx": 7
+            },
+            {
+              "window": "all",
+              "parity": 0,
+              "slot": 8,
+              "round": 2,
+              "ok": 194,
+              "fail": 30,
+              "dtx": 1
+            },
+            {
+              "window": "all",
+              "parity": 0,
+              "slot": 8,
+              "round": 3,
+              "ok": 88,
+              "fail": 72,
+              "dtx": 0
+            },
+            {
+              "window": "all",
+              "parity": 0,
+              "slot": 9,
+              "round": 0,
+              "ok": 1683,
+              "fail": 7,
+              "dtx": 2
+            },
+            {
+              "window": "all",
+              "parity": 0,
+              "slot": 9,
+              "round": 1,
+              "ok": 355,
+              "fail": 343,
+              "dtx": 1
+            },
+            {
+              "window": "all",
+              "parity": 0,
+              "slot": 9,
+              "round": 2,
+              "ok": 738,
+              "fail": 279,
+              "dtx": 2
+            },
+            {
+              "window": "all",
+              "parity": 0,
+              "slot": 9,
+              "round": 3,
+              "ok": 27,
+              "fail": 19,
+              "dtx": 0
+            },
+            {
+              "window": "all",
+              "parity": 0,
+              "slot": 14,
+              "round": 0,
+              "ok": 1756,
+              "fail": 18,
+              "dtx": 0
+            },
+            {
+              "window": "all",
+              "parity": 0,
+              "slot": 14,
+              "round": 1,
+              "ok": 1,
+              "fail": 0,
+              "dtx": 0
+            },
+            {
+              "window": "all",
+              "parity": 0,
+              "slot": 14,
+              "round": 2,
+              "ok": 4,
+              "fail": 0,
+              "dtx": 0
+            },
+            {
+              "window": "all",
+              "parity": 0,
+              "slot": 15,
+              "round": 0,
+              "ok": 551,
+              "fail": 1588,
+              "dtx": 607
+            },
+            {
+              "window": "all",
+              "parity": 0,
+              "slot": 15,
+              "round": 1,
+              "ok": 29,
+              "fail": 141,
+              "dtx": 29
+            },
+            {
+              "window": "all",
+              "parity": 0,
+              "slot": 15,
+              "round": 2,
+              "ok": 444,
+              "fail": 1035,
+              "dtx": 298
+            },
+            {
+              "window": "all",
+              "parity": 0,
+              "slot": 15,
+              "round": 3,
+              "ok": 16,
+              "fail": 57,
+              "dtx": 31
+            },
+            {
+              "window": "all",
+              "parity": 0,
+              "slot": 16,
+              "round": 0,
+              "ok": 775,
+              "fail": 2674,
+              "dtx": 1109
+            },
+            {
+              "window": "all",
+              "parity": 0,
+              "slot": 16,
+              "round": 1,
+              "ok": 85,
+              "fail": 127,
+              "dtx": 62
+            },
+            {
+              "window": "all",
+              "parity": 0,
+              "slot": 16,
+              "round": 2,
+              "ok": 28,
+              "fail": 122,
+              "dtx": 33
+            },
+            {
+              "window": "all",
+              "parity": 0,
+              "slot": 16,
+              "round": 3,
+              "ok": 6,
+              "fail": 69,
+              "dtx": 27
+            },
+            {
+              "window": "all",
+              "parity": 0,
+              "slot": 17,
+              "round": 0,
+              "ok": 612,
+              "fail": 1508,
+              "dtx": 474
+            },
+            {
+              "window": "all",
+              "parity": 0,
+              "slot": 17,
+              "round": 1,
+              "ok": 131,
+              "fail": 615,
+              "dtx": 223
+            },
+            {
+              "window": "all",
+              "parity": 0,
+              "slot": 17,
+              "round": 2,
+              "ok": 78,
+              "fail": 213,
+              "dtx": 64
+            },
+            {
+              "window": "all",
+              "parity": 0,
+              "slot": 17,
+              "round": 3,
+              "ok": 125,
+              "fail": 556,
+              "dtx": 154
+            },
+            {
+              "window": "all",
+              "parity": 0,
+              "slot": 18,
+              "round": 0,
+              "ok": 763,
+              "fail": 15,
+              "dtx": 3
+            },
+            {
+              "window": "all",
+              "parity": 0,
+              "slot": 18,
+              "round": 1,
+              "ok": 950,
+              "fail": 715,
+              "dtx": 3
+            },
+            {
+              "window": "all",
+              "parity": 0,
+              "slot": 18,
+              "round": 2,
+              "ok": 252,
+              "fail": 127,
+              "dtx": 1
+            },
+            {
+              "window": "all",
+              "parity": 0,
+              "slot": 18,
+              "round": 3,
+              "ok": 452,
+              "fail": 532,
+              "dtx": 6
+            },
+            {
+              "window": "all",
+              "parity": 0,
+              "slot": 19,
+              "round": 0,
+              "ok": 1020,
+              "fail": 6,
+              "dtx": 2
+            },
+            {
+              "window": "all",
+              "parity": 0,
+              "slot": 19,
+              "round": 1,
+              "ok": 385,
+              "fail": 220,
+              "dtx": 0
+            },
+            {
+              "window": "all",
+              "parity": 0,
+              "slot": 19,
+              "round": 2,
+              "ok": 852,
+              "fail": 496,
+              "dtx": 3
+            },
+            {
+              "window": "all",
+              "parity": 0,
+              "slot": 19,
+              "round": 3,
+              "ok": 161,
+              "fail": 150,
+              "dtx": 4
+            },
+            {
+              "window": "all",
+              "parity": 1,
+              "slot": 4,
+              "round": 0,
+              "ok": 1706,
+              "fail": 25,
+              "dtx": 1
+            },
+            {
+              "window": "all",
+              "parity": 1,
+              "slot": 4,
+              "round": 1,
+              "ok": 1,
+              "fail": 0,
+              "dtx": 0
+            },
+            {
+              "window": "all",
+              "parity": 1,
+              "slot": 4,
+              "round": 2,
+              "ok": 2,
+              "fail": 0,
+              "dtx": 0
+            },
+            {
+              "window": "all",
+              "parity": 1,
+              "slot": 4,
+              "round": 3,
+              "ok": 1,
+              "fail": 0,
+              "dtx": 0
+            },
+            {
+              "window": "all",
+              "parity": 1,
+              "slot": 5,
+              "round": 0,
+              "ok": 1065,
+              "fail": 1650,
+              "dtx": 1035
+            },
+            {
+              "window": "all",
+              "parity": 1,
+              "slot": 5,
+              "round": 1,
+              "ok": 14,
+              "fail": 12,
+              "dtx": 4
+            },
+            {
+              "window": "all",
+              "parity": 1,
+              "slot": 5,
+              "round": 2,
+              "ok": 356,
+              "fail": 1259,
+              "dtx": 813
+            },
+            {
+              "window": "all",
+              "parity": 1,
+              "slot": 5,
+              "round": 3,
+              "ok": 30,
+              "fail": 111,
+              "dtx": 84
+            },
+            {
+              "window": "all",
+              "parity": 1,
+              "slot": 6,
+              "round": 0,
+              "ok": 778,
+              "fail": 2513,
+              "dtx": 799
+            },
+            {
+              "window": "all",
+              "parity": 1,
+              "slot": 6,
+              "round": 1,
+              "ok": 54,
+              "fail": 96,
+              "dtx": 27
+            },
+            {
+              "window": "all",
+              "parity": 1,
+              "slot": 6,
+              "round": 2,
+              "ok": 43,
+              "fail": 115,
+              "dtx": 25
+            },
+            {
+              "window": "all",
+              "parity": 1,
+              "slot": 6,
+              "round": 3,
+              "ok": 45,
+              "fail": 198,
+              "dtx": 59
+            },
+            {
+              "window": "all",
+              "parity": 1,
+              "slot": 7,
+              "round": 0,
+              "ok": 462,
+              "fail": 544,
+              "dtx": 203
+            },
+            {
+              "window": "all",
+              "parity": 1,
+              "slot": 7,
+              "round": 1,
+              "ok": 264,
+              "fail": 1397,
+              "dtx": 284
+            },
+            {
+              "window": "all",
+              "parity": 1,
+              "slot": 7,
+              "round": 2,
+              "ok": 21,
+              "fail": 149,
+              "dtx": 30
+            },
+            {
+              "window": "all",
+              "parity": 1,
+              "slot": 7,
+              "round": 3,
+              "ok": 134,
+              "fail": 835,
+              "dtx": 127
+            },
+            {
+              "window": "all",
+              "parity": 1,
+              "slot": 8,
+              "round": 0,
+              "ok": 840,
+              "fail": 14,
+              "dtx": 0
+            },
+            {
+              "window": "all",
+              "parity": 1,
+              "slot": 8,
+              "round": 1,
+              "ok": 1250,
+              "fail": 1309,
+              "dtx": 5
+            },
+            {
+              "window": "all",
+              "parity": 1,
+              "slot": 8,
+              "round": 2,
+              "ok": 142,
+              "fail": 65,
+              "dtx": 2
+            },
+            {
+              "window": "all",
+              "parity": 1,
+              "slot": 8,
+              "round": 3,
+              "ok": 59,
+              "fail": 89,
+              "dtx": 3
+            },
+            {
+              "window": "all",
+              "parity": 1,
+              "slot": 9,
+              "round": 0,
+              "ok": 1293,
+              "fail": 3,
+              "dtx": 1
+            },
+            {
+              "window": "all",
+              "parity": 1,
+              "slot": 9,
+              "round": 1,
+              "ok": 670,
+              "fail": 743,
+              "dtx": 2
+            },
+            {
+              "window": "all",
+              "parity": 1,
+              "slot": 9,
+              "round": 2,
+              "ok": 321,
+              "fail": 153,
+              "dtx": 0
+            },
+            {
+              "window": "all",
+              "parity": 1,
+              "slot": 9,
+              "round": 3,
+              "ok": 77,
+              "fail": 100,
+              "dtx": 1
+            },
+            {
+              "window": "all",
+              "parity": 1,
+              "slot": 14,
+              "round": 0,
+              "ok": 2108,
+              "fail": 28,
+              "dtx": 4
+            },
+            {
+              "window": "all",
+              "parity": 1,
+              "slot": 14,
+              "round": 1,
+              "ok": 2,
+              "fail": 0,
+              "dtx": 0
+            },
+            {
+              "window": "all",
+              "parity": 1,
+              "slot": 14,
+              "round": 2,
+              "ok": 2,
+              "fail": 0,
+              "dtx": 0
+            },
+            {
+              "window": "all",
+              "parity": 1,
+              "slot": 14,
+              "round": 3,
+              "ok": 1,
+              "fail": 0,
+              "dtx": 0
+            },
+            {
+              "window": "all",
+              "parity": 1,
+              "slot": 15,
+              "round": 0,
+              "ok": 602,
+              "fail": 1949,
+              "dtx": 737
+            },
+            {
+              "window": "all",
+              "parity": 1,
+              "slot": 15,
+              "round": 1,
+              "ok": 14,
+              "fail": 17,
+              "dtx": 5
+            },
+            {
+              "window": "all",
+              "parity": 1,
+              "slot": 15,
+              "round": 2,
+              "ok": 212,
+              "fail": 655,
+              "dtx": 204
+            },
+            {
+              "window": "all",
+              "parity": 1,
+              "slot": 15,
+              "round": 3,
+              "ok": 117,
+              "fail": 330,
+              "dtx": 100
+            },
+            {
+              "window": "all",
+              "parity": 1,
+              "slot": 16,
+              "round": 0,
+              "ok": 732,
+              "fail": 2698,
+              "dtx": 991
+            },
+            {
+              "window": "all",
+              "parity": 1,
+              "slot": 16,
+              "round": 1,
+              "ok": 108,
+              "fail": 135,
+              "dtx": 46
+            },
+            {
+              "window": "all",
+              "parity": 1,
+              "slot": 16,
+              "round": 2,
+              "ok": 16,
+              "fail": 58,
+              "dtx": 17
+            },
+            {
+              "window": "all",
+              "parity": 1,
+              "slot": 16,
+              "round": 3,
+              "ok": 50,
+              "fail": 210,
+              "dtx": 68
+            },
+            {
+              "window": "all",
+              "parity": 1,
+              "slot": 17,
+              "round": 0,
+              "ok": 474,
+              "fail": 541,
+              "dtx": 228
+            },
+            {
+              "window": "all",
+              "parity": 1,
+              "slot": 17,
+              "round": 1,
+              "ok": 321,
+              "fail": 1272,
+              "dtx": 278
+            },
+            {
+              "window": "all",
+              "parity": 1,
+              "slot": 17,
+              "round": 2,
+              "ok": 14,
+              "fail": 28,
+              "dtx": 10
+            },
+            {
+              "window": "all",
+              "parity": 1,
+              "slot": 17,
+              "round": 3,
+              "ok": 220,
+              "fail": 972,
+              "dtx": 172
+            },
+            {
+              "window": "all",
+              "parity": 1,
+              "slot": 18,
+              "round": 0,
+              "ok": 1032,
+              "fail": 19,
+              "dtx": 3
+            },
+            {
+              "window": "all",
+              "parity": 1,
+              "slot": 18,
+              "round": 1,
+              "ok": 947,
+              "fail": 1467,
+              "dtx": 0
+            },
+            {
+              "window": "all",
+              "parity": 1,
+              "slot": 18,
+              "round": 2,
+              "ok": 148,
+              "fail": 52,
+              "dtx": 2
+            },
+            {
+              "window": "all",
+              "parity": 1,
+              "slot": 18,
+              "round": 3,
+              "ok": 51,
+              "fail": 73,
+              "dtx": 0
+            },
+            {
+              "window": "all",
+              "parity": 1,
+              "slot": 19,
+              "round": 0,
+              "ok": 1412,
+              "fail": 142,
+              "dtx": 139
+            },
+            {
+              "window": "all",
+              "parity": 1,
+              "slot": 19,
+              "round": 1,
+              "ok": 19,
+              "fail": 15,
+              "dtx": 2
+            },
+            {
+              "window": "all",
+              "parity": 1,
+              "slot": 19,
+              "round": 2,
+              "ok": 52,
+              "fail": 30,
+              "dtx": 3
+            },
+            {
+              "window": "all",
+              "parity": 1,
+              "slot": 19,
+              "round": 3,
+              "ok": 12,
+              "fail": 42,
+              "dtx": 10
+            },
+            {
+              "window": "after5000",
+              "parity": 0,
+              "slot": 4,
+              "round": 0,
+              "ok": 867,
+              "fail": 5,
+              "dtx": 1
+            },
+            {
+              "window": "after5000",
+              "parity": 0,
+              "slot": 4,
+              "round": 3,
+              "ok": 1,
+              "fail": 0,
+              "dtx": 0
+            },
+            {
+              "window": "after5000",
+              "parity": 0,
+              "slot": 5,
+              "round": 0,
+              "ok": 886,
+              "fail": 578,
+              "dtx": 143
+            },
+            {
+              "window": "after5000",
+              "parity": 0,
+              "slot": 5,
+              "round": 1,
+              "ok": 124,
+              "fail": 203,
+              "dtx": 9
+            },
+            {
+              "window": "after5000",
+              "parity": 0,
+              "slot": 5,
+              "round": 2,
+              "ok": 818,
+              "fail": 622,
+              "dtx": 48
+            },
+            {
+              "window": "after5000",
+              "parity": 0,
+              "slot": 5,
+              "round": 3,
+              "ok": 60,
+              "fail": 58,
+              "dtx": 5
+            },
+            {
+              "window": "after5000",
+              "parity": 0,
+              "slot": 6,
+              "round": 0,
+              "ok": 296,
+              "fail": 1717,
+              "dtx": 867
+            },
+            {
+              "window": "after5000",
+              "parity": 0,
+              "slot": 6,
+              "round": 1,
+              "ok": 34,
+              "fail": 206,
+              "dtx": 81
+            },
+            {
+              "window": "after5000",
+              "parity": 0,
+              "slot": 6,
+              "round": 2,
+              "ok": 226,
+              "fail": 1022,
+              "dtx": 368
+            },
+            {
+              "window": "after5000",
+              "parity": 0,
+              "slot": 6,
+              "round": 3,
+              "ok": 21,
+              "fail": 107,
+              "dtx": 52
+            },
+            {
+              "window": "after5000",
+              "parity": 0,
+              "slot": 7,
+              "round": 0,
+              "ok": 313,
+              "fail": 673,
+              "dtx": 305
+            },
+            {
+              "window": "after5000",
+              "parity": 0,
+              "slot": 7,
+              "round": 1,
+              "ok": 151,
+              "fail": 1523,
+              "dtx": 415
+            },
+            {
+              "window": "after5000",
+              "parity": 0,
+              "slot": 7,
+              "round": 2,
+              "ok": 127,
+              "fail": 326,
+              "dtx": 83
+            },
+            {
+              "window": "after5000",
+              "parity": 0,
+              "slot": 7,
+              "round": 3,
+              "ok": 55,
+              "fail": 476,
+              "dtx": 122
+            },
+            {
+              "window": "after5000",
+              "parity": 0,
+              "slot": 8,
+              "round": 0,
+              "ok": 815,
+              "fail": 8,
+              "dtx": 0
+            },
+            {
+              "window": "after5000",
+              "parity": 0,
+              "slot": 8,
+              "round": 1,
+              "ok": 1061,
+              "fail": 1352,
+              "dtx": 7
+            },
+            {
+              "window": "after5000",
+              "parity": 0,
+              "slot": 8,
+              "round": 2,
+              "ok": 179,
+              "fail": 28,
+              "dtx": 1
+            },
+            {
+              "window": "after5000",
+              "parity": 0,
+              "slot": 8,
+              "round": 3,
+              "ok": 83,
+              "fail": 70,
+              "dtx": 0
+            },
+            {
+              "window": "after5000",
+              "parity": 0,
+              "slot": 9,
+              "round": 0,
+              "ok": 1625,
+              "fail": 5,
+              "dtx": 2
+            },
+            {
+              "window": "after5000",
+              "parity": 0,
+              "slot": 9,
+              "round": 1,
+              "ok": 331,
+              "fail": 331,
+              "dtx": 1
+            },
+            {
+              "window": "after5000",
+              "parity": 0,
+              "slot": 9,
+              "round": 2,
+              "ok": 715,
+              "fail": 265,
+              "dtx": 1
+            },
+            {
+              "window": "after5000",
+              "parity": 0,
+              "slot": 9,
+              "round": 3,
+              "ok": 25,
+              "fail": 17,
+              "dtx": 0
+            },
+            {
+              "window": "after5000",
+              "parity": 0,
+              "slot": 14,
+              "round": 0,
+              "ok": 1670,
+              "fail": 8,
+              "dtx": 0
+            },
+            {
+              "window": "after5000",
+              "parity": 0,
+              "slot": 14,
+              "round": 1,
+              "ok": 1,
+              "fail": 0,
+              "dtx": 0
+            },
+            {
+              "window": "after5000",
+              "parity": 0,
+              "slot": 14,
+              "round": 2,
+              "ok": 3,
+              "fail": 0,
+              "dtx": 0
+            },
+            {
+              "window": "after5000",
+              "parity": 0,
+              "slot": 15,
+              "round": 0,
+              "ok": 452,
+              "fail": 1505,
+              "dtx": 578
+            },
+            {
+              "window": "after5000",
+              "parity": 0,
+              "slot": 15,
+              "round": 1,
+              "ok": 22,
+              "fail": 132,
+              "dtx": 28
+            },
+            {
+              "window": "after5000",
+              "parity": 0,
+              "slot": 15,
+              "round": 2,
+              "ok": 429,
+              "fail": 1003,
+              "dtx": 286
+            },
+            {
+              "window": "after5000",
+              "parity": 0,
+              "slot": 15,
+              "round": 3,
+              "ok": 15,
+              "fail": 54,
+              "dtx": 30
+            },
+            {
+              "window": "after5000",
+              "parity": 0,
+              "slot": 16,
+              "round": 0,
+              "ok": 687,
+              "fail": 2568,
+              "dtx": 1055
+            },
+            {
+              "window": "after5000",
+              "parity": 0,
+              "slot": 16,
+              "round": 1,
+              "ok": 38,
+              "fail": 116,
+              "dtx": 57
+            },
+            {
+              "window": "after5000",
+              "parity": 0,
+              "slot": 16,
+              "round": 2,
+              "ok": 24,
+              "fail": 118,
+              "dtx": 32
+            },
+            {
+              "window": "after5000",
+              "parity": 0,
+              "slot": 16,
+              "round": 3,
+              "ok": 4,
+              "fail": 65,
+              "dtx": 24
+            },
+            {
+              "window": "after5000",
+              "parity": 0,
+              "slot": 17,
+              "round": 0,
+              "ok": 565,
+              "fail": 1436,
+              "dtx": 450
+            },
+            {
+              "window": "after5000",
+              "parity": 0,
+              "slot": 17,
+              "round": 1,
+              "ok": 112,
+              "fail": 586,
+              "dtx": 218
+            },
+            {
+              "window": "after5000",
+              "parity": 0,
+              "slot": 17,
+              "round": 2,
+              "ok": 72,
+              "fail": 205,
+              "dtx": 61
+            },
+            {
+              "window": "after5000",
+              "parity": 0,
+              "slot": 17,
+              "round": 3,
+              "ok": 121,
+              "fail": 538,
+              "dtx": 148
+            },
+            {
+              "window": "after5000",
+              "parity": 0,
+              "slot": 18,
+              "round": 0,
+              "ok": 689,
+              "fail": 8,
+              "dtx": 3
+            },
+            {
+              "window": "after5000",
+              "parity": 0,
+              "slot": 18,
+              "round": 1,
+              "ok": 910,
+              "fail": 687,
+              "dtx": 3
+            },
+            {
+              "window": "after5000",
+              "parity": 0,
+              "slot": 18,
+              "round": 2,
+              "ok": 231,
+              "fail": 117,
+              "dtx": 1
+            },
+            {
+              "window": "after5000",
+              "parity": 0,
+              "slot": 18,
+              "round": 3,
+              "ok": 443,
+              "fail": 515,
+              "dtx": 6
+            },
+            {
+              "window": "after5000",
+              "parity": 0,
+              "slot": 19,
+              "round": 0,
+              "ok": 984,
+              "fail": 4,
+              "dtx": 2
+            },
+            {
+              "window": "after5000",
+              "parity": 0,
+              "slot": 19,
+              "round": 1,
+              "ok": 374,
+              "fail": 211,
+              "dtx": 0
+            },
+            {
+              "window": "after5000",
+              "parity": 0,
+              "slot": 19,
+              "round": 2,
+              "ok": 821,
+              "fail": 483,
+              "dtx": 3
+            },
+            {
+              "window": "after5000",
+              "parity": 0,
+              "slot": 19,
+              "round": 3,
+              "ok": 152,
+              "fail": 143,
+              "dtx": 3
+            },
+            {
+              "window": "after5000",
+              "parity": 1,
+              "slot": 4,
+              "round": 0,
+              "ok": 1630,
+              "fail": 13,
+              "dtx": 1
+            },
+            {
+              "window": "after5000",
+              "parity": 1,
+              "slot": 4,
+              "round": 2,
+              "ok": 1,
+              "fail": 0,
+              "dtx": 0
+            },
+            {
+              "window": "after5000",
+              "parity": 1,
+              "slot": 4,
+              "round": 3,
+              "ok": 1,
+              "fail": 0,
+              "dtx": 0
+            },
+            {
+              "window": "after5000",
+              "parity": 1,
+              "slot": 5,
+              "round": 0,
+              "ok": 721,
+              "fail": 1544,
+              "dtx": 994
+            },
+            {
+              "window": "after5000",
+              "parity": 1,
+              "slot": 5,
+              "round": 1,
+              "ok": 8,
+              "fail": 6,
+              "dtx": 1
+            },
+            {
+              "window": "after5000",
+              "parity": 1,
+              "slot": 5,
+              "round": 2,
+              "ok": 340,
+              "fail": 1222,
+              "dtx": 792
+            },
+            {
+              "window": "after5000",
+              "parity": 1,
+              "slot": 5,
+              "round": 3,
+              "ok": 28,
+              "fail": 104,
+              "dtx": 80
+            },
+            {
+              "window": "after5000",
+              "parity": 1,
+              "slot": 6,
+              "round": 0,
+              "ok": 693,
+              "fail": 2414,
+              "dtx": 763
+            },
+            {
+              "window": "after5000",
+              "parity": 1,
+              "slot": 6,
+              "round": 1,
+              "ok": 40,
+              "fail": 84,
+              "dtx": 24
+            },
+            {
+              "window": "after5000",
+              "parity": 1,
+              "slot": 6,
+              "round": 2,
+              "ok": 38,
+              "fail": 107,
+              "dtx": 25
+            },
+            {
+              "window": "after5000",
+              "parity": 1,
+              "slot": 6,
+              "round": 3,
+              "ok": 44,
+              "fail": 190,
+              "dtx": 59
+            },
+            {
+              "window": "after5000",
+              "parity": 1,
+              "slot": 7,
+              "round": 0,
+              "ok": 406,
+              "fail": 517,
+              "dtx": 194
+            },
+            {
+              "window": "after5000",
+              "parity": 1,
+              "slot": 7,
+              "round": 1,
+              "ok": 247,
+              "fail": 1329,
+              "dtx": 266
+            },
+            {
+              "window": "after5000",
+              "parity": 1,
+              "slot": 7,
+              "round": 2,
+              "ok": 19,
+              "fail": 142,
+              "dtx": 28
+            },
+            {
+              "window": "after5000",
+              "parity": 1,
+              "slot": 7,
+              "round": 3,
+              "ok": 126,
+              "fail": 813,
+              "dtx": 123
+            },
+            {
+              "window": "after5000",
+              "parity": 1,
+              "slot": 8,
+              "round": 0,
+              "ok": 773,
+              "fail": 8,
+              "dtx": 0
+            },
+            {
+              "window": "after5000",
+              "parity": 1,
+              "slot": 8,
+              "round": 1,
+              "ok": 1187,
+              "fail": 1272,
+              "dtx": 4
+            },
+            {
+              "window": "after5000",
+              "parity": 1,
+              "slot": 8,
+              "round": 2,
+              "ok": 134,
+              "fail": 57,
+              "dtx": 2
+            },
+            {
+              "window": "after5000",
+              "parity": 1,
+              "slot": 8,
+              "round": 3,
+              "ok": 57,
+              "fail": 87,
+              "dtx": 3
+            },
+            {
+              "window": "after5000",
+              "parity": 1,
+              "slot": 9,
+              "round": 0,
+              "ok": 1247,
+              "fail": 2,
+              "dtx": 1
+            },
+            {
+              "window": "after5000",
+              "parity": 1,
+              "slot": 9,
+              "round": 1,
+              "ok": 644,
+              "fail": 716,
+              "dtx": 2
+            },
+            {
+              "window": "after5000",
+              "parity": 1,
+              "slot": 9,
+              "round": 2,
+              "ok": 312,
+              "fail": 146,
+              "dtx": 0
+            },
+            {
+              "window": "after5000",
+              "parity": 1,
+              "slot": 9,
+              "round": 3,
+              "ok": 73,
+              "fail": 97,
+              "dtx": 1
+            },
+            {
+              "window": "after5000",
+              "parity": 1,
+              "slot": 14,
+              "round": 0,
+              "ok": 2015,
+              "fail": 9,
+              "dtx": 2
+            },
+            {
+              "window": "after5000",
+              "parity": 1,
+              "slot": 14,
+              "round": 2,
+              "ok": 2,
+              "fail": 0,
+              "dtx": 0
+            },
+            {
+              "window": "after5000",
+              "parity": 1,
+              "slot": 14,
+              "round": 3,
+              "ok": 1,
+              "fail": 0,
+              "dtx": 0
+            },
+            {
+              "window": "after5000",
+              "parity": 1,
+              "slot": 15,
+              "round": 0,
+              "ok": 500,
+              "fail": 1860,
+              "dtx": 702
+            },
+            {
+              "window": "after5000",
+              "parity": 1,
+              "slot": 15,
+              "round": 1,
+              "ok": 6,
+              "fail": 12,
+              "dtx": 4
+            },
+            {
+              "window": "after5000",
+              "parity": 1,
+              "slot": 15,
+              "round": 2,
+              "ok": 204,
+              "fail": 632,
+              "dtx": 191
+            },
+            {
+              "window": "after5000",
+              "parity": 1,
+              "slot": 15,
+              "round": 3,
+              "ok": 108,
+              "fail": 323,
+              "dtx": 99
+            },
+            {
+              "window": "after5000",
+              "parity": 1,
+              "slot": 16,
+              "round": 0,
+              "ok": 642,
+              "fail": 2589,
+              "dtx": 953
+            },
+            {
+              "window": "after5000",
+              "parity": 1,
+              "slot": 16,
+              "round": 1,
+              "ok": 65,
+              "fail": 117,
+              "dtx": 43
+            },
+            {
+              "window": "after5000",
+              "parity": 1,
+              "slot": 16,
+              "round": 2,
+              "ok": 12,
+              "fail": 52,
+              "dtx": 16
+            },
+            {
+              "window": "after5000",
+              "parity": 1,
+              "slot": 16,
+              "round": 3,
+              "ok": 46,
+              "fail": 202,
+              "dtx": 66
+            },
+            {
+              "window": "after5000",
+              "parity": 1,
+              "slot": 17,
+              "round": 0,
+              "ok": 421,
+              "fail": 489,
+              "dtx": 209
+            },
+            {
+              "window": "after5000",
+              "parity": 1,
+              "slot": 17,
+              "round": 1,
+              "ok": 303,
+              "fail": 1221,
+              "dtx": 265
+            },
+            {
+              "window": "after5000",
+              "parity": 1,
+              "slot": 17,
+              "round": 2,
+              "ok": 11,
+              "fail": 24,
+              "dtx": 9
+            },
+            {
+              "window": "after5000",
+              "parity": 1,
+              "slot": 17,
+              "round": 3,
+              "ok": 214,
+              "fail": 941,
+              "dtx": 166
+            },
+            {
+              "window": "after5000",
+              "parity": 1,
+              "slot": 18,
+              "round": 0,
+              "ok": 963,
+              "fail": 14,
+              "dtx": 3
+            },
+            {
+              "window": "after5000",
+              "parity": 1,
+              "slot": 18,
+              "round": 1,
+              "ok": 902,
+              "fail": 1421,
+              "dtx": 0
+            },
+            {
+              "window": "after5000",
+              "parity": 1,
+              "slot": 18,
+              "round": 2,
+              "ok": 128,
+              "fail": 49,
+              "dtx": 2
+            },
+            {
+              "window": "after5000",
+              "parity": 1,
+              "slot": 18,
+              "round": 3,
+              "ok": 48,
+              "fail": 71,
+              "dtx": 0
+            },
+            {
+              "window": "after5000",
+              "parity": 1,
+              "slot": 19,
+              "round": 0,
+              "ok": 1360,
+              "fail": 137,
+              "dtx": 135
+            },
+            {
+              "window": "after5000",
+              "parity": 1,
+              "slot": 19,
+              "round": 1,
+              "ok": 17,
+              "fail": 13,
+              "dtx": 2
+            },
+            {
+              "window": "after5000",
+              "parity": 1,
+              "slot": 19,
+              "round": 2,
+              "ok": 46,
+              "fail": 28,
+              "dtx": 2
+            },
+            {
+              "window": "after5000",
+              "parity": 1,
+              "slot": 19,
+              "round": 3,
+              "ok": 12,
+              "fail": 40,
+              "dtx": 9
+            }
+          ],
+          "totals": {
+            "all": {
+              "ok": 37468,
+              "fail": 43167,
+              "dtx": 12287
+            },
+            "after5000": {
+              "ok": 34427,
+              "fail": 41208,
+              "dtx": 11740
+            }
+          },
+          "aggregate_snapshot_coherent": true,
+          "scope": "Atomic fields sampled at shutdown; not guaranteed simultaneous. No payload is parsed.",
+          "cleanup_gate": false,
+          "performance_acceptance_gate": false,
+          "case": "ulcap_recover200_332_20261123-g1",
+          "log_sha256": "c97de8d05d83e6500cd614d6b4212ec605976c945676a4d726e92bf2560582a1",
+          "live_identity_verified": true,
+          "ul_mcs_table_verification": {
+            "verified": true,
+            "binding": {
+              "expected_table_index": 0,
+              "schema": 1,
+              "case": "ulcap_recover200_332_20261123-g1",
+              "role": "gnb",
+              "mode": "native-ul-table0-v1",
+              "helper_sha256": "7e3676721d3d9a9024df193be3bdeb4ea9b644a84b42e0baab38f770873b4dd6",
+              "main_sha256": "2910025cddd22730f58ff88e587890431d9bca48bd9355e0e90397b94a6c9612",
+              "config_path": "/home/yuzhuo/fix_oran/hardware_migration_20261113/private/ulcap_recover200_332_20261123-g1/run.conf",
+              "config_sha256": "b7b31b91f82c8da34ec7bcaea2a195435309bb45451ea91c770d2745579a6638",
+              "force_UL256qam_off": 1,
+              "native_sources": {
+                "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/openair2/GNB_APP/gnb_config.c": "8532a4eb8c978be6bb7ed814225d46342ad1db70b785523c3ef337b8f94f5f71",
+                "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/openair2/GNB_APP/gnb_paramdef.h": "6db3f5dbf52382b0f613328ba40bfaf6cb1bfc4dde9c7f196dfb948dc54500cd",
+                "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/openair2/LAYER2/NR_MAC_gNB/nr_radio_config.c": "b3667aabc279c4af3ddbe1b18760f2b90e1a9ac4754b692f7c924039eafbcaa6",
+                "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/openair2/LAYER2/NR_MAC_COMMON/nr_mac_common.c": "8b765c9436a48882b57940eae1da82fa80f471e1ac8553bae5b3e699e5b63e7d"
+              }
+            },
+            "observed": {
+              "state_verified": true,
+              "actual_ul_table": 0,
+              "periodic_records": 70,
+              "rntis": [
+                55224
+              ],
+              "scope": "Native UL-specific MCS(table) print; not DL modulation or forced MCS proof"
+            }
+          }
+        }
+      }
+    }
+  },
+  "ue_ul_table_final": {
+    "verified": true,
+    "phase": "after_stop",
+    "case": "ulcap_recover200_332_20261123",
+    "role": "ue",
+    "same_generation_stopped": true,
+    "log_prefix_verified": true,
+    "binding": {
+      "expected_table_index": 0,
+      "schema": 1,
+      "case": "ulcap_recover200_332_20261123",
+      "role": "ue",
+      "mode": "native-ul-table0-v1",
+      "helper_sha256": "a83af18d615f9cf22b74629949eb51af0180a84ea76db6d32436df6e17063777",
+      "main_sha256": "ee64cf51af3c9f515ab1385e96687b0a387b50e1cd5b44a726a67a401545febe"
+    },
+    "observed": {
+      "state_verified": true,
+      "waveform": {
+        "enabled": false,
+        "received_enable_records": 0,
+        "selection": "msg3-transformPrecoder inherited by absent dedicated PUSCH transformPrecoder",
+        "standard": "TS38.214 clause6.1.3"
+      },
+      "received_cell_group_records": 6,
+      "latest_active_ul_bwp": 0,
+      "pusch_mcs_table_absent": true,
+      "native_default_table": 0,
+      "latest_reconfiguration_complete": true,
+      "interleaved_RF_write_failure_messages": 0,
+      "interleaved_TX_timestamp_messages": 0,
+      "scope": "Complete UE-received initial UL BWP/PUSCH setup with absent optional table and actual apply/complete logs; not absence of qam256 in arbitrary text",
+      "tx_observer": {
+        "verified": true,
+        "totals": {
+          "calls": 119581,
+          "components": 14694110080,
+          "clipped": 66590503
+        },
+        "bins": [
+          {
+            "bin": 0,
+            "calls": 3941,
+            "components": 484266880,
+            "clipped": 4252,
+            "first_wall_ns": 1795425987467857229
+          },
+          {
+            "bin": 1,
+            "calls": 4783,
+            "components": 587735040,
+            "clipped": 4304,
+            "first_wall_ns": 1795425990752452909
+          },
+          {
+            "bin": 9,
+            "calls": 3774,
+            "components": 463749120,
+            "clipped": 4166,
+            "first_wall_ns": 1795426032607787100
+          },
+          {
+            "bin": 10,
+            "calls": 6000,
+            "components": 737280000,
+            "clipped": 528242,
+            "first_wall_ns": 1795426035752826591
+          },
+          {
+            "bin": 11,
+            "calls": 6000,
+            "components": 737280000,
+            "clipped": 4343802,
+            "first_wall_ns": 1795426040753113686
+          },
+          {
+            "bin": 12,
+            "calls": 6000,
+            "components": 737280000,
+            "clipped": 3925159,
+            "first_wall_ns": 1795426045752880574
+          },
+          {
+            "bin": 13,
+            "calls": 6000,
+            "components": 737280000,
+            "clipped": 4477659,
+            "first_wall_ns": 1795426050753432418
+          },
+          {
+            "bin": 14,
+            "calls": 6000,
+            "components": 737280000,
+            "clipped": 2007068,
+            "first_wall_ns": 1795426055753239682
+          },
+          {
+            "bin": 15,
+            "calls": 6000,
+            "components": 737280000,
+            "clipped": 2838426,
+            "first_wall_ns": 1795426060753025863
+          },
+          {
+            "bin": 16,
+            "calls": 6000,
+            "components": 737280000,
+            "clipped": 4159579,
+            "first_wall_ns": 1795426065753474750
+          },
+          {
+            "bin": 17,
+            "calls": 6000,
+            "components": 737280000,
+            "clipped": 4071951,
+            "first_wall_ns": 1795426070753845281
+          },
+          {
+            "bin": 18,
+            "calls": 6000,
+            "components": 737280000,
+            "clipped": 4470364,
+            "first_wall_ns": 1795426075753135346
+          },
+          {
+            "bin": 19,
+            "calls": 6000,
+            "components": 737280000,
+            "clipped": 4368246,
+            "first_wall_ns": 1795426080753576054
+          },
+          {
+            "bin": 20,
+            "calls": 6000,
+            "components": 737280000,
+            "clipped": 4771205,
+            "first_wall_ns": 1795426085753566897
+          },
+          {
+            "bin": 21,
+            "calls": 6000,
+            "components": 737280000,
+            "clipped": 4651910,
+            "first_wall_ns": 1795426090753656085
+          },
+          {
+            "bin": 22,
+            "calls": 6000,
+            "components": 737280000,
+            "clipped": 4529791,
+            "first_wall_ns": 1795426095753706620
+          },
+          {
+            "bin": 23,
+            "calls": 6000,
+            "components": 737280000,
+            "clipped": 4386799,
+            "first_wall_ns": 1795426100753336810
+          },
+          {
+            "bin": 24,
+            "calls": 6000,
+            "components": 737280000,
+            "clipped": 4361547,
+            "first_wall_ns": 1795426105753747930
+          },
+          {
+            "bin": 25,
+            "calls": 6000,
+            "components": 737280000,
+            "clipped": 3780268,
+            "first_wall_ns": 1795426110753772871
+          },
+          {
+            "bin": 26,
+            "calls": 6000,
+            "components": 737280000,
+            "clipped": 4625981,
+            "first_wall_ns": 1795426115753766284
+          },
+          {
+            "bin": 27,
+            "calls": 5083,
+            "components": 624599040,
+            "clipped": 279784,
+            "first_wall_ns": 1795426120753981631
+          }
+        ],
+        "factor": 16,
+        "scope": "Adapter numeric TX clipping at the explicit digital factor, not calibrated RF EVM/ACLR. Full-process counts include startup; use clock-bound bins for steady load."
+      },
+      "tdd_received": {
+        "verified": true,
+        "records": 1,
+        "profile": {
+          "name": "dl4ul5",
+          "period_ms": 5,
+          "scs_khz": 30,
+          "downlink_slots": 4,
+          "uplink_slots": 5,
+          "special_downlink_symbols": 6,
+          "special_flexible_symbols": 4,
+          "special_uplink_symbols": 4,
+          "uplink_symbol_fraction": 0.5285714285714286,
+          "downlink_symbol_fraction": 0.44285714285714284,
+          "helper_sha256": "efd5f957c629ecd8b9e251982492d6a796a1ed6cc1158a6e62b497d99aafeadb"
+        },
+        "scope": "Actual UE received common TDD pattern; scheduled utilization checked separately"
+      }
+    },
+    "log_sha256": "7bc88d938f90ffc4d301c89c7cad6b0f1004d7ce6aa759ef149f53f770b31dd2"
+  },
+  "ended_unix": 1795425963.809181
+}

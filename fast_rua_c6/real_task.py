@@ -17,6 +17,7 @@ from PIL import Image
 import pyrealsense2 as rs
 
 from real_scene import localize, TRAY_XY
+from rs_stream import camera_error, open_stream
 
 ROOT=Path(__file__).resolve().parents[1]
 BASE=ROOT/'fast_rua_c6'
@@ -40,25 +41,21 @@ def emit(**message):
 
 
 def camera(name, serial, depth_enabled):
-    pipeline=rs.pipeline()
-    config=rs.config()
-    config.enable_device(serial)
-    config.enable_stream(rs.stream.color,848,480,rs.format.rgb8,30)
-    if depth_enabled:
-        config.enable_stream(rs.stream.depth,848,480,rs.format.z16,30)
-    started=False
+    def retry(attempt,error):
+        emit(event="phase",text=f"{camera_error(name,serial,error)}。启动重连 {attempt}/2")
+
+    pipeline=None
     try:
-        pipeline.start(config)
-        started=True
+        pipeline=open_stream(serial,depth_enabled,stop,retry)
+        if pipeline is None:
+            return
         align=rs.align(rs.stream.color) if depth_enabled else None
-        count=0
+        count=19
         while not stop.is_set():
             packet=pipeline.wait_for_frames(2200)
             # Timestamp receipt before alignment and JPEG work can cross a motion boundary.
             now=time.monotonic()
             count+=1
-            if count<20:
-                continue
             if count%5:
                 with lock:
                     if name not in requested_frames:
@@ -83,11 +80,18 @@ def camera(name, serial, depth_enabled):
                 frame_ready.notify_all()
             emit(camera=name,jpeg=jpeg,time=now)
     except Exception as error:
-        emit(event="error",text=f"{name} 相机: {error}")
+        # A running episode must not continue on a reconnected or stale view.
         stop.set()
+        with frame_ready:
+            frames.pop(name,None)
+            frame_ready.notify_all()
+        emit(event="error",text=camera_error(name,serial,error))
     finally:
-        if started:
-            pipeline.stop()
+        if pipeline is not None:
+            try:
+                pipeline.stop()
+            except RuntimeError as error:
+                emit(event="progress",text=camera_error(name,serial,error))
 
 
 def snapshot(after=0.):
@@ -217,8 +221,8 @@ def transfer(job,config,env):
 
 def main(prompt):
     global active_job
-    workers=[Thread(target=camera,args=("beam","BEAM_CAMERA_SERIAL",True),daemon=True),
-             Thread(target=camera,args=("wrist","WRIST_CAMERA_SERIAL",False),daemon=True)]
+    workers=[Thread(target=camera,args=("beam","262422302578",True),daemon=True),
+             Thread(target=camera,args=("wrist","262422303690",False),daemon=True)]
     for t in workers:t.start()
     env=os.environ.copy()
     env["PYTHONDONTWRITEBYTECODE"]="1"

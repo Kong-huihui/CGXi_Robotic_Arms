@@ -1,0 +1,120 @@
+--- a/openair2/LAYER2/NR_MAC_UE/nr_ue_scheduler.c
++++ b/openair2/LAYER2/NR_MAC_UE/nr_ue_scheduler.c
+@@ -6,6 +6,7 @@
+  * \brief       Routines for UE scheduling
+  */
+ 
++#include "common/utils/oai_prach_diag.h"
+ #include <stdio.h>
+ #include <math.h>
+ #include <pthread.h>
+@@ -1608,6 +1609,24 @@
+ 
+       pdu->prach_config_pdu.ra_PreambleIndex = ra->ra_PreambleIndex;
+       pdu->prach_config_pdu.prach_tx_power = get_prach_tx_power(mac);
++      /* Read existing values under the existing MAC scheduler lock. */
++      static atomic_uint prach_diag_mac_count;
++      unsigned prach_diag_event = oai_prach_diag_take(&prach_diag_mac_count);
++      if (prach_diag_event) {
++        LOG_I(NR_MAC,
++              "PRACH_DIAG_MAC event=%u frame=%u slot=%u ue=%d preamble=%u symbol=%u "
++              "selected_ssb=%d mac_rsrp_dbm=%d reference_dbm=%d target_dbm=%d pcmax_dbm=%d "
++              "ramp_count=%u ramp_step_db=%u pdu_power=%d\n",
++              prach_diag_event, (unsigned)frameP, (unsigned)slotP, mac->ue_id,
++              (unsigned)pdu->prach_config_pdu.ra_PreambleIndex,
++              (unsigned)pdu->prach_config_pdu.prach_start_symbol,
++              (int)mac->mib_ssb, mac->ssb_measurements[mac->mib_ssb].ssb_rsrp_dBm,
++              (int)mac->phy_config.config_req.ssb_config.ss_pbch_power,
++              ra->prach_resources.ra_preamble_rx_target_power, ra->prach_resources.Pc_max,
++              (unsigned)ra->prach_resources.preamble_power_ramping_cnt,
++              (unsigned)ra->prach_resources.preamble_power_ramping_step,
++              (int)pdu->prach_config_pdu.prach_tx_power);
++      }
+       release_ul_config(pdu, false);
+       nr_scheduled_response_t scheduled_response = {.ul_config = mac->ul_config_request + slotP,
+                                                     .mac = mac,
+--- a/openair1/PHY/NR_UE_TRANSPORT/nr_prach.c
++++ b/openair1/PHY/NR_UE_TRANSPORT/nr_prach.c
+@@ -5,6 +5,7 @@
+ /*!
+  * \brief Routines for UE PRACH physical channel
+  */
++#include "common/utils/oai_prach_diag.h"
+ #include "PHY/sse_intrin.h"
+ #include "PHY/impl_defs_nr.h"
+ #include "PHY/defs_nr_UE.h"
+@@ -349,5 +350,19 @@
+         out - (txData[0] + prach_start));
+ #endif
+ 
+-  return signal_energy((int *)prach, 256);
++  const int32_t prach_energy_first256 = signal_energy((int *)prach, 256);
++  static atomic_uint prach_diag_phy_count;
++  const unsigned prach_diag_event = oai_prach_diag_take(&prach_diag_phy_count);
++  if (prach_diag_event) {
++    const oai_prach_diag_window window = oai_prach_diag_first256((const int16_t *)prach, (unsigned)dftlen);
++    LOG_I(PHY,
++          "PRACH_DIAG_PHY event=%u frame=%d slot=%u ue=%d preamble=%d symbol=%d "
++          "pdu_power=%d actual_amp=%d nzc=%d dftlen=%d ncp=%d prach_start=%d waveform_samples=%td "
++          "window_components=%u window_nonzero=%u window_peak=%u window_sumsq=%llu existing_energy256=%d\n",
++          prach_diag_event, frame, (unsigned)slot, ue->Mod_id, preamble_index, prachStartSymbol,
++          (int)prach_pdu->prach_tx_power, (int)amp, N_ZC, dftlen, Ncp, prach_start,
++          out - (txData[0] + prach_start), window.components, window.nonzero_components,
++          window.peak_component, (unsigned long long)window.sum_squared_components, prach_energy_first256);
++  }
++  return prach_energy_first256;
+ }
+--- /dev/null
++++ b/common/utils/oai_prach_diag.h
+@@ -0,0 +1,51 @@
++#ifndef OAI_PRACH_DIAG_H
++#define OAI_PRACH_DIAG_H
++
++/* Default OFF; cold PRACH-only evidence, never changes samples or power. */
++#include <stdatomic.h>
++#include <stdbool.h>
++#include <stdint.h>
++#include <stdlib.h>
++#include <string.h>
++
++static inline unsigned oai_prach_diag_take(atomic_uint *counter)
++{
++  const char *option = getenv("DPDKRF_PRACH_DIAGNOSTICS");
++  if (!option || strcmp(option, "1") != 0)
++    return 0;
++  const unsigned seen = atomic_load_explicit(counter, memory_order_relaxed);
++  /* Two bounded sites (MAC and generator), each emits at most 16 events.
++   * No waiting for another task, allocation, disk write or new shared ABI. */
++  if (seen >= 16)
++    return 0;
++  /* A racing task may increment past16, but never emits event>16. This is
++   * bounded (no retry loop), and all future calls return at the load above. */
++  const unsigned previous = atomic_fetch_add_explicit(counter, 1, memory_order_relaxed);
++  return previous < 16 ? previous + 1 : 0;
++}
++
++typedef struct {
++  unsigned components;
++  unsigned nonzero_components;
++  unsigned peak_component;
++  uint64_t sum_squared_components;
++} oai_prach_diag_window;
++
++/* Only first <=256 useful complex samples, explicitly NOT whole PRACH RMS. */
++static inline oai_prach_diag_window oai_prach_diag_first256(const int16_t *iq, unsigned complex_samples)
++{
++  if (complex_samples > 256)
++    complex_samples = 256;
++  oai_prach_diag_window result = {.components = 2 * complex_samples};
++  for (unsigned i = 0; i < result.components; ++i) {
++    const int32_t value = iq[i];
++    const uint32_t magnitude = value < 0 ? (uint32_t)(-value) : (uint32_t)value;
++    result.nonzero_components += value != 0;
++    if (magnitude > result.peak_component)
++      result.peak_component = magnitude;
++    result.sum_squared_components += (uint64_t)((int64_t)value * value);
++  }
++  return result;
++}
++
++#endif

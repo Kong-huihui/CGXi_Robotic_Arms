@@ -1,0 +1,11 @@
+--- a/ul_capacity_config.py
++++ b/ul_capacity_config.py
+@@ -30,6 +30,8 @@
+     'ul5-al8x3-prb180-bler11': (4, 'dl4ul5', 28, 3, 180),
+     'ul5-al8x3-prb220-bler11': (4, 'dl4ul5', 28, 3, 220),
+     'ul5-al8x3-prb240-bler11': (4, 'dl4ul5', 28, 3, 240),
++    'ul5-al8x3-prb260-bler11': (4, 'dl4ul5', 28, 3, 260),
++    'ul5-al8x3-prb255-bler11': (4, 'dl4ul5', 28, 3, 255),
+     'ul5-al8x3-l123-bler11': (4, 'dl4ul5', 28, 3, 123),
+     'ul5-al8x3-m123-bler11': (4, 'dl4ul5', 28, 3, 123),
+     'ul5-al8x3-h123-bler11': (4, 'dl4ul5', 28, 3, 123),

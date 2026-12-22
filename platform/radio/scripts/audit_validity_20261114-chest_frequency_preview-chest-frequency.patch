@@ -1,0 +1,150 @@
+--- a/radio_session.py
++++ b/radio_session.py
+@@ -86,6 +86,7 @@
+ p.add_argument('--ue-pipeline-variant',metavar='NAME',help='Verified independent pipeline5 package; requires reliable own UE, rebuilt Haswell driver and min-rxtxtime8')
+ p.add_argument('--ue-ldpc-iterations',type=int,choices=[8,12,16],help='Explicit owned UE decoder iteration limit; native default unchanged when omitted')
+ p.add_argument('--ue-ldpc-input-shift',type=int,choices=[0,1],help='Optional verified decoder input scaling; main owned UE only')
++p.add_argument('--ue-chest-freq',type=int,choices=[0,1],help='Optional owned UE channel estimation: 0 interpolation (native default), 1 per-PRB average')
+ p.add_argument('--ue-worker-profile',choices=['e4','e6'],help='Add E-core workers while retaining actor CPUs6-11 and leaving CPU0 unused')
+ p.add_argument('--ue-aligned-tx-layout',action='store_true',help='Paired UE TX coordinates, preserving desired advance and writer admission')
+ p.add_argument('--iq-diagnostics',action='store_true')
+@@ -178,6 +179,11 @@
+ if a.ue_aligned_tx_layout: assert a.role=='ue' and a.ue_control_reliable
+ if a.ue_ldpc_iterations is not None: assert a.role=='ue' and a.ue_control_reliable and not a.ue_reference
+ if a.ue_ldpc_input_shift is not None: assert a.role=='ue' and a.ue_control_reliable and not a.ue_reference and not a.ue_pipeline_variant
++if a.ue_chest_freq is not None:
++ assert a.ue_control_reliable and a.ue_sync_iq_gain2 and a.ue_prach_linear_amp is not None
++ assert not a.ue_reference and not a.gnb_reference and not a.ue_pipeline_variant and not a.reference_current_io
++ assert a.dpdk_haswell and (getattr(a,'ue_driver',None) or a.driver)=='rebuilt'
++ assert a.role=='ue'
+ if a.ue_worker_profile: assert a.role=='ue' and a.ue_control_reliable and a.ue_wide_cpus and not a.pcore_workers and (not a.ue_reference or a.reference_reliable_v2)
+ if a.ue_pipeline_variant:
+  assert re.fullmatch('[A-Za-z0-9_-]+',a.ue_pipeline_variant)
+@@ -347,6 +353,7 @@
+ if not a.burst_tx: args+=['--continuous-tx']
+ if a.role=='ue' and a.cont_fo_comp: args+=['--cont-fo-comp',str(a.cont_fo_comp)]
+ if a.role=='ue' and a.ue_ldpc_iterations is not None: args+=['--max-ldpc-iterations',str(a.ue_ldpc_iterations)]
++if a.role=='ue' and a.ue_chest_freq is not None: args+=['--chest-freq',str(a.ue_chest_freq)]
+ if a.role=='ue' and a.pdcp_reordering_ms is not None: args+=ue_pdcp_verification_args(a.pdcp_reordering_ms)
+ args+=['--loader.oai_device.shlibpath',str(loader_dir)]
+ command=['taskset','-c',cpus,str(exe),*args]
+@@ -400,6 +407,8 @@
+ if a.ue_ldpc_input_shift is not None:
+  manifest['experiment_options']['ue_ldpc_input_shift']=a.ue_ldpc_input_shift
+  manifest['files'][str(build/'libldpc.so')]=hashlib.sha256((build/'libldpc.so').read_bytes()).hexdigest()
++if a.ue_chest_freq is not None:
++ manifest['experiment_options']['ue_chest_freq']=a.ue_chest_freq
+ if a.pdcp_reordering_ms is not None:
+  manifest['experiment_options']['pdcp_reordering_ms']=a.pdcp_reordering_ms
+  manifest['pdcp_verification']={'case':a.name,'expected_ms':a.pdcp_reordering_ms,
+--- a/platform_control.py
++++ b/platform_control.py
+@@ -108,6 +108,7 @@
+ p.add_argument('--ue-pipeline-variant',metavar='NAME',help='Verified independent UE pipeline5; requires reliable control, rebuilt Haswell driver and min-rxtxtime8')
+ p.add_argument('--ue-ldpc-iterations',type=int,choices=[8,12,16],help='Explicit owned UE decoder iteration limit')
+ p.add_argument('--ue-ldpc-input-shift',type=int,choices=[0,1],help='Verified optional private decoder input scaling; owned main UE only')
++p.add_argument('--ue-chest-freq',type=int,choices=[0,1],help='Optional owned UE channel estimation: 0 interpolation (native default), 1 per-PRB average')
+ p.add_argument('--ue-worker-profile',choices=['e4','e6'],help='Add E-core workers; preserve actor CPUs6-11')
+ p.add_argument('--ue-aligned-tx-layout',action='store_true',help='Paired UE TX ring coordinates; requires verified control and rebuilt own UE driver')
+ p.add_argument('--iq-diagnostics',action='store_true')
+@@ -184,6 +185,10 @@
+ if a.ue_aligned_tx_layout: assert a.ue_control_reliable and (not a.ue_reference or a.reference_reliable_v2)
+ if a.ue_ldpc_iterations is not None: assert a.ue_control_reliable and not a.ue_reference
+ if a.ue_ldpc_input_shift is not None: assert a.ue_control_reliable and not a.ue_reference and not a.ue_pipeline_variant
++if a.ue_chest_freq is not None:
++ assert a.ue_control_reliable and a.ue_sync_iq_gain2 and a.ue_prach_linear_amp is not None
++ assert not a.ue_reference and not a.gnb_reference and not a.ue_pipeline_variant and not a.reference_current_io
++ assert a.dpdk_haswell and (getattr(a,'ue_driver',None) or a.driver)=='rebuilt'
+ if a.ue_worker_profile: assert a.ue_control_reliable and a.ue_wide_cpus and not a.pcore_workers and (not a.ue_reference or a.reference_reliable_v2)
+ if a.ue_pipeline_variant:
+  assert re.fullmatch('[A-Za-z0-9_-]+',a.ue_pipeline_variant)
+@@ -237,6 +242,7 @@
+    if a.iq_diagnostics: command=command.replace(' > ', ' --iq-diagnostics > ',1)
+    if role=='ue' and a.ue_control_reliable: command=command.replace(' > ',' --ue-control-reliable > ',1)
+    if role=='ue' and a.ue_ldpc_iterations is not None: command=command.replace(' > ',f' --ue-ldpc-iterations {a.ue_ldpc_iterations} > ',1)
++   if role=='ue' and a.ue_chest_freq is not None: command=command.replace(' > ',f' --ue-chest-freq {a.ue_chest_freq} > ',1)
+    if role=='ue' and a.ue_ldpc_input_shift is not None: command=command.replace(' > ',f' --ue-ldpc-input-shift {a.ue_ldpc_input_shift} > ',1)
+    if role=='ue' and a.ue_worker_profile: command=command.replace(' > ',f' --ue-worker-profile {a.ue_worker_profile} > ',1)
+    if role=='ue' and a.ue_pipeline_variant: command=command.replace(' > ',f' --ue-pipeline-variant {a.ue_pipeline_variant} --min-rxtxtime 8 > ',1)
+--- a/run_link_trial.py
++++ b/run_link_trial.py
+@@ -31,6 +31,7 @@
+ ceiling.add_argument('--mcs-ceiling',type=int,choices=range(29),default=19)
+ ceiling.add_argument('--no-mcs-ceiling',dest='mcs_ceiling',action='store_const',const=None)
+ p.add_argument('--ldpc-input-shift',type=int,choices=[0,1])
++p.add_argument('--ue-chest-freq',type=int,choices=[0,1],help='Optional owned UE frequency-domain channel estimator; omitted preserves native default0')
+ p.add_argument('--ldpc-iterations',type=int,choices=[8,12,16])
+ p.add_argument('--pdcp-reordering-ms',type=int,choices=[100,200])
+ p.add_argument('--ue-pdcp-cpu12',action='store_true')
+@@ -64,6 +65,9 @@
+ if a.ue_sync_iq_gain2:assert a.software_fo and a.fixed_rx_shift==1
+ if a.prach_linear_amp is not None:assert a.ue_sync_iq_gain2 and not a.prach_capture and not a.iq_diagnostics and not a.gnb_reference and not a.reference_reliable_v2
+ if a.fo_phase_continuous:assert a.prach_linear_amp is not None and a.ue_sync_iq_gain2 and a.software_fo and not a.prach_capture and not a.iq_diagnostics
++if a.ue_chest_freq is not None:
++    assert a.prach_linear_amp is not None and a.ue_sync_iq_gain2 and a.software_fo and a.fixed_rx_shift==1
++    assert not a.gnb_reference and not a.reference_reliable_v2
+ if a.private_llr_capture:
+     assert a.prach_linear_amp is not None and a.ue_sync_iq_gain2 and a.software_fo and a.fixed_rx_shift==1
+     assert a.ldpc_input_shift==0 and not a.prach_capture and not a.iq_diagnostics and not a.gnb_reference and not a.reference_reliable_v2
+@@ -109,6 +113,7 @@
+ if a.ue_sync_iq_gain2: args+=['--ue-sync-iq-gain2']
+ if a.prach_linear_amp is not None: args+=['--ue-prach-linear-amp',str(a.prach_linear_amp)]
+ if a.fo_phase_continuous:args+=['--ue-fo-phase-continuous']
++if a.ue_chest_freq is not None:args+=['--ue-chest-freq',str(a.ue_chest_freq)]
+ if a.private_llr_capture:args+=['--ue-private-llr-capture']
+ if a.rlc_poll_stage: args+=['--gnb-rlc-poll-stage',a.rlc_poll_stage]
+ if a.rlc_poll_highest: args+=['--gnb-rlc-poll-highest']
+--- a/verify_ue_control.py
++++ b/verify_ue_control.py
+@@ -9,6 +9,29 @@
+ 
+ PREFIX='DPDKRF_UE_CONTROL_STATE '
+ FIELDS={'rx_hz','tx_hz','rate','rx_gain','tx_att','trigger'}
++
++def verify_chest_frequency(manifest,actual_argv,registered_proof):
++    """Only verify a requested native argument; this is not an RF-quality proof."""
++    requested=manifest.get('experiment_options',{}).get('ue_chest_freq')
++    if requested is None:return None
++    assert type(requested) is int and requested in (0,1)
++    assert manifest['role']=='ue' and manifest['env'].get('DPDKRF_UE_CTRL_RELIABLE')=='1'
++    assert manifest['experiment_options'].get('ue_sync_iq_gain2') is True
++    assert manifest['experiment_options'].get('ue_prach_linear_amp') in (32,64,128)
++    assert registered_proof['state_verified'] is True
++    assert registered_proof['identity']['main_sha256']==manifest['ue_prach_linear_amp']['main_sha256']
++    command=manifest['command']
++    assert len(command)>4 and command[:2]==['taskset','-c']
++    assert command[3]=='/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/nr-uesoftmodem'
++    assert actual_argv==command[3:], 'Actual channel-estimator argv mismatch'
++    tokens=[i for i,x in enumerate(actual_argv) if x=='--chest-freq' or x.startswith('--chest-freq=')]
++    assert len(tokens)==1 and actual_argv[tokens[0]]=='--chest-freq'
++    assert tokens[0]+1<len(actual_argv) and actual_argv[tokens[0]+1]==str(requested)
++    return {'state_verified':True,'requested':requested,'observed_native_argument':requested,
++            'implementation':'type1-linear-interpolation' if requested==0 else 'type1-per-PRB-average',
++            'proof':'Registered main and actual argv; no invented INIT marker or radio-quality claim',
++            'identity':registered_proof['identity']}
++
+ 
+ def verify_fo_off_live(root,work,manifest,text):
+     """Check actual OFF state for the owned main; reference gates keep their scope."""
+@@ -155,6 +178,21 @@
+             result['errors'].extend(prach_amp['errors'])
+     else:
+         assert 'DPDKRF_PRACH_LINEAR_AMP' not in manifest['env'],'Unregistered PRACH amplitude'
++    if manifest.get('experiment_options',{}).get('ue_chest_freq') is not None:
++        prior=result['prach_digital_reference_verification']
++        pid=int((work/'radio.pid').read_text())
++        proc=Path('/proc')/str(pid)
++        start=lambda:int((proc/'stat').read_text().rsplit(')',1)[1].split()[19])
++        identity=prior['identity']
++        assert pid==identity['pid'] and start()==identity['start_ticks']
++        assert (proc/'exe').resolve()==root/'ran/build-dpdkrf/nr-uesoftmodem' and (proc/'cwd').resolve()==work
++        logstat=(work/'radio.log').stat()
++        for fd in ('1','2'):
++            attached=(proc/'fd'/fd).stat()
++            assert (attached.st_dev,attached.st_ino)==(logstat.st_dev,logstat.st_ino)
++        actual=[x.decode() for x in (proc/'cmdline').read_bytes().rstrip(b'\0').split(b'\0')]
++        result['channel_estimator_verification']=verify_chest_frequency(manifest,actual,prior)
++        assert start()==identity['start_ticks'] and int((work/'radio.pid').read_text())==pid
+     if manifest.get('experiment_options',{}).get('ue_fo_phase_continuous'):
+         from ue_fo_phase_continuous import verify_live as verify_fo_phase_live
+         fo_phase=verify_fo_phase_live(root,work,manifest,text)

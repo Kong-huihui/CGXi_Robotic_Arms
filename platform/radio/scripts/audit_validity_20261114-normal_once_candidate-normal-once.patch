@@ -1,0 +1,72 @@
+--- original/vendor_rf_ue_control.h
++++ private-diagnostic/vendor_rf_ue_control.h
+@@ -62,11 +62,34 @@
+ static void uec_cancel(void) {
+   if(uec_enabled()) pthread_mutex_unlock(&uec_producer);
+ }
++/* Private diagnostic extension: normal-work51 only, explicitly enabled.
++ * It does not authorize stop/restart/reboot/calibration or any persistent field.
++ * No request ID exists: acceptance counts a matching-envelope observation,
++ * not proof that the hardware applied the normal-work command. */
++static _Atomic unsigned uec_probe_queued, uec_probe_sent, uec_probe_observed;
++static int uec_probe_normal_message(const PC_MSG_SET_HW *p) {
++  const char *v=getenv("DPDKRF_DIAGNOSTIC_NORMAL_ONCE");
++  if(!v || strcmp(v,"1") || p->debugMode!=51) return 0;
++  PC_MSG_SET_HW rest=*p;
++  rest.header=rest.cmd=rest.tail=rest.crc=rest.debugMode=0;
++  const unsigned char *b=(const unsigned char *)&rest;
++  for(unsigned i=0;i<sizeof(rest);i++) if(b[i]) return 0;
++  return 1;
++}
++void dpdkrf_probe_normal_counters(unsigned out[3]) {
++  out[0]=atomic_load(&uec_probe_queued);out[1]=atomic_load(&uec_probe_sent);
++  out[2]=atomic_load(&uec_probe_observed);
++}
++
+ static int uec_safe(const PC_MSG_SET_HW *p) {
+   if((p->header && p->header!=CTRL_MSG_HEADER) || (p->cmd && p->cmd!=CTRL_MSG_ID_SET_HW) ||
+      (p->tail && p->tail!=CTRL_MSG_TAIL) || p->crc) return 0;
+   PC_MSG_SET_HW rest=*p;
+   rest.header=rest.cmd=rest.tail=rest.crc=0;
++  if(p->debugMode) {
++    if(!uec_probe_normal_message(p)) return 0;
++    rest.debugMode=0;
++  }
+   if(p->dataRate && p->dataRate!=51 && p->dataRate!=52 && p->dataRate!=54 && p->dataRate!=58) return 0;
+   rest.dataRate=0;
+   if((p->txFreq && p->txFreq<=1000000) || (p->rxFreq && p->rxFreq<=1000000)) return 0;
+@@ -117,6 +140,8 @@
+     uec_index=done;
+     PC_MSG_SET_HW *p=&gDpdkCtrl[done%128];
+     if(!uec_safe(p)) uec_fail("unsupported_non_idempotent_command");
++    if(p->debugMode==51 && atomic_fetch_add(&uec_probe_queued,1)!=0)
++      uec_fail("diagnostic_normal_repeat_forbidden");
+     p->header=CTRL_MSG_HEADER;p->cmd=CTRL_MSG_ID_SET_HW;
+     p->tail=CTRL_MSG_TAIL;p->crc=0;
+     uec_merge(p);
+@@ -124,12 +149,17 @@
+     uec_expire_ns=now+1500000000ull;
+   }
+   if(now>=uec_expire_ns) uec_fail("ack_state_timeout");
++  if(uec_attempts && gDpdkCtrl[uec_index%128].debugMode==51) return NULL; /* never retransmit normal51 */
+   if(now<uec_due_ns) return NULL;
+   if(uec_attempts>=6) return NULL;
+   if(uec_attempts) {
+     __atomic_add_fetch(&uec_retries_total,1,__ATOMIC_RELAXED);
+     fprintf(stderr,"DPDKRF_UE_CONTROL_RETRY index=%u attempt=%u\n",uec_index,uec_attempts+1);
+   }
++  if(gDpdkCtrl[uec_index%128].debugMode==51) {
++    if(atomic_fetch_add(&uec_probe_sent,1)!=0) uec_fail("diagnostic_normal_tx_repeat");
++    fprintf(stderr,"DPDKRF_DIAGNOSTIC_NORMAL_ONCE attempt=1 no_retry=1 debugMode=51 other_mutation_fields=0\n");
++  }
+   uec_attempts++;__atomic_add_fetch(&uec_attempts_total,1,__ATOMIC_RELAXED);
+   uec_due_ns=now+200000000ull;
+   return &gDpdkCtrl[uec_index%128];
+@@ -147,6 +177,7 @@
+     __atomic_store_n(&uec_observed_words[i],w,__ATOMIC_SEQ_CST);
+   }
+   __atomic_add_fetch(&uec_observed_serial,1,__ATOMIC_SEQ_CST);
++  if(gDpdkCtrl[uec_index%128].debugMode==51) atomic_fetch_add(&uec_probe_observed,1);
+   uec_pending=0;
+   return 1;
+ }

@@ -1,0 +1,84 @@
+--- a/dpdkrf_lib.c
++++ b/dpdkrf_lib.c
+@@ -4,6 +4,8 @@
+ #include <rte_ethdev.h>
+ 
+ #include "dpdkrf_lib.h"
++#include "vendor_rf_ue_tx_layout.h"
++#include "vendor_rf_ue_rx_generation.h"
+ 
+ #define FRAME_TYPE_MASK 0xffff000000000000
+ #define FRAME_TYPE_DATA 0x1111000000000000
+@@ -14,6 +16,7 @@
+ int64_t lastFrameIdxRx[2] = {-1, -1};
+ int64_t lastFrameIdxTx[2] = {-1, -1};
+ extern int gloopBackDataDelay;
++static int ue_ctrl_packet_reliable;
+ static struct rte_mbuf *dpdk_dataPack(struct ST_DEV_CFG *host, int32_t **buf, int ctrlFlag, int seqN)
+ {
+ 	struct rte_mbuf *mbuf = rte_pktmbuf_alloc(host->tx_mp);
+@@ -43,7 +46,15 @@
+ 	else
+ 	{
+ 		*pCtrl = FRAME_TYPE_CTRL | (seqN & 0xffff);
++        /* UE_CTRL_PAYLOAD_BOUNDS: preserve fixed wire size, only control body. */
++        if(ue_ctrl_packet_reliable) {
++            size_t bytes=host->nSampPerPack*4*2;
++            if(bytes<sizeof(PC_MSG_SET_HW)) rte_exit(EXIT_FAILURE,"UE control payload too short\n");
++            memset(pData,0,bytes);
++            rte_memcpy(pData,buf[0],sizeof(PC_MSG_SET_HW));
++        } else {
+ 		rte_memcpy(pData, buf[0], host->nSampPerPack * 4 * 2);
++        }
+ 		// printf("sned ctrl frame %x, %x\r\n", *buf[0], *(buf[0] + 1));
+ 	}
+ 	return mbuf;
+@@ -53,6 +64,8 @@
+ #define RXTX_SIZE 64
+ int dpdk_mainloop(__attribute__((unused)) void *arg)
+ {
++    const char *ctrl_mode=getenv("DPDKRF_UE_CTRL_RELIABLE");
++    ue_ctrl_packet_reliable=ctrl_mode && !strcmp(ctrl_mode,"1");
+ 	int *pp = arg;
+ 	usleep(*pp);
+ 
+@@ -162,8 +175,11 @@
+ 
+ 					if ((ctrlWord & FRAME_TYPE_MASK) == FRAME_TYPE_DATA)
+ 					{
++                        if (sockIdx==0)
++                            ue_rxgen_packet_begin(rxSeqN,(unsigned)nn,(unsigned)mm,(unsigned)host->nPackPerFrame,(unsigned)host->samplsPerFrame);
+ 						rte_memcpy((host->rxBuf[0]) + nn, pData, mm * sizeof(int32_t));
+ 						rte_memcpy((host->rxBuf[1]) + nn, pData + mm, mm * sizeof(int32_t));
++                        if (sockIdx==0) ue_rxgen_packet_end(rxSeqN);
+ 
+ 						if ((rxSeqN != ((lastFrameIdxRx[sockIdx] + 1) & DATA_SEQ_NUM_MASK)) && (lastFrameIdxRx[sockIdx] != -1))
+ 						{
+@@ -174,7 +190,9 @@
+ 					}
+ 					else if ((ctrlWord & FRAME_TYPE_MASK) == FRAME_TYPE_CTRL)
+ 					{
++                        if (rte_pktmbuf_data_len(rxp[i]) >= HEADER_LEN_FOR_UDP+USER_CTRL_INFO_BYTES+sizeof(PC_MSG_SET_HW))
+ 						dpdk_callback_update_ctrl_by_hw((void *)pData);
++                        else rte_exit(EXIT_FAILURE,"UE truncated control reply\n");
+ 					}
+ 					else
+ 					{
+@@ -189,6 +207,9 @@
+ 					if ((ctrlWord & FRAME_TYPE_MASK) == FRAME_TYPE_DATA)
+ 					{
+ 						uint64_t txSeqN = rxSeqN + 16 ;
++                        if (dpdkrf_ue_aligned_tx_enabled) {
++                            nn=dpdkrf_ue_tx_layout_packet_offset(txSeqN,mm,host->nPackPerFrame,host->samplsPerFrame);
++                        } else {
+ 						nn = ((txSeqN) % (host->nPackPerFrame)) * mm + gloopBackDataDelay;
+                         if (nn > host->samplsPerFrame)
+ 						  nn -= host->samplsPerFrame;
+@@ -197,6 +218,7 @@
+                             memcpy((host->txBuf[0]) + host->samplsPerFrame, (host->txBuf[0]), (nn +mm -host->samplsPerFrame)* 4);
+ 							memcpy((host->txBuf[1]) + host->samplsPerFrame, (host->txBuf[1]), (nn +mm -host->samplsPerFrame)* 4);
+ 						}
++                        }
+ 						pBufTx[0] = (host->txBuf[0]) + nn;
+ 						pBufTx[1] = (host->txBuf[1]) + nn;
+ 

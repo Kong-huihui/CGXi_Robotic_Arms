@@ -1,0 +1,18 @@
+{
+  "cameras": {
+    "fixed": {
+      "mean_luma": 0.0012825520833333332,
+      "std_luma": 0.18244482858338376,
+      "jpeg_bytes": 5471
+    },
+    "handeye": {
+      "mean_luma": 4.181015625,
+      "std_luma": 0.7712402145284301,
+      "jpeg_bytes": 5540
+    }
+  },
+  "unix": 1795110506.6808646,
+  "motor_or_serial_access": false,
+  "manual_exposure_ms": 20,
+  "exposure_restored": true
+}

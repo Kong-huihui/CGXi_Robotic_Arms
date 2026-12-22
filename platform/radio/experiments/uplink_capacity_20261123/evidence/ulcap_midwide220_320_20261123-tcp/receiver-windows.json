@@ -1,0 +1,49 @@
+{
+  "case": "ulcap_midwide220_320_20261123",
+  "direction": "ul",
+  "receiver_source": "server.json",
+  "source_sha256": "17a22bc926bbff994235cec04a74ca5717db3b536d68aafedeb20284131e3889",
+  "receiver_mbps": 36.42979242198166,
+  "seconds": 120.055872,
+  "tcp_retransmits": 171,
+  "interval_count": 121,
+  "zero_byte_intervals": 0,
+  "all_received_bytes_accounted": true,
+  "final_minus_interval_bytes": 0,
+  "per_interval_mbps": {
+    "min": 12.85156507056276,
+    "median": 39.105699546624656,
+    "max": 57.6077354137061
+  },
+  "successive_60_interval_windows": [
+    {
+      "start": 0,
+      "end": 60.030459,
+      "seconds": 60.030459,
+      "bytes": 246153216,
+      "receiver_mbps": 32.80377596313232
+    },
+    {
+      "start": 60.030459,
+      "end": 120.019468,
+      "seconds": 59.989009,
+      "bytes": 300285952,
+      "receiver_mbps": 40.04546259465629
+    },
+    {
+      "start": 120.019468,
+      "end": 120.055872,
+      "seconds": 0.03640399999999033,
+      "bytes": 262144,
+      "receiver_mbps": 57.6077354137061
+    }
+  ],
+  "minimum_rolling_60_interval_window": {
+    "start": 0,
+    "end": 60.030459,
+    "seconds": 60.030459,
+    "bytes": 246153216,
+    "receiver_mbps": 32.80377596313232
+  },
+  "interpretation": "All TCP startup and low-rate intervals retained. Groups use actual timestamps; a final short group is not a full 60-second acceptance window. Any difference between iperf interval and final byte counters is reported without redistribution; the final receiver counter remains authoritative for the full test."
+}

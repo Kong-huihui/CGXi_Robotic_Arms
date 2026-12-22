@@ -1,0 +1,87 @@
+--- a/openair1/PHY/CODING/nrLDPC_coding/nrLDPC_coding_segment/nrLDPC_coding_segment_decoder.c
++++ b/openair1/PHY/CODING/nrLDPC_coding/nrLDPC_coding_segment/nrLDPC_coding_segment_decoder.c
+@@ -16,8 +16,10 @@
+ #include "common/utils/LOG/log.h"
+ 
+ #include <stdalign.h>
+ #include <stdint.h>
++#include <stdlib.h>
++#include <string.h>
+ #include <syscall.h>
+ #include <time.h>
+ // #define gNB_DEBUG_TRACE
+ 
+@@ -62,13 +64,19 @@
+  * \var p_ts_deinterleave pointer to deinterleaving time stats
+  * \var p_ts_rate_unmatch pointer to rate unmatching time stats
+  * \var p_ts_ldpc_decode pointer to decoding time stats
+  */
++/* Set only by library init before decoding work; copied into private CB tasks.
++ * This changes numeric confidence, not the HARQ soft-combine cache or protocol.
++ */
++static uint8_t oai_ldpc_input_shift;
++
+ typedef struct nrLDPC_decoding_parameters_s {
+   t_nrLDPC_dec_params decoderParms;
+ 
+   int r;
+   uint8_t Qm;
++  uint8_t input_shift; /* Private task configuration, not a public interface field. */
+ 
+   uint8_t Kc;
+   uint8_t rv_index;
+   decode_abort_t *abort_decode;
+@@ -187,10 +195,22 @@
+   // Saturate coded bits before decoding into 8 bits values
+   simde__m128i *pv = (simde__m128i *)&z;
+   int8_t l[68 * 384 + 16] __attribute__((aligned(16)));
+   simde__m128i *pl = (simde__m128i *)&l;
+-  for (int i = 0, j = 0; j < ((Kc * rdata->Z) >> 4) + 1; i += 2, j++) {
+-    pl[j] = simde_mm_packs_epi16(pv[i], pv[i + 1]);
++  if (rdata->input_shift == 1) {
++    /* Arithmetic right shift rounds negative odd values toward minus infinity.
++     * Only the task-private z copy is read. The successful rate-unmatch path
++     * above is required to reach this point; d and HARQ history are unchanged.
++     * Puncture zero remains0; filler memset(127) is int16 0x7f7f, and both
++     * shifted and unshifted filler saturate to the same int8 +127.
++     */
++    for (int i = 0, j = 0; j < ((Kc * rdata->Z) >> 4) + 1; i += 2, j++) {
++      pl[j] = simde_mm_packs_epi16(simde_mm_srai_epi16(pv[i], 1), simde_mm_srai_epi16(pv[i + 1], 1));
++    }
++  } else {
++    for (int i = 0, j = 0; j < ((Kc * rdata->Z) >> 4) + 1; i += 2, j++) {
++      pl[j] = simde_mm_packs_epi16(pv[i], pv[i + 1]);
++    }
+   }
+   stop_meas(&rdata->ts_seg_prep);
+   //////////////////////////////////////////////////////////////////////////////////////////
+ 
+@@ -250,8 +270,9 @@
+     rdata->Kc = decParams.BG == 2 ? 52 : 68;
+     rdata->C = nrLDPC_TB_decoding_parameters->C;
+     rdata->A = nrLDPC_TB_decoding_parameters->A;
+     rdata->Qm = nrLDPC_TB_decoding_parameters->Qm;
++    rdata->input_shift = oai_ldpc_input_shift;
+     rdata->K = nrLDPC_TB_decoding_parameters->K;
+     rdata->Z = nrLDPC_TB_decoding_parameters->Z;
+     rdata->F = nrLDPC_TB_decoding_parameters->F;
+     rdata->rv_index = nrLDPC_TB_decoding_parameters->rv_index;
+@@ -286,8 +307,18 @@
+ }
+ 
+ int32_t nrLDPC_coding_init(void)
+ {
++  const char *shift = getenv("DPDKRF_LDPC_INPUT_SHIFT");
++  oai_ldpc_input_shift = 0;
++  if (shift && strcmp(shift, "0") && strcmp(shift, "1")) {
++    LOG_E(PHY, "LDPC_INPUT_QUANT invalid_shift: expected exact0or1\n");
++    return -1;
++  }
++  if (shift && !strcmp(shift, "1"))
++    oai_ldpc_input_shift = 1;
++  LOG_I(PHY, "LDPC_INPUT_QUANT shift=%u rm_scope=successful task_private=1 negative_rounding=floor filler127=preserved puncture0=preserved\n",
++        (unsigned)oai_ldpc_input_shift);
+   return 0;
+ }
+ 
+ int32_t nrLDPC_coding_shutdown(void)

@@ -1,0 +1,42 @@
+--- a/radio/DPDKRF/dpdkrf_oai.c
++++ b/radio/DPDKRF/dpdkrf_oai.c
+@@ -60,6 +60,13 @@
+ }
+ 
+ 
++#include "gnb_rx_scale.h"
++static unsigned gnb_rx_shift;
++static uint64_t gnb_rx_components,gnb_rx_clipped,gnb_rx_calls;
++static void gnb_rx_scale_final(void) {
++  fprintf(stderr,"OWN_GNB_RX_SCALE_FINAL shift=%u calls=%lu components=%lu clipped=%lu\n",
++          gnb_rx_shift,gnb_rx_calls,gnb_rx_components,gnb_rx_clipped);
++}
+ #define DEFAULT_NUM 61440
+ static uint8_t cache_rx[4][SAMPLE_PER_PACKAGE*512];
+ static uint8_t cache_tx[4][SAMPLE_PER_PACKAGE*512];
+@@ -106,6 +113,9 @@
+ VCD_SIGNAL_DUMPER_DUMP_FUNCTION_BY_NAME( VCD_SIGNAL_DUMPER_FUNCTIONS_TRX_READ_RF, 1 );
+ 	int32_t rr = trx_dpdkrf_read((uint8_t **)buff, nsamps, (uint64_t *)ptimestamp,cc);
+     if (rr > 0) {
++      AssertFatal(cc==1 && rr<=nsamps && rr<=DPDKRF_MAX_SAMPLES,"Invalid receive dimensions\n");
++      if(gnb_rx_shift)gnb_rx_clipped+=own_gnb_scale_i16((int16_t*)buff1[0],(size_t)rr*2,gnb_rx_shift);
++      gnb_rx_components+=(uint64_t)rr*2;gnb_rx_calls++;
+       static unsigned long rx_calls;
+       iq_diagnostics("RX", buff1[0], rr, ++rx_calls);
+       uint64_t relative;
+@@ -302,6 +312,15 @@
+ }
+ 
+ int device_init(openair0_device_t *device, openair0_config_t *openair0_cfg) {
++    const char *shift_string=getenv("DPDKRF_GNB_RX_SHIFT");
++    char *shift_end=NULL;
++    long shift=shift_string?strtol(shift_string,&shift_end,10):0;
++    AssertFatal(shift_string && *shift_string && !*shift_end && shift>=0 && shift<=4,
++                "Explicit DPDKRF_GNB_RX_SHIFT0..4 required for candidate\n");
++    gnb_rx_shift=(unsigned)shift;
++    AssertFatal(atexit(gnb_rx_scale_final)==0,"Cannot register receive scale report\n");
++    fprintf(stderr,"OWN_GNB_RX_SCALE_INIT shift=%u multiplier=%u tx_unchanged=1\n",gnb_rx_shift,1U<<gnb_rx_shift);
++
+ 
+     dpdkrf_state_t *dpdkrf = (dpdkrf_state_t*)malloc(sizeof(dpdkrf_state_t));
+     memset(dpdkrf, 0, sizeof(dpdkrf_state_t));

@@ -1,0 +1,97 @@
+--- a/verify_gnb_rx_burst.py
++++ b/verify_gnb_rx_burst.py
+@@ -23,6 +23,26 @@
+     'ran/build-dpdkrf/liboai_dpdkrfdevif.so': '947fdd6efcdbb321702601b409ab73ae7071a95f1eca4d0c0747b074e036a633',
+     'driver-source/OAI_IF/libdpdkrf.so': '997d6be5b3f6f84a9e776cdc97520996ba032d2471be9ff05aec643184c31bd8',
+ }
++
++
++def files_for(manifest):
++    files = dict(FILES)
++    shift = manifest['env'].get('DPDKRF_GNB_RX_SHIFT')
++    if shift is not None:
++        require(shift in ('0','1','2','3','4'), 'Unregistered receive digital scaling')
++        files['ran/build-dpdkrf/liboai_dpdkrfdevif.so'] = '2f48671646ebc11118857f57bac33eb0193240b1405307e0f47ae0476e14b32c'
++    return files
++
++
++def verify_scale_log(text, shift, final=False):
++    if shift is None:
++        return {'verified': 'OWN_GNB_RX_SCALE_' not in text, 'enabled':False}
++    init = re.findall(r'OWN_GNB_RX_SCALE_INIT shift=(\d+) multiplier=(\d+) tx_unchanged=1',text)
++    end = re.findall(r'OWN_GNB_RX_SCALE_FINAL shift=(\d+) calls=(\d+) components=(\d+) clipped=(\d+)',text)
++    good = init == [(shift,str(1<<int(shift)))]
++    if final:
++        good = good and len(end)==1 and end[0][0]==shift and int(end[0][1])>0 and int(end[0][2])>0 and int(end[0][3])==0
++    return {'verified':bool(good),'shift':int(shift),'initialization':init,'final':end,'clipping_free_final_required':True,'scope':'Receiver numeric adaptation only; not RF gain or EVM'}
+ 
+ 
+ def require(condition, message):
+@@ -63,7 +83,7 @@
+             command[0] == 'taskset' and command[1] == '-c' and command[3] == str(exe), 'Unexpected launcher/main command')
+     configs = [command[i + 1] for i, v in enumerate(command[:-1]) if v == '-O']
+     require(configs == [str(work / 'run.conf')], 'Command is not bound to this case configuration')
+-    for relative, expected in FILES.items():
++    for relative, expected in files_for(manifest).items():
+         path = root / relative
+         require(manifest['files'].get(str(path)) == expected, 'Manifest binary is not the sealed burst-capable build')
+         require(path.resolve() == path and path.is_file() and not path.is_symlink() and sha(path) == expected,
+@@ -75,7 +95,7 @@
+     environment = validate_manifest(root, work, manifest, limit)
+     return {'mode': MODE, 'case': work.name, 'limit': limit, 'packet_lead': 64,
+             'helper_sha256': sha(Path(__file__)), 'environment': environment,
+-            'files': {str(root / rel): value for rel, value in FILES.items()},
++            'files': {str(root / rel): value for rel, value in files_for(manifest).items()},
+             'scope': 'Runtime maximum RX batch; no RF arrival or performance proof'}
+ 
+ 
+@@ -121,9 +141,9 @@
+             'scope': 'Selected upper bound for rte_eth_rx_burst; not measured batch sizes or FPGA on-time delivery'}
+ 
+ 
+-def verify_mappings(text, root):
++def verify_mappings(text, root, manifest=None):
+     """Reject stale/foreign mappings even if files on disk now have good hashes."""
+-    for relative in FILES:
++    for relative in (files_for(manifest) if manifest is not None else FILES):
+         path = root / relative
+         rows = [line.split() for line in text.splitlines() if path.name in line]
+         info = path.stat()
+@@ -137,7 +157,7 @@
+     bound = manifest['gnb_rx_burst']
+     require(bound['mode'] == MODE and bound['case'] == work.name and bound['limit'] == expected_limit and
+             bound['packet_lead'] == 64 and bound['helper_sha256'] == sha(Path(__file__)) and
+-            bound['environment'] == expected and bound['files'] == {str(root / rel): value for rel, value in FILES.items()},
++            bound['environment'] == expected and bound['files'] == {str(root / rel): value for rel, value in files_for(manifest).items()},
+             'Stale or mismatched RX-burst launch binding')
+     pid = int((work / 'radio.pid').read_text())
+     require(type(bound['pid']) is int and pid == bound['pid'] and pid > 0, 'PID mismatch')
+@@ -154,7 +174,7 @@
+     environment = dict(x.split('=', 1) for x in (proc / 'environ').read_bytes().decode().split('\0') if '=' in x)
+     require(selected_environment(environment) == expected and not environment.get('LD_PRELOAD') and
+             not environment.get('LD_AUDIT'), 'Actual runtime environment mismatch')
+-    verify_mappings((proc / 'maps').read_text(), root)
++    verify_mappings((proc / 'maps').read_text(), root, manifest)
+     log = work / 'radio.log'
+     require(log.resolve() == log and not log.is_symlink(), 'Unsafe log path')
+     with log.open('rb') as stream:
+@@ -167,6 +187,9 @@
+         captured = stream.read(info.st_size)
+         require(len(captured) == info.st_size, 'Log truncated during verification')
+         result = verify_log(captured.decode(errors='replace'), expected_limit, allow_absent=True)
++        scale = verify_scale_log(captured.decode(errors='replace'), manifest['env'].get('DPDKRF_GNB_RX_SHIFT'))
++        require(scale['verified'], 'Receive scale initialization mismatch')
++        result['rx_digital_scale'] = scale
+     require(start() == bound['start_ticks'] and (proc / 'exe').resolve() == exe and
+             (log.stat().st_dev, log.stat().st_ino) == (info.st_dev, info.st_ino), 'Identity changed during verification')
+     result.update(case=work.name, pid=pid, start_ticks=bound['start_ticks'], driver_sha256=FILES['driver-source/OAI_IF/libdpdkrf.so'],
+@@ -203,6 +226,9 @@
+         require(len(data) == info.st_size and hashlib.sha256(data[:size]).hexdigest() == live.get('captured_log_sha256'),
+                 'Captured live log prefix changed')
+         result = verify_log(data.decode(errors='replace'), limit)
++        scale = verify_scale_log(data.decode(errors='replace'), manifest['env'].get('DPDKRF_GNB_RX_SHIFT'), final=True)
++        require(scale['verified'], 'Receive scale final mismatch or clipping')
++        result['rx_digital_scale'] = scale
+         after = log.stat()
+         require((after.st_dev,after.st_ino,after.st_size) == (info.st_dev,info.st_ino,info.st_size), 'Final log changed during verification')
+     require(not proc.exists() or int((proc/'stat').read_text().rsplit(')',1)[1].split()[19]) != bound['start_ticks'],

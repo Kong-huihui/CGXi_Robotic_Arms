@@ -1,0 +1,123 @@
+--- a/radio_session.py
++++ b/radio_session.py
+@@ -105,6 +105,7 @@
+ p.add_argument('--rx-after-sync-shift',type=int,choices=range(5))
+ p.add_argument('--dl-min-mcs',type=int,default=0)
+ p.add_argument('--dl-max-mcs',type=int,choices=range(29),help='Optional owned gNB DL MCS ceiling')
++p.add_argument('--ul-bler-lower',type=float,choices=[0.11],help='Owned gNB diagnostic UL BLER lower0.11/upper0.15; omitted keeps .05/.15')
+ p.add_argument('--pdcp-reordering-ms',type=int,choices=[100,200],help='Explicit DRB timer; UE logs received ASN.1 for the case verification gate')
+ p.add_argument('--min-rxtxtime',type=int,choices=[6,8],default=6)
+ p.add_argument('--ue-reference',action='store_true')
+@@ -143,6 +144,7 @@
+ assert 0<=a.rx_shift<=4
+ assert 0<=a.dl_min_mcs<=20
+ if a.dl_max_mcs is not None: assert a.role=='gnb' and not a.gnb_reference and a.dl_min_mcs<=a.dl_max_mcs
++if a.ul_bler_lower is not None: assert a.role=='gnb' and not a.gnb_reference and not a.ue_reference and not a.reference_current_io
+ if a.pdcp_reordering_ms is not None:
+  assert not a.gnb_reference and not a.ue_reference, 'PDCP timer experiment requires owned stacks'
+  from pdcp_reordering_config import configure_pdcp_reordering,ue_pdcp_verification_args
+@@ -310,6 +312,36 @@
+ if a.mlx5_no_cqe_comp:
+  assert env['DPDKRF_EAL_ARGS'].count('0000:05:00.0')==1
+  env['DPDKRF_EAL_ARGS']=env['DPDKRF_EAL_ARGS'].replace('0000:05:00.0','0000:05:00.0,rxq_cqe_comp_en=0',1)
++def configure_ul_bler_diagnostic(text, lower):
++ """A scheduler experiment; preserve real HARQ/CRC and every other setting."""
++ if lower is None:return text
++ assert type(lower) is float and lower==0.11, 'Only the explicit 0.11/0.15 profile is registered'
++ clean=re.sub(r'/\*.*?\*/|//[^\n]*|#[^\n]*','',text,flags=re.S)
++ for key in ('ul_bler_target_lower','ul_bler_target_upper'):
++  assert not re.search(r'\b'+key+r'\s*=',clean), 'Duplicate UL BLER override'
++ maximum=re.findall(r'\bul_max_mcs\s*=\s*([0-9]+)\s*;',clean)
++ minimum=re.findall(r'\bul_min_mcs\s*=\s*([0-9]+)\s*;',clean)
++ assert maximum==['28'] and minimum in ([],['0']), 'Preserve UL MCS range 0..28'
++ assert text.count('  ul_max_mcs')==1
++ return text.replace('  ul_max_mcs','  ul_bler_target_lower = 0.11;\n  ul_bler_target_upper = 0.15;\n  ul_max_mcs',1)
++
++def bind_ul_bler_diagnostic(manifest, config, lower):
++ if lower is None:return
++ assert manifest['role']=='gnb' and type(lower) is float and lower==0.11
++ assert manifest['command'].count('-O')==1
++ assert manifest['command'][manifest['command'].index('-O')+1]==str(config)
++ raw=config.read_bytes()
++ clean=re.sub(r'/\*.*?\*/|//[^\n]*|#[^\n]*','',raw.decode(),flags=re.S)
++ def vals(key):return re.findall(r'\b'+key+r'\s*=\s*([^;\s]+)\s*;',clean)
++ assert vals('ul_bler_target_lower')==['0.11'] and vals('ul_bler_target_upper')==['0.15']
++ assert vals('ul_max_mcs')==['28'] and vals('ul_min_mcs') in ([],['0'])
++ sha=hashlib.sha256(raw).hexdigest()
++ assert manifest['files'][str(config)]==sha, 'Config changed after manifest hashing'
++ manifest['experiment_options']['ul_bler_lower']=lower
++ manifest['ul_bler_diagnostic']={'schema':1,'profile':'lower-0.11-upper-0.15',
++  'config_path':str(config),'config_sha256':sha,'lower':0.11,'upper':0.15,
++  'min_mcs':0,'max_mcs':28,'proof':'Exact generated config bound to process -O argument; not a CRC or throughput result'}
++
+ if a.role=='gnb':
+  exe=build/'nr-softmodem'
+  config=work/'run.conf'
+@@ -328,6 +360,7 @@
+  assert 'dl_max_mcs' not in text, 'Unexpected pre-existing DL ceiling: do not add a duplicate setting'
+  dl_ceiling='' if a.dl_max_mcs is None else f'  dl_max_mcs = {a.dl_max_mcs};\n'
+  config.write_text(text.replace('  ul_max_mcs',f'  dl_min_mcs = {a.dl_min_mcs};\n'+dl_ceiling+'  ul_max_mcs',1))
++ if a.ul_bler_lower is not None: config.write_text(configure_ul_bler_diagnostic(config.read_text(),a.ul_bler_lower))
+  if a.pdcp_reordering_ms is not None:
+   config.write_text(configure_pdcp_reordering(config.read_text(),a.pdcp_reordering_ms))
+  if a.gnb_ru_cpus:
+@@ -371,6 +404,7 @@
+  'started_unix':time.time(),'maximum_seconds':a.seconds,'source_head':subprocess.check_output(['git','-C',str(root/'ran'),'rev-parse','HEAD'],text=True).strip(),
+  'source_status':subprocess.check_output(['git','-C',str(root/'ran'),'status','--porcelain'],text=True),
+  'files':{str(x):hashlib.sha256(x.read_bytes()).hexdigest() for x in [exe,loader_dir/'liboai_dpdkrfdevif.so',driverdir/'libdpdkrf.so',config]}}
++bind_ul_bler_diagnostic(manifest,config,a.ul_bler_lower)
+ if capture_binding:
+  manifest['prach_capture']=capture_binding
+  manifest['experiment_options']['prach_capture']=True
+--- a/platform_control.py
++++ b/platform_control.py
+@@ -123,6 +123,7 @@
+ p.add_argument('--rx-after-sync-shift',type=int,choices=range(5))
+ p.add_argument('--dl-min-mcs',type=int,default=0)
+ p.add_argument('--dl-max-mcs',type=int,choices=range(29),help='Optional owned gNB DL MCS ceiling; default config unchanged')
++p.add_argument('--ul-bler-lower',type=float,choices=[0.11],help='Owned gNB diagnostic lower0.11/upper0.15; omitted keeps native defaults')
+ p.add_argument('--pdcp-reordering-ms',type=int,choices=[100,200],help='Explicit DRB reordering timer and verified UE receive ASN.1; omitted leaves baseline unchanged')
+ p.add_argument('--min-rxtxtime',type=int,choices=[6,8],default=6)
+ p.add_argument('--rxgain',type=int,default=30)
+@@ -204,6 +205,7 @@
+  assert re.fullmatch('rlc-poll-highest-v2-[A-Za-z0-9_-]+',a.gnb_rlc_poll_stage)
+  assert not a.gnb_reference and not a.ue_reference and not a.ue_pipeline_variant
+ if a.dl_max_mcs is not None: assert not a.gnb_reference and a.dl_min_mcs<=a.dl_max_mcs
++if a.ul_bler_lower is not None: assert not a.gnb_reference and not a.ue_reference and not a.reference_current_io
+ if a.pdcp_reordering_ms is not None: assert not a.gnb_reference and not a.ue_reference, 'PDCP timer experiment requires both owned stacks'
+ if a.reference_current_io:
+  assert a.gnb_reference or a.ue_reference, 'Current-I/O overlay requires a selected reference role'
+@@ -251,6 +253,7 @@
+    if a.mlx5_no_cqe_comp and role=='gnb': command=command.replace(' > ', ' --mlx5-no-cqe-comp > ',1)
+    if role=='gnb': command=command.replace(' > ',f' --packet-lead {a.packet_lead} --tx-backoff {a.tx_backoff} --dl-min-mcs {a.dl_min_mcs} > ',1)
+    if role=='gnb' and a.dl_max_mcs is not None: command=command.replace(' > ',f' --dl-max-mcs {a.dl_max_mcs} > ',1)
++   if role=='gnb' and a.ul_bler_lower is not None: command=command.replace(' > ',f' --ul-bler-lower {a.ul_bler_lower} > ',1)
+    if a.pdcp_reordering_ms is not None: command=command.replace(' > ',f' --pdcp-reordering-ms {a.pdcp_reordering_ms} > ',1)
+    if role=='gnb' and a.min_rxtxtime!=6: command=command.replace(' > ',f' --min-rxtxtime {a.min_rxtxtime} > ',1)
+    if role=='ue': command=command.replace(' > ',f' --rx-shift {a.rx_shift} --rxgain {a.rxgain} > ',1)
+--- a/run_link_trial.py
++++ b/run_link_trial.py
+@@ -32,6 +32,7 @@
+ ceiling.add_argument('--no-mcs-ceiling',dest='mcs_ceiling',action='store_const',const=None)
+ p.add_argument('--ldpc-input-shift',type=int,choices=[0,1])
+ p.add_argument('--ue-chest-freq',type=int,choices=[0,1],help='Optional owned UE frequency-domain channel estimator; omitted preserves native default0')
++p.add_argument('--ul-bler-lower',type=float,choices=[0.11],help='UL scheduler diagnostic: lower0.11/upper0.15, retaining MCS0..28 and real HARQ')
+ p.add_argument('--ldpc-iterations',type=int,choices=[8,12,16])
+ p.add_argument('--pdcp-reordering-ms',type=int,choices=[100,200])
+ p.add_argument('--ue-pdcp-cpu12',action='store_true')
+@@ -68,6 +69,7 @@
+ if a.ue_chest_freq is not None:
+     assert a.prach_linear_amp is not None and a.ue_sync_iq_gain2 and a.software_fo and a.fixed_rx_shift==1
+     assert not a.gnb_reference and not a.reference_reliable_v2
++if a.ul_bler_lower is not None: assert not a.gnb_reference and not a.reference_reliable_v2
+ if a.private_llr_capture:
+     assert a.prach_linear_amp is not None and a.ue_sync_iq_gain2 and a.software_fo and a.fixed_rx_shift==1
+     assert a.ldpc_input_shift==0 and not a.prach_capture and not a.iq_diagnostics and not a.gnb_reference and not a.reference_reliable_v2
+@@ -114,6 +116,7 @@
+ if a.prach_linear_amp is not None: args+=['--ue-prach-linear-amp',str(a.prach_linear_amp)]
+ if a.fo_phase_continuous:args+=['--ue-fo-phase-continuous']
+ if a.ue_chest_freq is not None:args+=['--ue-chest-freq',str(a.ue_chest_freq)]
++if a.ul_bler_lower is not None:args+=['--ul-bler-lower',str(a.ul_bler_lower)]
+ if a.private_llr_capture:args+=['--ue-private-llr-capture']
+ if a.rlc_poll_stage: args+=['--gnb-rlc-poll-stage',a.rlc_poll_stage]
+ if a.rlc_poll_highest: args+=['--gnb-rlc-poll-highest']

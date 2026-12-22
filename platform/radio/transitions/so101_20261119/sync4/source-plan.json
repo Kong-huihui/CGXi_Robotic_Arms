@@ -1,0 +1,7 @@
+{
+  "source_before_sha256": "40d8a6e3e2b4aa5f0893c19bfd351893d9b051f6a340b1436d020898c0c01391",
+  "source_candidate_sha256": "305ae5b7691617eb77b98ae94b91090c136be849d01962daa923fec3265ff3f8",
+  "header_before_sha256": "5d6e637fc1921b603f2b379a367637eaebe6cc5aabbf2e7a1bc876161908a6f6",
+  "header_candidate_sha256": "6cf55b3294f2ec890b5f98b93add663d35dcd90c7ccbbf90885dc06034382682",
+  "change": "Explicit optional sync-private x4; keep x2 available, business RX1, PSS/SSS thresholds and PBCH CRC unchanged. Not an RF/SNR increase."
+}

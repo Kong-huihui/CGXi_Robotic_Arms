@@ -1,0 +1,24 @@
+{
+  "case": "ulcap_midbler11_317_20261123",
+  "direction": "ul",
+  "requested_seconds": 120,
+  "actual_seconds": 120.054532,
+  "receiver_bytes": 576061440,
+  "receiver_mbps": 38.38665182585527,
+  "receiver_intervals": 121,
+  "longest_receiver_interval_seconds": 1.2532850503921509,
+  "zero_byte_intervals": [],
+  "sender_retransmissions": 0,
+  "worst_exact60_lower_bound": {
+    "start_seconds": 0,
+    "end_seconds": 60,
+    "complete_interval_bytes": 230293504,
+    "lower_bound_mbps": 30.705800533333335
+  },
+  "sha256": {
+    "client": "61b715ee6cd65889a7700d4aafebdc6bfdbe81df2130b0c0af6c97c79df17ff9",
+    "server": "fac1acccb4cd5810dcd2cadd692427425ee27a458166c24305ec764243895b77",
+    "result": "23b003d5825fb1a75d1ae4969fdf6ebd319bd54ab35d400fcd0448262188c01d"
+  },
+  "scope": "Exact 60-second windows start every second, plus an end-aligned window. The bound counts only complete receiver intervals inside each window. Startup and zero intervals remain included."
+}

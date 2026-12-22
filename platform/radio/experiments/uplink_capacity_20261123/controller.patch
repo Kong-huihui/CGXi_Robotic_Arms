@@ -1,0 +1,52 @@
+--- a/platform_control.py
++++ b/platform_control.py
+@@ -134,11 +134,12 @@
+ p.add_argument('--so101-control-al4',action='store_true')
+ p.add_argument('--so101-idle-frame',action='store_true')
+ p.add_argument('--so101-two-al8',action='store_true')
++p.add_argument('--ul-capacity-profile')
+ p.add_argument('--dl-max-mcs',type=int,choices=range(29),help='Optional owned gNB DL MCS ceiling; default config unchanged')
+ p.add_argument('--ul-lower-band-only',action='store_true',help='Diagnostic273PRB scheduler exclusion: prefer UL0..134 while retaining RB272 for PUCCH; full BWP/PRACH/HARQ unchanged')
+ p.add_argument('--ul-prb-profile',choices=['low145','low160','low200','low220','full273'],help='Explicit native UL resource-mask trial within273PRB BWP')
+ p.add_argument('--ue-tx-observer',action='store_true',help='Pinned passive TX counters with explicit bounded amplitude selection')
+-p.add_argument('--ue-tx-linear-factor',type=int,choices=[4,8,16],help='Bounded UE digital TX factor; requires observer')
++p.add_argument('--ue-tx-linear-factor',type=int,choices=[4,8,12,14,16],help='Bounded UE digital TX factor; requires matching observer')
+ p.add_argument('--gnb-ul-outcome-diag',action='store_true',help='Registered default-OFF bounded UL CRC/allocation counters; export only at exit')
+ p.add_argument('--gnb-chest-freq',type=int,choices=[0,1],help='Optional native gNB UL estimator; 0 interpolation, 1 per-PRB average; requires registered UL diagnostic')
+ p.add_argument('--gnb-ldpc-iterations',type=int,choices=[8,16],help='Optional gNB L1 decoder budget; omitted keeps implicit8; real CRC/HARQ retained')
+@@ -312,6 +313,10 @@
+    if role=='gnb' and a.so101_control_al4: command=command.replace(' > ',' --so101-control-al4 > ',1)
+    if role=='gnb' and a.so101_idle_frame: command=command.replace(' > ',' --so101-idle-frame > ',1)
+    if role=='gnb' and a.so101_two_al8: command=command.replace(' > ',' --so101-two-al8 > ',1)
++   if role=='gnb' and a.ul_capacity_profile is not None:
++    from uplink_capacity_20261123.ul_capacity_config import PROFILES
++    assert a.ul_capacity_profile in PROFILES and a.so101_two_al8
++    command=command.replace(' > ',f' --ul-capacity-profile {a.ul_capacity_profile} > ',1)
+    if role=='gnb' and a.ul_lower_band_only: command=command.replace(' > ',' --ul-lower-band-only > ',1)
+    if a.ul_transform_precoding: command=command.replace(' > ',' --ul-transform-precoding > ',1)
+    if role=='gnb' and a.uess_al2_candidates is not None: command=command.replace(' > ',f' --uess-al2-candidates {a.uess_al2_candidates} > ',1)
+@@ -322,7 +327,12 @@
+    if role=='gnb' and a.gnb_chest_freq is not None: command=command.replace(' > ',f' --gnb-chest-freq {a.gnb_chest_freq} > ',1)
+    if role=='gnb' and a.gnb_rx_control_value is not None: command=command.replace(' > ',f' --gnb-rx-control-value {a.gnb_rx_control_value} > ',1)
+    if role=='gnb' and a.gnb_rx_digital_shift is not None: command=command.replace(' > ',f' --gnb-rx-digital-shift {a.gnb_rx_digital_shift} > ',1)
+-   if a.tdd_profile is not None: command=command.replace(' > ',f' --tdd-profile {a.tdd_profile} > ',1)
++   if a.tdd_profile is not None:
++    tdd=a.tdd_profile
++    if role=='ue' and a.ul_capacity_profile is not None:
++     from uplink_capacity_20261123.ul_capacity_config import PROFILES
++     tdd=PROFILES[a.ul_capacity_profile][1]
++    command=command.replace(' > ',f' --tdd-profile {tdd} > ',1)
+    if role=='gnb' and a.gnb_ldpc_iterations is not None: command=command.replace(' > ',f' --gnb-ldpc-iterations {a.gnb_ldpc_iterations} > ',1)
+    if role=='gnb' and a.ul_bler_target_lower is not None: command=command.replace(' > ',f' --ul-bler-target-lower {a.ul_bler_target_lower:.2f} > ',1)
+    if a.pdcp_reordering_ms is not None: command=command.replace(' > ',f' --pdcp-reordering-ms {a.pdcp_reordering_ms} > ',1)
+--- a/run_controlled_case.py
++++ b/run_controlled_case.py
+@@ -80,7 +80,7 @@
+ continuity_cases={}
+ upf_buffer_attempted=False
+ upf_state='/home/yuzhuo/fix_oran/hardware_migration_20261113/private/'+a.name+'/upf-buffer.json'
+-upf_helper='/home/yuzhuo/fix_oran/hardware_migration_20261113/scripts/upf_socket_rcvbuf.py'
++upf_helper='/home/yuzhuo/fix_oran/so101_on_dpdkrf_20261119/scripts/so101_upf_buffer.py'
+ outcome={'case':a.name,'started_unix':time.time(),'measurement':'not_started','cleanup':'not_started'}
+ paired=bool(a.pre_recovery_tcp_seconds or a.followup_congestion)
+ identity_ledger={}

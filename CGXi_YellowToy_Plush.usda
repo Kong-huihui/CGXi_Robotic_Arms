@@ -1,0 +1,218 @@
+#usda 1.0
+(
+    defaultPrim = "World"
+    metersPerUnit = 1
+    subLayers = [
+        @./CGXi_YellowToy_Handoff.usd@
+    ]
+    upAxis = "Z"
+)
+
+over "World"
+{
+    over "YellowToy" (
+        prepend apiSchemas = ["PhysicsArticulationRootAPI", "PhysxArticulationAPI"]
+    )
+    {
+        point3f physics:centerOfMass = (0, 0.00032, 0.08769333)
+        float3 physics:diagonalInertia = (0.00017425559, 0.00017968661, 0.000060747654)
+        float physics:mass = 0.074999996
+        custom bool physxArticulation:enabledSelfCollisions = 0
+        custom int physxArticulation:solverPositionIterationCount = 64
+        custom int physxArticulation:solverVelocityIterationCount = 1
+
+        over "HeadHull"
+        {
+            float3 xformOp:scale = (0.03, 0.039, 0.044)
+        }
+
+        over "BellyHull"
+        {
+            float3 xformOp:scale = (0.076, 0.060000002, 0.035)
+        }
+    }
+
+    def Scope "Stuffing"
+    {
+        def Xform "HeadMinus" (
+            prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI", "PhysxContactReportAPI"]
+        )
+        {
+            point3f physics:centerOfMass = (0, 0, 0)
+            float3 physics:diagonalInertia = (0.0000011523333, 6.6666666e-7, 5.283334e-7)
+            float physics:mass = 0.004
+            quatf physics:principalAxes = (1, 0, 0, 0)
+            custom float physxContactReport:threshold = 0
+            double3 xformOp:translate = (-0.1659999998807907, -0.275, 0.9514)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+
+            def Cube "Face" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI", "PhysxCollisionAPI"]
+            )
+            {
+                float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
+                rel material:binding:physics = </World/YellowToy/Looks/Grip>
+                custom float physxCollision:contactOffset = 0.0007
+                custom float physxCollision:restOffset = 0
+                uniform token purpose = "guide"
+                double size = 1
+                float3 xformOp:scale = (0.008, 0.039, 0.044)
+                uniform token[] xformOpOrder = ["xformOp:scale"]
+            }
+        }
+
+        def PhysicsPrismaticJoint "SpringHeadMinus" (
+            prepend apiSchemas = ["PhysicsDriveAPI:linear"]
+        )
+        {
+            float drive:linear:physics:damping = 65
+            float drive:linear:physics:stiffness = 5500
+            float drive:linear:physics:targetPosition = 0
+            float drive:linear:physics:targetVelocity = 0
+            uniform token drive:linear:physics:type = "force"
+            uniform token physics:axis = "X"
+            rel physics:body0 = </World/YellowToy>
+            rel physics:body1 = </World/Stuffing/HeadMinus>
+            point3f physics:localPos0 = (-0.018, -0.003, 0.151)
+            point3f physics:localPos1 = (0, 0, 0)
+            float physics:lowerLimit = -0.0002
+            float physics:upperLimit = 0.007
+        }
+
+        def Xform "HeadPlus" (
+            prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI", "PhysxContactReportAPI"]
+        )
+        {
+            point3f physics:centerOfMass = (0, 0, 0)
+            float3 physics:diagonalInertia = (0.0000011523333, 6.6666666e-7, 5.283334e-7)
+            float physics:mass = 0.004
+            quatf physics:principalAxes = (1, 0, 0, 0)
+            custom float physxContactReport:threshold = 0
+            double3 xformOp:translate = (-0.13000000011920929, -0.275, 0.9514)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+
+            def Cube "Face" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI", "PhysxCollisionAPI"]
+            )
+            {
+                float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
+                rel material:binding:physics = </World/YellowToy/Looks/Grip>
+                custom float physxCollision:contactOffset = 0.0007
+                custom float physxCollision:restOffset = 0
+                uniform token purpose = "guide"
+                double size = 1
+                float3 xformOp:scale = (0.008, 0.039, 0.044)
+                uniform token[] xformOpOrder = ["xformOp:scale"]
+            }
+        }
+
+        def PhysicsPrismaticJoint "SpringHeadPlus" (
+            prepend apiSchemas = ["PhysicsDriveAPI:linear"]
+        )
+        {
+            float drive:linear:physics:damping = 65
+            float drive:linear:physics:stiffness = 5500
+            float drive:linear:physics:targetPosition = 0
+            float drive:linear:physics:targetVelocity = 0
+            uniform token drive:linear:physics:type = "force"
+            uniform token physics:axis = "X"
+            rel physics:body0 = </World/YellowToy>
+            rel physics:body1 = </World/Stuffing/HeadPlus>
+            point3f physics:localPos0 = (0.018, -0.003, 0.151)
+            point3f physics:localPos1 = (0, 0, 0)
+            float physics:lowerLimit = -0.007
+            float physics:upperLimit = 0.0002
+        }
+
+        def Xform "BellyMinus" (
+            prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI", "PhysxContactReportAPI"]
+        )
+        {
+            point3f physics:centerOfMass = (0, 0, 0)
+            float3 physics:diagonalInertia = (7.105e-7, 0.0000035004998, 0.0000029859998)
+            float physics:mass = 0.006
+            quatf physics:principalAxes = (1, 0, 0, 0)
+            custom float physxContactReport:threshold = 0
+            double3 xformOp:translate = (-0.148, -0.3080000014603138, 0.8879)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+
+            def Cube "Face" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI", "PhysxCollisionAPI"]
+            )
+            {
+                float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
+                rel material:binding:physics = </World/YellowToy/Looks/Grip>
+                custom float physxCollision:contactOffset = 0.0007
+                custom float physxCollision:restOffset = 0
+                uniform token purpose = "guide"
+                double size = 1
+                float3 xformOp:scale = (0.076, 0.014, 0.035)
+                uniform token[] xformOpOrder = ["xformOp:scale"]
+            }
+        }
+
+        def PhysicsPrismaticJoint "SpringBellyMinus" (
+            prepend apiSchemas = ["PhysicsDriveAPI:linear"]
+        )
+        {
+            float drive:linear:physics:damping = 40
+            float drive:linear:physics:stiffness = 2700
+            float drive:linear:physics:targetPosition = 0
+            float drive:linear:physics:targetVelocity = 0
+            uniform token drive:linear:physics:type = "force"
+            uniform token physics:axis = "Y"
+            rel physics:body0 = </World/YellowToy>
+            rel physics:body1 = </World/Stuffing/BellyMinus>
+            point3f physics:localPos0 = (0, -0.036000002, 0.0875)
+            point3f physics:localPos1 = (0, 0, 0)
+            float physics:lowerLimit = -0.0002
+            float physics:upperLimit = 0.013
+        }
+
+        def Xform "BellyPlus" (
+            prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI", "PhysxContactReportAPI"]
+        )
+        {
+            point3f physics:centerOfMass = (0, 0, 0)
+            float3 physics:diagonalInertia = (7.105e-7, 0.0000035004998, 0.0000029859998)
+            float physics:mass = 0.006
+            quatf physics:principalAxes = (1, 0, 0, 0)
+            custom float physxContactReport:threshold = 0
+            double3 xformOp:translate = (-0.148, -0.23599999853968623, 0.8879)
+            uniform token[] xformOpOrder = ["xformOp:translate"]
+
+            def Cube "Face" (
+                prepend apiSchemas = ["PhysicsCollisionAPI", "MaterialBindingAPI", "PhysxCollisionAPI"]
+            )
+            {
+                float3[] extent = [(-0.5, -0.5, -0.5), (0.5, 0.5, 0.5)]
+                rel material:binding:physics = </World/YellowToy/Looks/Grip>
+                custom float physxCollision:contactOffset = 0.0007
+                custom float physxCollision:restOffset = 0
+                uniform token purpose = "guide"
+                double size = 1
+                float3 xformOp:scale = (0.076, 0.014, 0.035)
+                uniform token[] xformOpOrder = ["xformOp:scale"]
+            }
+        }
+
+        def PhysicsPrismaticJoint "SpringBellyPlus" (
+            prepend apiSchemas = ["PhysicsDriveAPI:linear"]
+        )
+        {
+            float drive:linear:physics:damping = 40
+            float drive:linear:physics:stiffness = 2700
+            float drive:linear:physics:targetPosition = 0
+            float drive:linear:physics:targetVelocity = 0
+            uniform token drive:linear:physics:type = "force"
+            uniform token physics:axis = "Y"
+            rel physics:body0 = </World/YellowToy>
+            rel physics:body1 = </World/Stuffing/BellyPlus>
+            point3f physics:localPos0 = (0, 0.036000002, 0.0875)
+            point3f physics:localPos1 = (0, 0, 0)
+            float physics:lowerLimit = -0.013
+            float physics:upperLimit = 0.0002
+        }
+    }
+}
+

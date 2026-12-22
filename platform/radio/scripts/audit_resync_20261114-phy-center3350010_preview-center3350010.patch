@@ -1,0 +1,91 @@
+--- a/rf_channel_plan.py
++++ b/rf_channel_plan.py
+@@ -1,8 +1,9 @@
+-"""Fixed in-band n78/100MHz plan; translate all frequency anchors together.
++"""Reviewed n78 frequency plans; the default translates all anchors together.
+ 
+ This checks resource/frequency placement, not RF emissions or certification.
+ The earlier vendor-derived center3349.38MHz placed the nominal channel lower
+-edge620kHz below n78. A1.44MHz translation keeps relative SSB/PRB geometry.
++edge620kHz below n78. The default1.44MHz translation keeps relative geometry.
++The explicit3350.01MHz alternative keeps SSB fixed and changes that geometry.
+ """
+ import hashlib
+ from pathlib import Path
+@@ -14,9 +15,11 @@
+ POINT_A_ARFCN=620112
+ SSB_ARFCN=623328
+ SSB_START=1488
+-NAMES=(NAME,'n78-80mhz-334938-20261114')
++CENTER_3350010='n78-100mhz-center3350010-20261116'
++NAMES=(NAME,'n78-80mhz-334938-20261114',CENTER_3350010)
+ PLANS={NAME:(NOMINAL,100000000,273,POINT_A_ARFCN,SSB_ARFCN,SSB_START,1099),
+-       NAMES[1]:(LEGACY_NOMINAL,80000000,217,620688,623232,1152,16499)}
++       NAMES[1]:(LEGACY_NOMINAL,80000000,217,620688,623232,1152,16499),
++       CENTER_3350010:(3350010000,100000000,273,620058,623328,1515,1099)}
+ 
+ 
+ def arfcn_hz(value):
+@@ -31,7 +34,7 @@
+     assert ssb==point+(ssb_start+120)*30000
+     assert (ssb-3000000000)%1440000==0
+     assert 3300000000<=nominal-bw//2 and nominal+bw//2<=3800000000
+-    return {'name':name,'band':78,'bandwidth_hz':bw,'prbs':prbs,'scs_hz':30000,'full_bwp_riv':riv,
++    result={'name':name,'band':78,'bandwidth_hz':bw,'prbs':prbs,'scs_hz':30000,'full_bwp_riv':riv,
+             'nominal_hz':nominal,'center_arfcn':600000+(nominal-3000000000)//15000,
+             'point_a_arfcn':point_arfcn,'point_a_hz':point,
+             'ssb_arfcn':ssb_arfcn,'ssb_hz':ssb,'ssb_start_subcarrier':ssb_start,
+@@ -39,6 +42,23 @@
+             'channel_lower_hz':nominal-bw//2,'channel_upper_hz':nominal+bw//2,
+             'translation_from_legacy_hz':nominal-LEGACY_NOMINAL,
+             'scope':'Frequency/resource placement only; RF EVM/ACLR and conformance are not measured'}
++    if name==CENTER_3350010:
++        # TS38.211 4.4.4.2: FR1 offsetToPointA/kSSB use the 15kHz grid.
++        # This intentionally changes SSB-relative geometry; it is not a pure LO translation.
++        offset_to_point_a=((ssb_arfcn-point_arfcn)//2//12-10)*2
++        k_ssb=(ssb_arfcn-point_arfcn)%24
++        first_carrier_offset=4096-prbs*12//2
++        assert nominal%30000==0 and k_ssb%2==0
++        assert (offset_to_point_a,k_ssb,ssb_start)==(252,6,1515)
++        assert ssb_start==offset_to_point_a*6+k_ssb//2
++        assert 0<=ssb_start and ssb_start+240<=prbs*12
++        assert nominal-bw//2<=point-15000 and point+(prbs*12-1)*30000+15000<=nominal+bw//2
++        result.update(offset_to_point_a=offset_to_point_a,k_ssb=k_ssb,
++            first_carrier_offset=first_carrier_offset,
++            ssb_fft_bin=(first_carrier_offset+ssb_start)%4096,
++            comparison_scope='SSB stays3349.92MHz; LO/PointA move-810kHz versus current100MHz. SSB covers21PRB; possible left/right PDSCH selection changes. Hardware passband unknown.')
++    return result
++
+ 
+ 
+ def field(text,key):
+--- a/verify_ue_control.py
++++ b/verify_ue_control.py
+@@ -60,7 +60,7 @@
+ 
+ 
+ def verify(text,rxgain=30,txgain=0,require_frequency=True,nominal_hz=3349380000):
+-    assert nominal_hz in (3349380000,3350820000),'Unreviewed nominal RF channel'
++    assert nominal_hz in (3349380000,3350820000,3350010000),'Unreviewed nominal RF channel'
+     records=[]
+     errors=[]
+     for line in text.splitlines():
+--- a/run_iq_inspection.py
++++ b/run_iq_inspection.py
+@@ -7,10 +7,14 @@
+ import shlex
+ import time
+ from remote_ops import connect
+-from rf_channel_plan import NAME,NAMES,values
++from rf_channel_plan import NAME,values
++
++# Registered scratch probe binaries support only these two plans.
++# A new radio plan must not silently expand their CLI or binary proof.
++IQ_PROBE_PLANS=(NAME,'n78-80mhz-334938-20261114')
+ 
+ p=argparse.ArgumentParser(description=__doc__)
+-p.add_argument('case');p.add_argument('--rf-plan',choices=NAMES,default=NAME)
++p.add_argument('case');p.add_argument('--rf-plan',choices=IQ_PROBE_PLANS,default=NAME)
+ p.add_argument('--raw-mbuf-evidence',action='store_true')
+ a=p.parse_args();assert re.fullmatch('[A-Za-z0-9_-]+',a.case)
+ G='/home/yuzhuo/fix_oran/hardware_migration_20261113'

@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "base_app_commit": "af40b82775170a03970c51f7e925f9c3096c98d5",
+  "radio_checkpoint": "78c8e432f9e6904a0c225e5e1e53518018a865db",
+  "profile_sha256": "1897951d01323e56eb62afb6a76c716809b1ff7f31ef9e9e8d6554cbf647bb0d",
+  "model_id": "6911bfd034ac9a3a1bc9aa86bfd9e1867a242a931733bc6bf821dbc46244edf2",
+  "cpu": {
+    "gnb": "0,1",
+    "ue": "0,1",
+    "reason": "Avoid fixed radio workers and old UE8,9 conflict; normal scheduling. Not exclusive cores: OS and other training may share."
+  },
+  "transport": {
+    "type": "TCP",
+    "port": 22660,
+    "domain": 61,
+    "gnb_interface": "ogstun",
+    "ue_interface": "oaitun_ue1",
+    "addresses": "Discovered and route-checked every session; no management fallback"
+  },
+  "contract": {
+    "schema": 2,
+    "jpeg_quality": 90,
+    "action_steps": 50,
+    "hz": 20,
+    "response_timeout_ms": 500,
+    "chunk_age_ms": 3100,
+    "max_action_gap_ms": 250,
+    "max_camera_age_ms": 150,
+    "max_camera_skew_ms": 100,
+    "boundary_tolerance": 2
+  },
+  "unchanged_source_sha256": {
+    "src/so101_edge/controller.py": "229d55fac4a6a65c887bc069abb81f6240fa34d8f261f0cfa54d82440bb33cb2",
+    "src/so101_edge/hardware.py": "a599e40d6ea2229694d11aabc741536f632be64978ce377444cb583b95d2ec6f",
+    "src/so101_edge/inference_server.py": "09c121422deb5cc7a81cb5a2b93c50f8c4ff21b3526a680494dc86036752d965",
+    "src/so101_edge/model.py": "e748e46b1a4e31b2a88c3969bb9fbfd8feb628552089534987fe5e75c6fc2904",
+    "src/so101_edge/observation.py": "9cad0d0cbf7b6193c1db17b8c0de6a6d19ef5e25a9d9b3030672c453ad787fd7",
+    "src/so101_edge/remote_policy.py": "a758986fd1ca76318e3fefa869d0c27f2ec3882ea306e3d8f4e475608097718e",
+    "src/so101_edge/ros_bridge.py": "6e11fe0d432c697113cdf83dbd7641d60b0141a71a3b7e6fda8b0a621a1ba292",
+    "src/so101_edge/standby.py": "b0e87a3b9372d6a967ee17c6ac48adc7a50a468c75e09e8fdfce4280f7c2981a",
+    "src/so101_edge/__init__.py": "2542fcb6f3dccdbe09f8c3b4be15e402fe263d8e08e80c9e494d4a3795b38891"
+  },
+  "calibration_sha256": "606f53640465a044f63137ea148110d18222ea90c9e3300bdd58751beffd03c5",
+  "radio_binary_sha256": {
+    "gnb": "6190e36c59956c472e56f4e9b9c7b01c0dd3bae3e7e0327cf8a4302f5c4e56d7",
+    "ue": "9ecef4a8b5270c5cc242cbd660aa76df5aeffb31296fcdddf6b8cadb6b4d50be"
+  },
+  "historical_radio_profile_sha256": "4ec09afbaad4ed13c0e998e2fd8dbc6881d4dd90dbb5c445d629d2e5e0b27cfe",
+  "sync4_install_plan_sha256": "9e3074b3fa9781831be58c2c3d5c8502dd434f9e0a0036974666b002f3747f37",
+  "baseline_source_sha256": {
+    "src/so101_edge/controller.py": "229d55fac4a6a65c887bc069abb81f6240fa34d8f261f0cfa54d82440bb33cb2",
+    "src/so101_edge/hardware.py": "a599e40d6ea2229694d11aabc741536f632be64978ce377444cb583b95d2ec6f",
+    "src/so101_edge/inference_server.py": "09c121422deb5cc7a81cb5a2b93c50f8c4ff21b3526a680494dc86036752d965",
+    "src/so101_edge/model.py": "e748e46b1a4e31b2a88c3969bb9fbfd8feb628552089534987fe5e75c6fc2904",
+    "src/so101_edge/observation.py": "9cad0d0cbf7b6193c1db17b8c0de6a6d19ef5e25a9d9b3030672c453ad787fd7",
+    "src/so101_edge/remote_policy.py": "a758986fd1ca76318e3fefa869d0c27f2ec3882ea306e3d8f4e475608097718e",
+    "src/so101_edge/ros_bridge.py": "6e11fe0d432c697113cdf83dbd7641d60b0141a71a3b7e6fda8b0a621a1ba292",
+    "src/so101_edge/standby.py": "b0e87a3b9372d6a967ee17c6ac48adc7a50a468c75e09e8fdfce4280f7c2981a",
+    "src/so101_edge/wire.py": "2c30f10ecd3dd1a6750f5d5162a9cf60376b2f51930e9354b220770800ad7557",
+    "src/so101_edge/__init__.py": "2542fcb6f3dccdbe09f8c3b4be15e402fe263d8e08e80c9e494d4a3795b38891"
+  },
+  "modified_source_sha256": {
+    "src/so101_edge/wire.py": "d2c485dabc17706b1d5ce0e9ff04af7bde644d3d11d35c74ec9f07930b33de97"
+  },
+  "selection_contract": {
+    "checkpoints": [
+      "020000",
+      "040000",
+      "060000",
+      "080000",
+      "100000"
+    ],
+    "action_steps_min": 1,
+    "action_steps_max": 50,
+    "default_action_steps": 50,
+    "schema_version": 2,
+    "model_and_horizon_bound_to_passed_shadow": true,
+    "reason": "User requested checkpoint and step selection; default50 schema hash unchanged. Core model, hardware and controller code unchanged."
+  },
+  "current_radio_profile": "sync4_headroom",
+  "sync_headroom_install_plan_sha256": "83a7226a42020099e9ee662793df4aad1c9a00fc2d926108b49edc21c501a2c6"
+}

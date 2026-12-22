@@ -1,0 +1,113 @@
+--- a/openair2/LAYER2/NR_MAC_gNB/gNB_scheduler_ulsch.c
++++ b/openair2/LAYER2/NR_MAC_gNB/gNB_scheduler_ulsch.c
+@@ -616,7 +616,9 @@
+     pdu_len -= (mac_subheader_len + mac_len);
+   }
+ 
++  nr_mac_lock_diag_stage("ul_rlc_dispatch");
+   nr_mac_rlc_data_ind(module_idP, UE->rnti, true, data_ind, num_data_ind);
++  nr_mac_lock_diag_stage("ul_mac_tail");
+ 
+   UE->mac_stats.ul.num_mac_sdu += sdus;
+ 
+@@ -1018,6 +1020,8 @@
+ {
+   gNB_MAC_INST *gNB_mac = RC.nrmac[gnb_mod_idP];
+   NR_SCHED_LOCK(&gNB_mac->sched_lock);
++  nr_mac_lock_diag_context(frameP, slotP);
++  nr_mac_lock_diag_stage("ul_mac_parse");
+   start_meas(&gNB_mac->rx_ulsch_sdu);
+   _nr_rx_sdu(gnb_mod_idP, CC_idP, frameP, slotP, rntiP, sduP, sdu_lenP, harq_pid, timing_advance, ul_cqi, rssi);
+   stop_meas(&gNB_mac->rx_ulsch_sdu);
+--- a/openair2/LAYER2/nr_rlc/nr_rlc_oai_api.c
++++ b/openair2/LAYER2/nr_rlc/nr_rlc_oai_api.c
+@@ -3,6 +3,15 @@
+  */
+ 
+ /* from openair */
++/* Optional gNB MAC diagnostic hook. Common RLC/PDCP objects also link into
++ * UE and unit tests: an absent weak hook is a no-op. No logging here and no
++ * clocks when the gNB diagnostic is disabled or this thread holds no MAC lock. */
++extern void nr_mac_lock_diag_stage(const char *) __attribute__((weak));
++static inline void mac_rx_stage(const char *stage)
++{
++  if (nr_mac_lock_diag_stage) nr_mac_lock_diag_stage(stage);
++}
++
+ #include "rlc.h"
+ #include "LAYER2/nr_pdcp/nr_pdcp_oai_api.h"
+ 
+@@ -154,7 +163,9 @@
+     for (int i = 0; i < num_data; ++i)
+       T(T_ENB_RLC_MAC_UL, T_INT(module_idP), T_INT(ue_id), T_INT(data[i].ch), T_INT(data[i].len));
+ 
+-  nr_rlc_manager_lock(nr_rlc_ue_manager);
++  mac_rx_stage("ul_rlc_manager_wait");
++  nr_rlc_manager_lock(nr_rlc_ue_manager);
++  mac_rx_stage("ul_rlc_lookup");
+   nr_rlc_ue_t *ue = nr_rlc_manager_get_ue(nr_rlc_ue_manager, ue_id);
+ 
+   if(ue == NULL)
+@@ -165,14 +176,18 @@
+     nr_rlc_entity_t *rb = get_rlc_entity_from_lcid(ue, ch);
+     if (rb != NULL) {
+       LOG_D(RLC, "RB found! (instance %d channel ID %d) \n", module_idP, ch);
++      mac_rx_stage("ul_rlc_set_time");
+       rb->set_time(rb, get_nr_rlc_current_time());
++      mac_rx_stage("ul_rlc_recv_pdu");
+       rb->recv_pdu(rb, (char *)data[i].buf, data[i].len);
++      mac_rx_stage("ul_rlc_after_recv");
+     } else {
+       LOG_W(RLC, "no RB found (channel ID %d UE ID %d)\n", ch, ue_id);
+     }
+   }
+ 
+   nr_rlc_manager_unlock(nr_rlc_ue_manager);
++  mac_rx_stage("ul_rlc_unlocked");
+ }
+ 
+ int nr_mac_rlc_multi_data_req(const module_id_t module_idP,
+--- a/openair2/LAYER2/nr_pdcp/nr_pdcp_oai_api.c
++++ b/openair2/LAYER2/nr_pdcp/nr_pdcp_oai_api.c
+@@ -5,6 +5,15 @@
+ #ifndef _GNU_SOURCE
+ #define _GNU_SOURCE
+ #endif
++/* Optional gNB MAC diagnostic hook. Common RLC/PDCP objects also link into
++ * UE and unit tests: an absent weak hook is a no-op. No logging here and no
++ * clocks when the gNB diagnostic is disabled or this thread holds no MAC lock. */
++extern void nr_mac_lock_diag_stage(const char *) __attribute__((weak));
++static inline void mac_rx_stage(const char *stage)
++{
++  if (nr_mac_lock_diag_stage) nr_mac_lock_diag_stage(stage);
++}
++
+ #include "nr_pdcp_oai_api.h"
+ #include <errno.h>
+ #include <fcntl.h>
+@@ -312,7 +321,9 @@
+   int i;
+   int logged = 0;
+ 
++  mac_rx_stage("ul_pdcp_queue_wait");
+   if (pthread_mutex_lock(&pq.m) != 0) abort();
++  mac_rx_stage("ul_pdcp_queue_space");
+   while (pq.length == PDCP_DATA_IND_QUEUE_SIZE) {
+     if (!logged) {
+       logged = 1;
+@@ -321,6 +332,7 @@
+     if (pthread_cond_wait(&pq.c, &pq.m) != 0) abort();
+   }
+ 
++  mac_rx_stage("ul_pdcp_queue_push");
+   i = (pq.start + pq.length) % PDCP_DATA_IND_QUEUE_SIZE;
+   pq.length++;
+ 
+@@ -332,6 +344,7 @@
+ 
+   if (pthread_cond_signal(&pq.c) != 0) abort();
+   if (pthread_mutex_unlock(&pq.m) != 0) abort();
++  mac_rx_stage("ul_pdcp_enqueued");
+ }
+ 
+ bool nr_pdcp_data_ind(const protocol_ctxt_t *const ctxt_pP,

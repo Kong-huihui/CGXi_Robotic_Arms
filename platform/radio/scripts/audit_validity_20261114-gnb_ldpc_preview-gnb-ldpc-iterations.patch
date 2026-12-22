@@ -1,0 +1,190 @@
+--- a/radio_session.py
++++ b/radio_session.py
+@@ -108,6 +108,7 @@
+ p.add_argument('--ul-lower-band-only',action='store_true',help='Diagnostic273PRB scheduler exclusion: prefer UL0..134 while retaining RB272 for PUCCH; full BWP/PRACH/HARQ unchanged')
+ p.add_argument('--gnb-ul-outcome-diag',action='store_true',help='Registered default-OFF bounded UL CRC/allocation counters; export only at exit')
+ p.add_argument('--gnb-chest-freq',type=int,choices=[0,1],help='Optional native gNB UL estimator; 0 interpolation, 1 per-PRB average; requires registered UL diagnostic')
++p.add_argument('--gnb-ldpc-iterations',type=int,choices=[8,16],help='Optional gNB L1 decoder budget; omitted keeps implicit8; real CRC/HARQ retained')
+ p.add_argument('--pdcp-reordering-ms',type=int,choices=[100,200],help='Explicit DRB timer; UE logs received ASN.1 for the case verification gate')
+ p.add_argument('--min-rxtxtime',type=int,choices=[6,8],default=6)
+ p.add_argument('--ue-reference',action='store_true')
+@@ -146,6 +147,9 @@
+ assert 0<=a.rx_shift<=4
+ assert 0<=a.dl_min_mcs<=20
+ if a.dl_max_mcs is not None: assert a.role=='gnb' and not a.gnb_reference and a.dl_min_mcs<=a.dl_max_mcs
++if a.gnb_ldpc_iterations is not None:
++ assert a.gnb_ul_outcome_diag, 'gNB iteration comparison requires the registered UL diagnostic'
++ assert a.role=='gnb'
+ if a.gnb_chest_freq is not None:
+  assert a.gnb_ul_outcome_diag, 'gNB estimator comparison requires the registered UL diagnostic'
+  assert a.role=='gnb'
+@@ -388,6 +392,9 @@
+  if a.pdcp_reordering_ms is not None:
+   config.write_text(configure_pdcp_reordering(config.read_text(),a.pdcp_reordering_ms))
+  if a.ul_lower_band_only: config.write_text(configure_ul_lower_band_only(config.read_text(),True,a.rf_plan))
++ if a.gnb_ldpc_iterations is not None:
++  from gnb_ul_outcome_diag import configure_gnb_ldpc_iterations
++  config.write_text(configure_gnb_ldpc_iterations(config.read_text(),a.gnb_ldpc_iterations))
+  if a.gnb_ru_cpus:
+   text=config.read_text()
+   assert 'ru_thread_core = 8;' in text
+@@ -431,6 +438,9 @@
+  'source_status':subprocess.check_output(['git','-C',str(root/'ran'),'status','--porcelain'],text=True),
+  'files':{str(x):hashlib.sha256(x.read_bytes()).hexdigest() for x in [exe,loader_dir/'liboai_dpdkrfdevif.so',driverdir/'libdpdkrf.so',config]}}
+ bind_ul_lower_band_only(manifest,config,a.ul_lower_band_only,a.rf_plan)
++if a.gnb_ldpc_iterations is not None:
++ from gnb_ul_outcome_diag import bind_gnb_ldpc_iterations
++ bind_gnb_ldpc_iterations(manifest,config,a.gnb_ldpc_iterations)
+ if a.gnb_ul_outcome_diag:
+  from gnb_ul_outcome_diag import launch_binding as ul_outcome_binding
+  manifest['experiment_options']['gnb_ul_outcome_diag']=True
+--- a/platform_control.py
++++ b/platform_control.py
+@@ -126,6 +126,7 @@
+ p.add_argument('--ul-lower-band-only',action='store_true',help='Diagnostic273PRB scheduler exclusion: prefer UL0..134 while retaining RB272 for PUCCH; full BWP/PRACH/HARQ unchanged')
+ p.add_argument('--gnb-ul-outcome-diag',action='store_true',help='Registered default-OFF bounded UL CRC/allocation counters; export only at exit')
+ p.add_argument('--gnb-chest-freq',type=int,choices=[0,1],help='Optional native gNB UL estimator; 0 interpolation, 1 per-PRB average; requires registered UL diagnostic')
++p.add_argument('--gnb-ldpc-iterations',type=int,choices=[8,16],help='Optional gNB L1 decoder budget; omitted keeps implicit8; real CRC/HARQ retained')
+ p.add_argument('--pdcp-reordering-ms',type=int,choices=[100,200],help='Explicit DRB reordering timer and verified UE receive ASN.1; omitted leaves baseline unchanged')
+ p.add_argument('--min-rxtxtime',type=int,choices=[6,8],default=6)
+ p.add_argument('--rxgain',type=int,default=30)
+@@ -207,6 +208,8 @@
+  assert re.fullmatch('rlc-poll-highest-v2-[A-Za-z0-9_-]+',a.gnb_rlc_poll_stage)
+  assert not a.gnb_reference and not a.ue_reference and not a.ue_pipeline_variant
+ if a.dl_max_mcs is not None: assert not a.gnb_reference and a.dl_min_mcs<=a.dl_max_mcs
++if a.gnb_ldpc_iterations is not None:
++ assert a.gnb_ul_outcome_diag, 'gNB iteration comparison requires the registered UL diagnostic'
+ if a.gnb_chest_freq is not None:
+  assert a.gnb_ul_outcome_diag, 'gNB estimator comparison requires the registered UL diagnostic'
+ if a.gnb_ul_outcome_diag:
+@@ -264,6 +267,7 @@
+    if role=='gnb' and a.ul_lower_band_only: command=command.replace(' > ',' --ul-lower-band-only > ',1)
+    if role=='gnb' and a.gnb_ul_outcome_diag: command=command.replace(' > ',' --gnb-ul-outcome-diag > ',1)
+    if role=='gnb' and a.gnb_chest_freq is not None: command=command.replace(' > ',f' --gnb-chest-freq {a.gnb_chest_freq} > ',1)
++   if role=='gnb' and a.gnb_ldpc_iterations is not None: command=command.replace(' > ',f' --gnb-ldpc-iterations {a.gnb_ldpc_iterations} > ',1)
+    if a.pdcp_reordering_ms is not None: command=command.replace(' > ',f' --pdcp-reordering-ms {a.pdcp_reordering_ms} > ',1)
+    if role=='gnb' and a.min_rxtxtime!=6: command=command.replace(' > ',f' --min-rxtxtime {a.min_rxtxtime} > ',1)
+    if role=='ue': command=command.replace(' > ',f' --rx-shift {a.rx_shift} --rxgain {a.rxgain} > ',1)
+--- a/run_link_trial.py
++++ b/run_link_trial.py
+@@ -35,6 +35,7 @@
+ p.add_argument('--ul-lower-band-only',action='store_true',help='273PRB-only UL lower-half allocation diagnostic; leaves full BWP and real CRC intact')
+ p.add_argument('--gnb-ul-outcome-diag',action='store_true',help='Registered default-OFF bounded UL CRC/allocation counters; export only at exit')
+ p.add_argument('--gnb-chest-freq',type=int,choices=[0,1],help='Optional native gNB UL estimator; 0 interpolation, 1 per-PRB average; requires registered UL diagnostic')
++p.add_argument('--gnb-ldpc-iterations',type=int,choices=[8,16],help='Optional gNB L1 decoder budget; omitted keeps implicit8; real CRC/HARQ retained')
+ p.add_argument('--ldpc-iterations',type=int,choices=[8,12,16])
+ p.add_argument('--pdcp-reordering-ms',type=int,choices=[100,200])
+ p.add_argument('--ue-pdcp-cpu12',action='store_true')
+@@ -72,6 +73,8 @@
+     assert a.prach_linear_amp is not None and a.ue_sync_iq_gain2 and a.software_fo and a.fixed_rx_shift==1
+     assert not a.gnb_reference and not a.reference_reliable_v2
+ if a.ul_lower_band_only: assert not a.gnb_reference and not a.reference_reliable_v2 and values(a.rf_plan)['prbs']==273
++if a.gnb_ldpc_iterations is not None:
++ assert a.gnb_ul_outcome_diag, 'gNB iteration comparison requires the registered UL diagnostic'
+ if a.gnb_chest_freq is not None:
+  assert a.gnb_ul_outcome_diag, 'gNB estimator comparison requires the registered UL diagnostic'
+ if a.gnb_ul_outcome_diag: assert a.rlc_poll_stage and not a.gnb_reference and not a.reference_reliable_v2 and values(a.rf_plan)['prbs']==273
+@@ -124,6 +127,7 @@
+ if a.ul_lower_band_only:args+=['--ul-lower-band-only']
+ if a.gnb_ul_outcome_diag:args+=['--gnb-ul-outcome-diag']
+ if a.gnb_chest_freq is not None:args+=['--gnb-chest-freq',str(a.gnb_chest_freq)]
++if a.gnb_ldpc_iterations is not None:args+=['--gnb-ldpc-iterations',str(a.gnb_ldpc_iterations)]
+ if a.private_llr_capture:args+=['--ue-private-llr-capture']
+ if a.rlc_poll_stage: args+=['--gnb-rlc-poll-stage',a.rlc_poll_stage]
+ if a.rlc_poll_highest: args+=['--gnb-rlc-poll-highest']
+--- a/gnb_ul_outcome_diag.py
++++ b/gnb_ul_outcome_diag.py
+@@ -68,6 +68,77 @@
+             'proof':'Registered main, strict process binding and actual argv; no invented INIT or RF-quality claim'}
+ 
+ 
++def _gnb_l1_block(text):
++    # Mask comments/strings without moving byte positions. This intentionally
++    # accepts only the existing single flat L1 instance, not arbitrary config.
++    clean=re.sub(r'"(?:\\.|[^"\\])*"|/\*.*?\*/|//[^\n]*|\#[^\n]*',
++                 lambda m:''.join('\n' if c=='\n' else ' ' for c in m[0]),text,flags=re.S)
++    found=list(re.finditer(r'\bL1s\s*=\s*\(\s*\{',clean))
++    assert len(found)==1, 'Exactly one L1s list is required'
++    m=found[0];opening=clean.rfind('{',m.start(),m.end());closing=clean.find('}',opening+1)
++    assert closing>opening and '{' not in clean[opening+1:closing], 'Nested L1 blocks are not supported'
++    assert re.match(r'\s*\)\s*;',clean[closing+1:]), 'Exactly one L1 instance is required'
++    assert clean[:m.start()].count('{')==clean[:m.start()].count('}'), 'L1s must be top-level'
++    body=clean[opening+1:closing]
++    assert re.findall(r'\bnum_cc\s*=\s*([0-9]+)\s*;',body)==['1'], 'Unexpected L1 carrier count'
++    return clean,opening,closing
++
++
++def gnb_ldpc_config_value(text):
++    clean,opening,closing=_gnb_l1_block(text)
++    all_keys=list(re.finditer(r'\bmax_ldpc_iterations\b',clean))
++    assert len(all_keys)==1 and opening<all_keys[0].start()<closing, 'Iteration key missing, duplicated or outside L1s'
++    values=re.findall(r'\bmax_ldpc_iterations\s*=\s*([0-9]+)\s*;',clean[opening+1:closing])
++    assert len(values)==1 and int(values[0]) in (8,16), 'Unexpected iteration budget'
++    return int(values[0])
++
++
++def configure_gnb_ldpc_iterations(text,value):
++    if value is None:return text
++    assert type(value) is int and value in (8,16)
++    clean,opening,closing=_gnb_l1_block(text)
++    assert not re.search(r'\bmax_ldpc_iterations\b',clean), 'Expected the reviewed implicit default; refusing replacement'
++    addition='\n  max_ldpc_iterations = '+str(value)+';'
++    changed=text[:opening+1]+addition+text[opening+1:]
++    assert changed[:opening+1]+changed[opening+1+len(addition):]==text
++    assert gnb_ldpc_config_value(changed)==value
++    return changed
++
++
++def bind_gnb_ldpc_iterations(manifest,config,value):
++    assert type(value) is int and value in (8,16) and manifest['role']=='gnb'
++    config=Path(config)
++    assert config.name=='run.conf' and config.parent.parent==ROOT/'private' and re.fullmatch('[A-Za-z0-9_-]+',config.parent.name)
++    assert not config.is_symlink() and config.resolve()==config
++    command=manifest['command']
++    assert command[:2]==['taskset','-c'] and command[3]==str(MAIN)
++    assert command.count('-O')==1 and command[command.index('-O')+1]==str(config)
++    assert not any('max_ldpc_iterations' in a or 'max-ldpc-iterations' in a or a.startswith('--L1s') for a in command), 'Conflicting native iteration override'
++    raw=config.read_bytes();digest=hashlib.sha256(raw).hexdigest()
++    assert manifest['files'][str(config)]==digest and manifest['files'][str(MAIN)]==EXPECTED_MAIN_SHA256
++    assert gnb_ldpc_config_value(raw.decode('utf-8'))==value
++    manifest['experiment_options']['gnb_ldpc_iterations']=value
++    binding={'schema':1,'config_path':str(config),'config_sha256':digest,'L1_index':0,'max_ldpc_iterations':value,
++             'main_sha256':EXPECTED_MAIN_SHA256,'proof':'Registered main and exact single-L1 configuration; real CRC/HARQ unchanged'}
++    manifest['gnb_ldpc_iteration_diagnostic']=binding
++    return binding
++
++
++def verify_ldpc_config(root,work,manifest,actual_argv,prior):
++    value=manifest.get('experiment_options',{}).get('gnb_ldpc_iterations')
++    if value is None:return None
++    assert Path(root)==ROOT and manifest['experiment_options'].get('gnb_ul_outcome_diag') is True
++    assert prior['state_verified'] is True and prior['executable_sha256']==EXPECTED_MAIN_SHA256
++    assert actual_argv==manifest['command'][3:], 'Actual config-loading argv mismatch'
++    expected=manifest['gnb_ldpc_iteration_diagnostic']
++    # bind uses only the current file/command/main hash, not the saved binding.
++    shadow={**manifest,'experiment_options':dict(manifest['experiment_options'])}
++    observed=bind_gnb_ldpc_iterations(shadow,Path(work)/'run.conf',value)
++    assert observed==expected, 'Iteration configuration changed since launch'
++    return {'state_verified':True,'requested':value,'observed_config':observed,
++            'proof':'Known parser and registered main, actual -O argv and SHA-bound run.conf; no invented decoder INIT or performance claim'}
++
++
+ def verify_live(root,work,manifest):
+     from verify_gnb_rlc_poll import verify_live as verify_registered_rlc
+     root,work=Path(root),Path(work)
+@@ -80,6 +151,7 @@
+     assert start(proc)==prior['start_ticks']
+     argv=[x.decode() for x in (proc/'cmdline').read_bytes().rstrip(b'\0').split(b'\0')]
+     chest=verify_chest_argument(manifest,argv,prior)
++    iterations=verify_ldpc_config(root,work,manifest,argv,prior)
+     actual=[x.split(b'=',1)[1] for x in (proc/'environ').read_bytes().split(b'\0') if x.startswith((ENV+'=').encode())]
+     assert actual==[b'1'] and manifest['env'][ENV]=='1', 'Actual UL diagnostic environment mismatch'
+     log=work/'radio.log';assert not log.is_symlink()
+@@ -96,6 +168,7 @@
+             'prefix_sha256':hashlib.sha256(raw).hexdigest(),'shutdown_snapshot_required_for_bucket_analysis':True,
+             'cleanup_gate':False}
+     if chest is not None:result['channel_estimator_verification']=chest
++    if iterations is not None:result['ldpc_iteration_verification']=iterations
+     return result
+ 
+ def parse_shutdown(raw):

@@ -1,0 +1,325 @@
+--- platform_control.py.before
++++ platform_control.py
+@@ -34,6 +34,7 @@
+ p.add_argument('--driver',choices=['installed','rebuilt'],default='installed')
+ p.add_argument('--ue-driver',choices=['installed','rebuilt'])
+ p.add_argument('--ue-control-reliable',action='store_true',help='Require verified UE hardware state before measurement; own UE rebuilt driver only')
++p.add_argument('--ue-pipeline-variant',metavar='NAME',help='Verified independent UE pipeline5; requires reliable control, rebuilt Haswell driver and min-rxtxtime8')
+ p.add_argument('--ue-aligned-tx-layout',action='store_true',help='Paired UE TX ring coordinates; requires verified control and rebuilt own UE driver')
+ p.add_argument('--iq-diagnostics',action='store_true')
+ mlx5_options=p.add_mutually_exclusive_group()
+@@ -73,6 +74,10 @@
+ if a.ue_control_reliable:
+  assert (a.ue_driver or a.driver)=='rebuilt' and not a.ue_reference and not a.cont_fo_comp, 'Reliable UE control currently requires own UE, rebuilt driver and hardware frequency correction'
+ if a.ue_aligned_tx_layout: assert a.ue_control_reliable and not a.ue_reference
++if a.ue_pipeline_variant:
++ assert re.fullmatch('[A-Za-z0-9_-]+',a.ue_pipeline_variant)
++ assert a.ue_control_reliable and a.dpdk_haswell and (a.ue_driver or a.driver)=='rebuilt' and a.min_rxtxtime==8
++ assert not a.ue_reference and not a.gnb_reference and not a.reference_current_io, 'Pipeline variant excludes reference stacks'
+ if a.harq_link_diag: assert a.ue_control_reliable and not a.ue_reference and not a.gnb_reference
+ if a.gnb_tpool_split: assert not a.pcore_workers and not a.gnb_reference, 'Split profile requires the owned two-worker gNB'
+ if a.reference_current_io:
+@@ -101,6 +106,7 @@
+    command=f'nohup sudo -n python3 {r}/scripts/radio_session.py {role} {a.name} --seconds {a.seconds} --security {a.security} --driver {driver} > {r}/private/{a.name}-launch.log 2>&1 < /dev/null & echo $!'
+    if a.iq_diagnostics: command=command.replace(' > ', ' --iq-diagnostics > ',1)
+    if role=='ue' and a.ue_control_reliable: command=command.replace(' > ',' --ue-control-reliable > ',1)
++   if role=='ue' and a.ue_pipeline_variant: command=command.replace(' > ',f' --ue-pipeline-variant {a.ue_pipeline_variant} --min-rxtxtime 8 > ',1)
+    if role=='ue' and a.ue_aligned_tx_layout: command=command.replace(' > ',' --ue-aligned-tx-layout > ',1)
+    if a.mlx5_safe and role=='gnb': command=command.replace(' > ', ' --mlx5-safe > ',1)
+    if a.mlx5_no_cqe_comp and role=='gnb': command=command.replace(' > ', ' --mlx5-no-cqe-comp > ',1)
+@@ -142,6 +148,11 @@
+      raise RuntimeError(role+' exited during startup; inspect retained logs')
+    addr=call('ue','ip -o -4 addr show oaitun_ue1 2>/dev/null || true')
+    if '10.45.' in addr:
++    if a.ue_pipeline_variant:
++     check_code='import json; from pathlib import Path; m=json.loads(Path('+repr(ROOTS['ue']+'/private/'+a.name+'/manifest.json')+').read_text()); print(int(m.get("ue_pipeline_variant",{}).get("runtime_verified") is True and m["ue_pipeline_variant"]["name"]=='+repr(a.ue_pipeline_variant)+'))'
++     if call('ue','sudo -n python3 -c '+shlex.quote(check_code),15).strip()!='1':
++      time.sleep(1)
++      continue
+     if a.ue_control_reliable:
+      verified=call('ue',f'sudo -n python3 {ROOTS["ue"]}/scripts/verify_ue_control.py {a.name}',15)
+      state=json.loads(verified)
+--- radio_session.py.before
++++ radio_session.py
+@@ -1,6 +1,76 @@
+ """One bounded radio launch, explicit hardware, no restart and no robot control."""
+ import argparse, hashlib, json, os, re, signal, subprocess, time, shutil, struct
+ from pathlib import Path
++
++def verified_ue_pipeline_variant(root,name):
++ # Shared verbatim with owned_thread_tuning.py; no build/cache/source mutation.
++ assert re.fullmatch('[A-Za-z0-9_-]+',name), 'Invalid variant name'
++ operation=root/'variants'/name
++ package=operation/'pipeline5'
++ assert operation.resolve()==operation and package.resolve()==package, 'Symlinked variant directory'
++ manifest_path=package/'variant-manifest.json'
++ state_path=operation/'state.json'
++ baseline_path=operation/'baseline.json'
++ cache=operation/'pipeline5-proof/CMakeCache.txt'
++ sha=lambda path:hashlib.sha256(path.read_bytes()).hexdigest()
++ v=json.loads(manifest_path.read_text())
++ state=json.loads(state_path.read_text())
++ baseline=json.loads(baseline_path.read_text())
++ assert state.get('phase')=='complete' and state.get('main_build_restored') is True
++ assert state.get('baseline_outputs_exact') is True and state.get('variant_ready') is True
++ assert v.get('actual_binary_pipeline_slots')==5 and v.get('launch_ready') is True
++ assert v.get('requires_explicit_variant_aware_launcher') is True
++ assert v.get('main_build_cache_after_restore')==3
++ assert v.get('source_snapshot')=='../baseline.json' and v.get('build_proof')=='../pipeline5-proof'
++ assert baseline.get('build')==str(root/'ran/build-dpdkrf')
++ exe=package/'nr-uesoftmodem'
++ assert v.get('executable')==str(exe) and v.get('runtime_ld_library_path_prefix')==str(package)
++ assert not exe.is_symlink() and exe.resolve()==exe and sha(exe)==v.get('executable_sha256')
++ assert sha(cache)==v.get('saved_cache_sha256'), 'Saved pipeline5 cache changed'
++ cache_text=cache.read_text()
++ assert re.findall(r'^NRUE_RX_TO_TX_SLOTS:[^=]+=([^\n]+)$',cache_text,re.M)==['5']
++ outputs=v.get('runtime_outputs')
++ assert isinstance(outputs,dict) and {'nr-uesoftmodem','liboai_dpdkrfdevif.so','liboai_device.so'}<=set(outputs)
++ assert {x.name for x in package.iterdir()}==set(outputs)|{'variant-manifest.json'}, 'Unrecorded package file'
++ for filename,item in outputs.items():
++  assert Path(filename).name==filename and filename not in ('.','..'), 'Unsafe package filename'
++  path=package/filename
++  if item['kind']=='file':
++   assert path.is_file() and not path.is_symlink() and path.resolve()==path
++   assert sha(path)==item['sha256'] and path.stat().st_size==item['bytes'], filename
++  else:
++   assert item['kind']=='symlink' and path.is_symlink(), filename
++   target=item['target']
++   assert Path(target).name==target and target in outputs, 'Unsafe package alias'
++   assert os.readlink(path)==target and path.resolve()==package/target
++   assert item['resolved']==str(path.resolve()) and sha(path.resolve())==item['resolved_sha256']
++ assert outputs['nr-uesoftmodem']['sha256']==v['executable_sha256']
++ assert (package/'liboai_device.so').resolve()==package/'liboai_dpdkrfdevif.so'
++ external=v.get('external_runtime_dependencies')
++ expected_external={k:x for k,x in baseline['runtime_dependencies'].items() if not x['in_build']}
++ assert external==expected_external and external, 'External dependency provenance mismatch'
++ driver=root/'driver-source/dpdkrf_v4/linux_drv/OAI_IF/libdpdkrf.so'
++ assert str(driver) in external, 'Variant requires the recorded rebuilt UE driver'
++ assert any(str(root/'deps-haswell/lib')+'/' in x for x in external), 'No Haswell runtime provenance'
++ for filename,item in external.items():
++  path=Path(filename)
++  assert path.is_absolute() and path.is_file() and sha(path)==item['sha256'], filename
++ expected_package_maps=[]
++ for filename,item in baseline['runtime_dependencies'].items():
++  if item['in_build']:
++   target=package/Path(filename).name
++   assert target.name in outputs and target.exists()
++   expected_package_maps.append(str(target.resolve()))
++ return {'name':name,'directory':str(package),'executable':str(exe),
++  'actual_binary_pipeline_slots':5,'main_build_restored_slots':3,
++  'variant_manifest_path':str(manifest_path),'variant_manifest_sha256':sha(manifest_path),
++  'saved_cache_path':str(cache),'saved_cache_sha256':sha(cache),
++  'restore_state_path':str(state_path),'restore_state_sha256':sha(state_path),
++  'source_snapshot_path':str(baseline_path),'source_snapshot_sha256':sha(baseline_path),
++  'source_head':baseline['source']['head'],'expected_package_maps':sorted(set(expected_package_maps)),
++  'external_dependencies':external,'package_files':outputs,'executable_sha256':v['executable_sha256'],
++  'build_settings':[line for line in cache_text.splitlines() if line.startswith(('NRUE_RX_TO_TX_SLOTS:','AVX512:','CMAKE_C_FLAGS:','CMAKE_CXX_FLAGS:'))]}
++
+ p=argparse.ArgumentParser()
+ p.add_argument('role',choices=['gnb','ue'])
+ p.add_argument('name')
+@@ -10,6 +80,7 @@
+ p.add_argument('--txgain',type=int,default=0)
+ p.add_argument('--driver',choices=['installed','rebuilt'],default='installed')
+ p.add_argument('--ue-control-reliable',action='store_true',help='Use bounded UE control state verification; own stack only until reference overlay is rebuilt')
++p.add_argument('--ue-pipeline-variant',metavar='NAME',help='Verified independent pipeline5 package; requires reliable own UE, rebuilt Haswell driver and min-rxtxtime8')
+ p.add_argument('--ue-aligned-tx-layout',action='store_true',help='Paired UE TX coordinates, preserving desired advance and writer admission')
+ p.add_argument('--iq-diagnostics',action='store_true')
+ mlx5_options=p.add_mutually_exclusive_group()
+@@ -52,6 +123,10 @@
+ if a.ue_control_reliable:
+  assert a.role=='ue' and a.driver=='rebuilt' and not a.ue_reference and not a.cont_fo_comp
+ if a.ue_aligned_tx_layout: assert a.role=='ue' and a.ue_control_reliable
++if a.ue_pipeline_variant:
++ assert re.fullmatch('[A-Za-z0-9_-]+',a.ue_pipeline_variant)
++ assert a.role=='ue' and a.ue_control_reliable and a.dpdk_haswell and a.driver=='rebuilt' and a.min_rxtxtime==8
++ assert not a.ue_reference and not a.gnb_reference and not a.reference_current_io, 'Pipeline variant excludes reference stacks'
+ if a.harq_link_diag: assert not a.ue_reference and not a.gnb_reference
+ if a.pcore_workers: assert not a.ue_reference and not a.gnb_reference
+ if a.gnb_tpool_split: assert a.role=='gnb' and not a.pcore_workers and not a.gnb_reference, 'Split profile requires the owned two-worker gNB'
+@@ -71,6 +146,10 @@
+ work=root/'private'/a.name
+ work.mkdir(exist_ok=False)
+ build=root/'ran/build-dpdkrf'
++pipeline_variant=None
++if a.ue_pipeline_variant:
++ pipeline_variant=verified_ue_pipeline_variant(root,a.ue_pipeline_variant)
++ build=Path(pipeline_variant['directory'])
+ if a.ue_reference:
+  assert a.role=='ue'
+  build=root/'reference-ue-bin'
+@@ -176,7 +255,7 @@
+ args+=['--loader.oai_device.shlibpath',str(loader_dir)]
+ command=['taskset','-c',cpus,str(exe),*args]
+ manifest={'role':a.role,'command':command,'env':{k:v for k,v in env.items() if k.startswith('DPDKRF') or k.startswith('OAI_MAC_') or k.startswith('OAI_HARQ_') or k=='LD_LIBRARY_PATH'},
+- 'experiment_options':{'gnb_tpool_split':a.gnb_tpool_split,'mlx5_no_cqe_comp':a.mlx5_no_cqe_comp,'mlx5_safe':a.mlx5_safe,'reference_current_io':a.reference_current_io},
++ 'experiment_options':{'gnb_tpool_split':a.gnb_tpool_split,'mlx5_no_cqe_comp':a.mlx5_no_cqe_comp,'mlx5_safe':a.mlx5_safe,'reference_current_io':a.reference_current_io,'ue_pipeline_variant':a.ue_pipeline_variant},
+  'started_unix':time.time(),'maximum_seconds':a.seconds,'source_head':subprocess.check_output(['git','-C',str(root/'ran'),'rev-parse','HEAD'],text=True).strip(),
+  'source_status':subprocess.check_output(['git','-C',str(root/'ran'),'status','--porcelain'],text=True),
+  'files':{str(x):hashlib.sha256(x.read_bytes()).hexdigest() for x in [exe,loader_dir/'liboai_dpdkrfdevif.so',driverdir/'libdpdkrf.so',config]}}
+@@ -187,8 +266,17 @@
+   'reference_library_directory':str(build),'driver_directory':str(driverdir),
+   'reference_original_adapter':str(build/'liboai_dpdkrfdevif.so'),
+   'reference_original_adapter_sha256':hashlib.sha256((build/'liboai_dpdkrfdevif.so').read_bytes()).hexdigest()}
+-cache=build/'CMakeCache.txt'
+-if cache.exists():
++cache=Path(pipeline_variant['saved_cache_path']) if pipeline_variant else build/'CMakeCache.txt'
++if pipeline_variant:
++ assert verified_ue_pipeline_variant(root,a.ue_pipeline_variant)==pipeline_variant, 'Variant changed during launch preparation'
++ manifest['ue_pipeline_variant']=dict(pipeline_variant,runtime_verified=False)
++ manifest['build_settings']=pipeline_variant['build_settings']
++ manifest['source_head']=pipeline_variant['source_head']
++ manifest['source_status']='Independent pipeline5 build; source provenance is bound to the recorded source snapshot'
++ manifest['radio_loader']={'mode':'ue-pipeline-variant','directory':str(loader_dir),
++  'driver_directory':str(driverdir),'actual_binary_pipeline_slots':5,
++  'saved_build_cache':str(cache),'saved_build_cache_sha256':pipeline_variant['saved_cache_sha256']}
++elif cache.exists():
+  manifest['build_settings']=[line for line in cache.read_text().splitlines() if line.startswith(('NRUE_RX_TO_TX_SLOTS:','AVX512:','CMAKE_C_FLAGS:','CMAKE_CXX_FLAGS:'))]
+ if a.ue_reference:
+  manifest['source_head']=json.loads((build/'source_manifest.json').read_text())['source_head']
+@@ -240,7 +328,23 @@
+      except (FileNotFoundError,ProcessLookupError): pass
+    if not recorded and time.monotonic()-start>12:
+     maps=Path('/proc')/str(proc.pid)/'maps'
+-    libraries=sorted(set(line.split()[-1] for line in maps.read_text().splitlines() if '/' in line and any(z in line for z in ('dpdkrf','librte_','libmlx5','libibverbs','libldpc','libdfts'))))
++    map_text=maps.read_text()
++    libraries=sorted(set(line.split()[-1] for line in map_text.splitlines() if '/' in line and any(z in line for z in ('dpdkrf','librte_','libmlx5','libibverbs','libldpc','libdfts'))))
++    if pipeline_variant:
++     assert verified_ue_pipeline_variant(root,a.ue_pipeline_variant)==pipeline_variant, 'Variant/dependencies changed after launch'
++     assert (Path('/proc')/str(proc.pid)/'exe').resolve()==exe
++     assert not any('(deleted)' in line and str(build) in line for line in map_text.splitlines())
++     actual_maps={str(Path(line.split()[-1]).resolve()) for line in map_text.splitlines() if line.split()[-1].startswith('/')}
++     assert set(pipeline_variant['expected_package_maps'])<=actual_maps, 'A recorded PHY/adapter library was not loaded from the variant package'
++     assert not any(Path(x).is_relative_to(root/'ran/build-dpdkrf') for x in actual_maps), 'Main-build library leaked into variant runtime'
++     assert str((driverdir/'libdpdkrf.so').resolve()) in actual_maps, 'Rebuilt transport was not loaded'
++     external_resolved={str(Path(x).resolve()) for x in pipeline_variant['external_dependencies']}
++     actual_transport={x for x in actual_maps if Path(x).name.startswith('librte_') or Path(x).name=='libdpdkrf.so'}
++     assert actual_transport<=external_resolved, 'Unrecorded DPDK/transport dependency loaded'
++     assert any(Path(x).name.startswith('librte_eal.so') and Path(x).is_relative_to(root/'deps-haswell/lib') for x in actual_maps), 'Haswell EAL was not loaded'
++     libraries=sorted(set(libraries)|{x for x in actual_maps if Path(x).parent==build and '.so' in Path(x).name})
++     manifest['ue_pipeline_variant']['runtime_verified']=True
++     manifest['ue_pipeline_variant']['runtime_verified_unix']=time.time()
+     manifest['mapped_libraries']={f:hashlib.sha256(Path(f).read_bytes()).hexdigest() for f in libraries if Path(f).is_file()}
+     (work/'manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
+     recorded=True
+--- audit_timing/owned_thread_tuning.py.before
++++ audit_timing/owned_thread_tuning.py
+@@ -6,8 +6,78 @@
+ wide changes existing affinities; it cannot create more Tpool workers.
+ CPU0 fourth-worker profile was withdrawn after management-session problems.
+ """
+-import argparse,json,os,re,time
++import argparse,hashlib,json,os,re,time
+ from pathlib import Path
++
++def verified_ue_pipeline_variant(root,name):
++ # Shared verbatim with owned_thread_tuning.py; no build/cache/source mutation.
++ assert re.fullmatch('[A-Za-z0-9_-]+',name), 'Invalid variant name'
++ operation=root/'variants'/name
++ package=operation/'pipeline5'
++ assert operation.resolve()==operation and package.resolve()==package, 'Symlinked variant directory'
++ manifest_path=package/'variant-manifest.json'
++ state_path=operation/'state.json'
++ baseline_path=operation/'baseline.json'
++ cache=operation/'pipeline5-proof/CMakeCache.txt'
++ sha=lambda path:hashlib.sha256(path.read_bytes()).hexdigest()
++ v=json.loads(manifest_path.read_text())
++ state=json.loads(state_path.read_text())
++ baseline=json.loads(baseline_path.read_text())
++ assert state.get('phase')=='complete' and state.get('main_build_restored') is True
++ assert state.get('baseline_outputs_exact') is True and state.get('variant_ready') is True
++ assert v.get('actual_binary_pipeline_slots')==5 and v.get('launch_ready') is True
++ assert v.get('requires_explicit_variant_aware_launcher') is True
++ assert v.get('main_build_cache_after_restore')==3
++ assert v.get('source_snapshot')=='../baseline.json' and v.get('build_proof')=='../pipeline5-proof'
++ assert baseline.get('build')==str(root/'ran/build-dpdkrf')
++ exe=package/'nr-uesoftmodem'
++ assert v.get('executable')==str(exe) and v.get('runtime_ld_library_path_prefix')==str(package)
++ assert not exe.is_symlink() and exe.resolve()==exe and sha(exe)==v.get('executable_sha256')
++ assert sha(cache)==v.get('saved_cache_sha256'), 'Saved pipeline5 cache changed'
++ cache_text=cache.read_text()
++ assert re.findall(r'^NRUE_RX_TO_TX_SLOTS:[^=]+=([^\n]+)$',cache_text,re.M)==['5']
++ outputs=v.get('runtime_outputs')
++ assert isinstance(outputs,dict) and {'nr-uesoftmodem','liboai_dpdkrfdevif.so','liboai_device.so'}<=set(outputs)
++ assert {x.name for x in package.iterdir()}==set(outputs)|{'variant-manifest.json'}, 'Unrecorded package file'
++ for filename,item in outputs.items():
++  assert Path(filename).name==filename and filename not in ('.','..'), 'Unsafe package filename'
++  path=package/filename
++  if item['kind']=='file':
++   assert path.is_file() and not path.is_symlink() and path.resolve()==path
++   assert sha(path)==item['sha256'] and path.stat().st_size==item['bytes'], filename
++  else:
++   assert item['kind']=='symlink' and path.is_symlink(), filename
++   target=item['target']
++   assert Path(target).name==target and target in outputs, 'Unsafe package alias'
++   assert os.readlink(path)==target and path.resolve()==package/target
++   assert item['resolved']==str(path.resolve()) and sha(path.resolve())==item['resolved_sha256']
++ assert outputs['nr-uesoftmodem']['sha256']==v['executable_sha256']
++ assert (package/'liboai_device.so').resolve()==package/'liboai_dpdkrfdevif.so'
++ external=v.get('external_runtime_dependencies')
++ expected_external={k:x for k,x in baseline['runtime_dependencies'].items() if not x['in_build']}
++ assert external==expected_external and external, 'External dependency provenance mismatch'
++ driver=root/'driver-source/dpdkrf_v4/linux_drv/OAI_IF/libdpdkrf.so'
++ assert str(driver) in external, 'Variant requires the recorded rebuilt UE driver'
++ assert any(str(root/'deps-haswell/lib')+'/' in x for x in external), 'No Haswell runtime provenance'
++ for filename,item in external.items():
++  path=Path(filename)
++  assert path.is_absolute() and path.is_file() and sha(path)==item['sha256'], filename
++ expected_package_maps=[]
++ for filename,item in baseline['runtime_dependencies'].items():
++  if item['in_build']:
++   target=package/Path(filename).name
++   assert target.name in outputs and target.exists()
++   expected_package_maps.append(str(target.resolve()))
++ return {'name':name,'directory':str(package),'executable':str(exe),
++  'actual_binary_pipeline_slots':5,'main_build_restored_slots':3,
++  'variant_manifest_path':str(manifest_path),'variant_manifest_sha256':sha(manifest_path),
++  'saved_cache_path':str(cache),'saved_cache_sha256':sha(cache),
++  'restore_state_path':str(state_path),'restore_state_sha256':sha(state_path),
++  'source_snapshot_path':str(baseline_path),'source_snapshot_sha256':sha(baseline_path),
++  'source_head':baseline['source']['head'],'expected_package_maps':sorted(set(expected_package_maps)),
++  'external_dependencies':external,'package_files':outputs,'executable_sha256':v['executable_sha256'],
++  'build_settings':[line for line in cache_text.splitlines() if line.startswith(('NRUE_RX_TO_TX_SLOTS:','AVX512:','CMAKE_C_FLAGS:','CMAKE_CXX_FLAGS:'))]}
++
+ 
+ p=argparse.ArgumentParser()
+ p.add_argument('role',choices=['gnb','ue']);p.add_argument('session')
+@@ -24,6 +94,22 @@
+ exe='nr-softmodem' if a.role=='gnb' else 'nr-uesoftmodem'
+ assert (proc/'exe').resolve().name==exe
+ assert (proc/'cwd').resolve()==session.resolve()
++runtime_exe=(proc/'exe').resolve()
++session_manifest=json.loads((session/'manifest.json').read_text())
++variant_record=session_manifest.get('ue_pipeline_variant')
++executable_identity={'path':str(runtime_exe)}
++if variant_record:
++    assert a.role=='ue' and variant_record.get('runtime_verified') is True, 'Variant runtime must pass launcher mapping verification first'
++    variant=verified_ue_pipeline_variant(root,variant_record['name'])
++    assert runtime_exe==Path(variant['executable']), 'Not the registered variant executable'
++    for key,value in variant.items():
++        assert variant_record.get(key)==value, ('Variant session provenance changed',key)
++    assert session_manifest['files'][str(runtime_exe)]==variant['executable_sha256']
++    assert str(runtime_exe) in session_manifest['command']
++    executable_identity.update(variant_name=variant['name'],executable_sha256=variant['executable_sha256'],
++                              variant_manifest_sha256=variant['variant_manifest_sha256'])
++else:
++    assert not runtime_exe.is_relative_to(root/'variants'), 'Unregistered variant executable'
+ supervisor=int((session/'supervisor.pid').read_text())
+ superargs=(Path('/proc')/str(supervisor)/'cmdline').read_bytes().split(b'\0')
+ assert str(root/'scripts/radio_session.py').encode() in superargs
+@@ -67,6 +153,7 @@
+         os.sched_setscheduler(t['tid'],t['scheduler'],os.sched_param(t['priority']))
+ if a.action=='restore':
+     d=json.loads(save.read_text());assert d['pid']==pid and d['process_start']==process_start
++    if variant_record:assert d.get('executable_identity')==executable_identity, 'Variant executable identity changed after tuning'
+     restore(d['before']);d['restored_unix']=time.time()
+     save.write_text(json.dumps(d,indent=2)+'\n')
+     print('Restored',a.role,a.session,a.profile,len(d['before']))
+@@ -107,6 +194,7 @@
+     assert changes,'No eligible task found'
+     if a.profile in ['pollrr','rlc6','pdcp6','uerxnormal','timer6']: assert len(changes)==1
+     d={'pid':pid,'process_start':process_start,'session':a.session,'role':a.role,
++       'executable_identity':executable_identity,
+        'profile':a.profile,'created_unix':time.time(),'before':[t for t,n in changes],
+        'requested':[{'tid':t['tid'],**n} for t,n in changes]}
+     with save.open('x') as f:json.dump(d,f,indent=2);f.write('\n')

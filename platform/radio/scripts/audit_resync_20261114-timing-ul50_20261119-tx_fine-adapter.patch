@@ -1,0 +1,11 @@
+--- a/radio/DPDKRF/dpdkrf_oai.c
++++ b/radio/DPDKRF/dpdkrf_oai.c
+@@ -375,7 +375,7 @@
+ 
+ int device_init(openair0_device_t *device, openair0_config_t *openair0_cfg) {
+     const char *factor=getenv("DPDKRF_UE_TX_LINEAR_FACTOR");
+-    AssertFatal(factor && (!strcmp(factor,"4") || !strcmp(factor,"8") || !strcmp(factor,"16")),"Explicit TX factor4/8/16 required\n");
++    AssertFatal(factor && (!strcmp(factor,"4") || !strcmp(factor,"8") || !strcmp(factor,"12") || !strcmp(factor,"14") || !strcmp(factor,"16")),"Explicit TX factor4/8/12/14/16 required\n");
+     own_tx_factor=atoi(factor);
+     const char *observer=getenv("DPDKRF_UE_TX_OBSERVER");
+     AssertFatal(observer && strcmp(observer,"1")==0,"Explicit UE TX observer flag required\n");

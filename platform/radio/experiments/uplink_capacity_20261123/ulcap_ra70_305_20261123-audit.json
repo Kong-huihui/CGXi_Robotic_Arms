@@ -1,0 +1,154 @@
+{
+  "case": "ulcap_ra70_305_20261123",
+  "profile": "original-ra70",
+  "direction": "dl",
+  "congestion": "bbr",
+  "requested_seconds": 60,
+  "manifest_verified": true,
+  "full_window": true,
+  "receiver": {
+    "start": 0,
+    "end": 60.000904,
+    "seconds": 60.000904,
+    "bytes": 589955072,
+    "bits_per_second": 78659491.13033363,
+    "sender": false
+  },
+  "receiver_mbps": 78.65949113033363,
+  "error": null,
+  "sender_retransmissions": 69,
+  "cleanup": "owned_supervisors_exited",
+  "tdd_received": {
+    "verified": true,
+    "records": 3,
+    "profile": {
+      "name": "dl5ul4",
+      "period_ms": 5,
+      "scs_khz": 30,
+      "downlink_slots": 5,
+      "uplink_slots": 4,
+      "special_downlink_symbols": 6,
+      "special_flexible_symbols": 4,
+      "special_uplink_symbols": 4,
+      "uplink_symbol_fraction": 0.42857142857142855,
+      "downlink_symbol_fraction": 0.5428571428571428,
+      "helper_sha256": "f437b44016d2769e80e2016b4951ae777be61d5a0f85b77347135904d5198718"
+    },
+    "scope": "Actual UE received common TDD pattern; scheduled utilization checked separately"
+  },
+  "ue_specific_searchspaces": [
+    [
+      0,
+      0,
+      0,
+      2,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      2,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      2,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      2,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      2,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      2,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      2,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      2,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      2,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      2,
+      0
+    ]
+  ],
+  "pdcch_budget": {
+    "candidate_upper_bound": 25,
+    "nonoverlapping_cce_upper_bound": 24,
+    "scope": "Single-slot bound, conservative two formats per configured candidate plus up to seven Type0 candidates; common spaces share 8-CCE CORESET0. Assumes received CORESET0 index12."
+  },
+  "energy_candidate": false,
+  "prach_diagnostic": true,
+  "fine_tx": null,
+  "gnb_rx_shift": 3,
+  "gnb_resource_and_timing_profile": {
+    "profile": "original-ra70",
+    "min_rxtxtime": 8,
+    "tdd": "dl5ul4",
+    "ul_mcs": [
+      6,
+      18
+    ],
+    "al8_candidates": 2,
+    "max_low_prbs": 135,
+    "prach_dtx_threshold_x10": 70,
+    "parent_sha256": "7482ebc486959f0b9857c65d0a0ed3b2eaf1406fbd4008102a8e953c1d4238bb",
+    "config_sha256": "9a3872bd23cb00202b2ded0618c7d32c4e76c7bb0e7b551ee96915ab211ccba4"
+  },
+  "scope": "Independent full-window single-flow actual receiver accounting over NR user plane.",
+  "worst60": {
+    "start": 0,
+    "end": 60.000904,
+    "seconds": 60.000904,
+    "bytes": 589955072,
+    "receiver_mbps": 78.65949113033363
+  },
+  "zero_receiver_intervals": 6,
+  "all_receiver_bytes_in_intervals": true,
+  "continuity": {
+    "required": false,
+    "passed": null,
+    "roles": {},
+    "errors": [],
+    "sample_period_seconds": 5,
+    "endpoint_tolerance_seconds": 5,
+    "maximum_allowed_sample_gap_seconds": 10,
+    "scope": "Sampled process identity and TCP-window coverage; not proof of uninterrupted packet service or absence of sub-five-second outages."
+  }
+}

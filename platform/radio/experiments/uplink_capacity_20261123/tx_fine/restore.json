@@ -1,0 +1,17 @@
+{
+  "phase": "restored",
+  "files": {
+    "ran/build-dpdkrf/liboai_dpdkrfdevif.so": "5001cd76c54cb11b6bd844f88b66f8752bc9338e88b742606f233af300e1fe95",
+    "ran/radio/DPDKRF/dpdkrf_oai.c": "942b360938e2b5ffcca6edcdc90f7bfcfab4b86b38402c51c8aeb77c5543fcc6",
+    "scripts/radio_session.py": "1a6002e88f7425a5ff7a7c9da23fc51408112601e9a433738c8ca9dc8e6bc62d",
+    "scripts/ue_tx_observer.py": "4d33b149118df1793304fce62c26ba24955124cd995be86ef1a24f469bd8cf16"
+  },
+  "main_sha256": "ee64cf51af3c9f515ab1385e96687b0a387b50e1cd5b44a726a67a401545febe",
+  "header_sha256": "e256ba07f8516352c8b389e185bee036e85f02f1ecd15037dc8333929b1a0a59",
+  "factors": [
+    4,
+    8,
+    16
+  ],
+  "transaction_helper_sha256": "9d97ccfef678097c6b503de83b8bc16d9af942670866395dcd01d675504f1e69"
+}

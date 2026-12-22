@@ -1,0 +1,10 @@
+{
+  "before": "2155edb4eb0166b1564eb467125c62977907d1fcc2150d039d9525aec2d550b1",
+  "after": "d1d05482892a0a68d652f3bf95df4354981214331e1af28ba1d60923a6288e79",
+  "parent_config_sha256": "2ea5ef4e63ed62ba13e3bc7b8d672a8ed1e0de61dc4a653179bc8946d39816d7",
+  "config_sha256": "c94a4d48ebdab8c0490632393d472be526f59e49a97523a36040baa1be0ad538",
+  "ul_min_mcs": 6,
+  "ul_max_mcs": 18,
+  "default_enabled": false,
+  "installed": true
+}

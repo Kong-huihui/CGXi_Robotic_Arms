@@ -1,0 +1,32 @@
+--- a/radio_session.py
++++ b/radio_session.py
+@@ -114,6 +114,7 @@
+ p.add_argument('--ue-freeze-frequency-loop',action='store_true',help='Diagnostic native freq-sync-P/I=0; preserves initial FO and power')
+ p.add_argument('--gnb-rx-control-value',type=int,choices=[0,6,12],help='Explicit native receive-only hardware gain/control diagnostic; actual readback required')
+ p.add_argument('--gnb-rx-digital-shift',type=int,choices=range(5),help='Bounded receive-only numeric scaling candidate; explicit0..4, registered adapter required')
++p.add_argument('--tdd-profile',choices=['dl7ul2','dl5ul4','dl3ul6'],help='Explicit native5ms TDD profile; verify received common pattern')
+ p.add_argument('--pdcp-reordering-ms',type=int,choices=[100,200],help='Explicit DRB timer; UE logs received ASN.1 for the case verification gate')
+ p.add_argument('--min-rxtxtime',type=int,choices=[6,8],default=6)
+ p.add_argument('--ue-reference',action='store_true')
+@@ -410,6 +411,9 @@
+  if a.pdcp_reordering_ms is not None:
+   config.write_text(configure_pdcp_reordering(config.read_text(),a.pdcp_reordering_ms))
+  if a.ul_lower_band_only: config.write_text(configure_ul_lower_band_only(config.read_text(),True,a.rf_plan))
++ if a.tdd_profile is not None:
++  from nr_tdd_profile import configure as configure_tdd
++  config.write_text(configure_tdd(config.read_text(),a.tdd_profile))
+  if a.gnb_ldpc_iterations is not None:
+   from gnb_ul_outcome_diag import configure_gnb_ldpc_iterations
+   config.write_text(configure_gnb_ldpc_iterations(config.read_text(),a.gnb_ldpc_iterations))
+@@ -568,6 +572,11 @@
+  manifest['source_head']=subprocess.check_output(['git','-C',str(root/'reference-gnb'),'rev-parse','HEAD'],text=True).strip()
+  manifest['source_status']=subprocess.check_output(['git','-C',str(root/'reference-gnb'),'status','--porcelain'],text=True)
+  manifest['reference_source_manifest']=json.loads((root/'evidence/reference-gnb-source-manifest.json').read_text())
++if a.tdd_profile is not None:
++ assert a.force_ul_64qam
++ if a.role=='gnb': assert a.gnb_ul_outcome_diag
++ from nr_tdd_profile import binding as tdd_binding
++ manifest['tdd_profile']=tdd_binding(a.tdd_profile)
+ if a.force_ul_64qam:
+  from ul_mcs_table_guard import bind as ul_table_binding
+  manifest['experiment_options']['force_ul_64qam']=True

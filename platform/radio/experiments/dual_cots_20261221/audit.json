@@ -1,0 +1,246 @@
+{
+  "checked_at": "2026-12-21T12:52:26+08:00",
+  "events": {
+    "ue4_l20_sa_1221_1201": {
+      "Received RRCSetupComplete": 11,
+      "Send RRC Release": 10,
+      "Send RRCReestablishment": 8,
+      "after re-establishment": 8,
+      "request release after UL failure": 5,
+      "Detected UL Failure on PUSCH after 1000 PUSCH DTX": 6,
+      "Not enough CCEs": 0
+    },
+    "dual_cots_1221_bal": {
+      "Received RRCSetupComplete": 3,
+      "Send RRC Release": 1,
+      "Send RRCReestablishment": 0,
+      "after re-establishment": 0,
+      "request release after UL failure": 0,
+      "Detected UL Failure on PUSCH after 1000 PUSCH DTX": 1,
+      "Not enough CCEs": 0
+    },
+    "dual_cots_1221_ctrl": {
+      "Received RRCSetupComplete": 4,
+      "Send RRC Release": 3,
+      "Send RRCReestablishment": 4,
+      "after re-establishment": 4,
+      "request release after UL failure": 0,
+      "Detected UL Failure on PUSCH after 1000 PUSCH DTX": 3,
+      "Not enough CCEs": 0
+    },
+    "dual_cots_1221_k8": {
+      "Received RRCSetupComplete": 5,
+      "Send RRC Release": 4,
+      "Send RRCReestablishment": 0,
+      "after re-establishment": 0,
+      "request release after UL failure": 0,
+      "Detected UL Failure on PUSCH after 1000 PUSCH DTX": 1,
+      "Not enough CCEs": 0
+    },
+    "dual_cots_1221_four": {
+      "Received RRCSetupComplete": 3,
+      "Send RRC Release": 2,
+      "Send RRCReestablishment": 1,
+      "after re-establishment": 1,
+      "request release after UL failure": 0,
+      "Detected UL Failure on PUSCH after 1000 PUSCH DTX": 0,
+      "Not enough CCEs": 0
+    },
+    "dual_cots_1221_robots": {
+      "Received RRCSetupComplete": 3,
+      "Send RRC Release": 1,
+      "Send RRCReestablishment": 0,
+      "after re-establishment": 0,
+      "request release after UL failure": 0,
+      "Detected UL Failure on PUSCH after 1000 PUSCH DTX": 0,
+      "Not enough CCEs": 0
+    }
+  },
+  "window_endpoints": {
+    "data-k8-steady": {
+      "from": "2026-12-21T12:33:02+08:00",
+      "to": "2026-12-21T12:34:46+08:00",
+      "delta": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "data-k8-tcp": {
+      "from": "2026-12-21T12:34:47+08:00",
+      "to": "2026-12-21T12:35:22+08:00",
+      "delta": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "data-k8-dl4": {
+      "from": "2026-12-21T12:35:49+08:00",
+      "to": "2026-12-21T12:36:15+08:00",
+      "delta": [
+        0,
+        0
+      ]
+    },
+    "four-steady": {
+      "from": "2026-12-21T12:37:15+08:00",
+      "to": "2026-12-21T12:39:20+08:00",
+      "delta": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "four-window": {
+      "from": "2026-12-21T12:39:20+08:00",
+      "to": "2026-12-21T12:39:39+08:00",
+      "delta": [
+        1,
+        0,
+        0,
+        0
+      ]
+    },
+    "robots-steady": {
+      "from": "2026-12-21T12:41:22+08:00",
+      "to": "2026-12-21T12:44:26+08:00",
+      "delta": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "robots-window": {
+      "from": "2026-12-21T12:44:26+08:00",
+      "to": "2026-12-21T12:45:16+08:00",
+      "delta": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "robots-tcp": {
+      "from": "2026-12-21T12:45:16+08:00",
+      "to": "2026-12-21T12:45:56+08:00",
+      "delta": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "robots-frames": {
+      "from": "2026-12-21T12:46:19+08:00",
+      "to": "2026-12-21T12:48:23+08:00",
+      "delta": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "robots-frames5": {
+      "from": "2026-12-21T12:48:24+08:00",
+      "to": "2026-12-21T12:49:57+08:00",
+      "delta": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "robots-dl4": {
+      "from": "2026-12-21T12:49:58+08:00",
+      "to": "2026-12-21T12:50:30+08:00",
+      "delta": [
+        0,
+        0
+      ]
+    },
+    "robots-dl4-repeat": {
+      "from": "2026-12-21T12:50:39+08:00",
+      "to": "2026-12-21T12:51:06+08:00",
+      "delta": [
+        0,
+        0
+      ]
+    },
+    "robots-recovery": {
+      "from": "2026-12-21T12:51:11+08:00",
+      "to": "2026-12-21T12:52:15+08:00",
+      "delta": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "instrument": "gNB event counts including startup. RRC counts per interval use snapshots before/after each pair.",
+  "ue4_icmp": [
+    {
+      "bytes": 56,
+      "sent": 10,
+      "received": 10,
+      "rx_errors_delta": 8
+    },
+    {
+      "bytes": 256,
+      "sent": 10,
+      "received": 10,
+      "rx_errors_delta": 9
+    },
+    {
+      "bytes": 1200,
+      "sent": 10,
+      "received": 10,
+      "rx_errors_delta": 8
+    }
+  ],
+  "snapshot_order": [
+    "after re-establishment",
+    "request release after UL failure",
+    "Received RRCSetupComplete",
+    "Send RRC Release"
+  ],
+  "IMS_before_local": [
+    [
+      "12:20:24.587",
+      "12:21:28.581",
+      "12:21:44.787"
+    ],
+    [
+      "12:27:09.016",
+      "12:28:13.006",
+      "12:28:29.426"
+    ],
+    [
+      "12:29:30.877",
+      "12:30:34.872",
+      "12:30:51.096"
+    ]
+  ],
+  "IMS_order": [
+    "first rejected request",
+    "fifth rejected request",
+    "service request"
+  ],
+  "IMS_since_reboot": 0,
+  "config": [
+    "min_rxtxtime = 8;",
+    "  uess_agg_levels = [0, 0, 0, 4, 0];",
+    "  pusch_TargetSNRx10          = 160;",
+    "  pucch_TargetSNRx10          = 200;",
+    "  min_grant_prb = 3;",
+    "  pusch_FailureThres          = 1000;",
+    "  ulsch_max_frame_inactivity  = 1;",
+    "  ul_min_mcs = 6;",
+    "  ul_max_mcs = 18;"
+  ]
+}

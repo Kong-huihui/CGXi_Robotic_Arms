@@ -1,0 +1,95 @@
+--- a/openair1/SCHED_NR/nr_prach_procedures.c
++++ b/openair1/SCHED_NR/nr_prach_procedures.c
+@@ -13,6 +13,38 @@
+ #include "common/utils/LOG/log.h"
+ #include "assertions.h"
+ #include <time.h>
++#include <stdatomic.h>
++#include <stdbool.h>
++
++enum { PRACH_RX_DIAG_WINDOW_MS = 30000, PRACH_RX_DIAG_MAX_RECORDS = 8192 };
++
++/* Process-wide diagnostic for the isolated build. A frame number wraps during a cold
++ * attach, so bound the observation by monotonic time and a record budget. */
++static bool prach_rx_diag_take(long long *elapsed_ms, unsigned *sequence)
++{
++  static atomic_llong start_ms = -1;
++  static atomic_uint records = 0;
++  if (atomic_load_explicit(&records, memory_order_relaxed) >= PRACH_RX_DIAG_MAX_RECORDS)
++    return false;
++
++  struct timespec now;
++  if (clock_gettime(CLOCK_MONOTONIC, &now) != 0)
++    return false;
++
++  const long long now_ms = (long long)now.tv_sec * 1000 + now.tv_nsec / 1000000;
++  long long first_ms = atomic_load_explicit(&start_ms, memory_order_relaxed);
++  if (first_ms < 0
++      && atomic_compare_exchange_strong_explicit(&start_ms, &first_ms, now_ms, memory_order_relaxed, memory_order_relaxed))
++    first_ms = now_ms;
++
++  *elapsed_ms = now_ms - first_ms;
++  if (*elapsed_ms < 0 || *elapsed_ms >= PRACH_RX_DIAG_WINDOW_MS)
++    return false;
++
++  const unsigned previous = atomic_fetch_add_explicit(&records, 1, memory_order_relaxed);
++  *sequence = previous + 1;
++  return previous < PRACH_RX_DIAG_MAX_RECORDS;
++}
+ 
+ int get_nr_prach_duration(uint8_t prach_format)
+ {
+@@ -49,6 +81,14 @@
+           res.max_preamble_energy % 10,
+           res.max_preamble_delay,
+           gNB->prach_energy_counter);
++
++    long long diag_elapsed_ms;
++    unsigned diag_sequence;
++    const bool diag = prach_rx_diag_take(&diag_elapsed_ms, &diag_sequence);
++    const int diag_warmup = diag ? gNB->prach_energy_counter : 0;
++    const int diag_i0 = diag ? gNB->measurements.prach_I0 : 0;
++    const int diag_threshold = diag ? gNB->prach_thres : 0;
++    const int diag_indications_before = diag ? rach_ind->number_of_pdus : 0;
+ 
+     if ((gNB->prach_energy_counter == NUM_PRACH_RX_FOR_NOISE_ESTIMATE)
+         && (res.max_preamble_energy > gNB->measurements.prach_I0 + gNB->prach_thres)
+@@ -88,6 +128,38 @@
+               {.preamble_index = res.max_preamble, .timing_advance = res.max_preamble_delay, .preamble_pwr = 0xffffffff}}};
+       rach_ind->number_of_pdus++;
+     }
++    if (diag) {
++      const bool accepted = rach_ind->number_of_pdus > diag_indications_before;
++      const char *result;
++      if (accepted)
++        result = "accepted";
++      else if (diag_warmup != NUM_PRACH_RX_FOR_NOISE_ESTIMATE)
++        result = "warming";
++      else if (res.max_preamble_energy <= diag_i0 + diag_threshold)
++        result = "below_threshold";
++      else
++        result = "indication_full";
++
++      LOG_A(NR_PHY,
++            "OAI_PRACH_RX_OBS seq=%u elapsed_ms=%lld frame=%d slot=%d occasion=%d symbol=%u freq=%u "
++            "preamble=%d energy_x10=%d i0_x10=%d threshold_x10=%d delay=%d warmup=%d/%d indications=%d result=%s\n",
++            diag_sequence,
++            diag_elapsed_ms,
++            frame,
++            slot,
++            prach_oc,
++            prachStartSymbol,
++            (unsigned)prach_pdu->num_ra,
++            res.max_preamble,
++            res.max_preamble_energy,
++            diag_i0,
++            diag_threshold,
++            res.max_preamble_delay,
++            diag_warmup,
++            NUM_PRACH_RX_FOR_NOISE_ESTIMATE,
++            diag_indications_before,
++            result);
++    }
+     gNB->measurements.prach_I0 = ((gNB->measurements.prach_I0 * 900) >> 10) + ((res.max_preamble_energy * 124) >> 10);
+     if (frame == 0)
+       LOG_I(PHY, "prach_I0 = %d.%d dB\n", gNB->measurements.prach_I0 / 10, gNB->measurements.prach_I0 % 10);

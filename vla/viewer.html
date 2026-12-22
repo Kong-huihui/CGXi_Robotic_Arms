@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CGXi · 毛绒玩偶交接</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5f2;color:#18292e;font:15px/1.55 "Noto Sans CJK SC",system-ui,sans-serif}main{max-width:1140px;margin:auto;padding:30px 24px 52px}
+header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header{font-size:12px;font-weight:700;letter-spacing:2px;color:#146d68;border-bottom:1px solid #cad6d4;padding-bottom:11px}
+h1{font-size:30px;letter-spacing:-.6px;margin:18px 0 4px}h2{font-size:16px;margin:0 0 8px}p{margin:5px 0 18px;color:#536668}
+article{background:#fff;border:1px solid #d9e0dd;border-radius:14px;padding:18px;margin:9px 0}
+select,button{padding:8px 12px;font:inherit;border:1px solid #cad6d4;border-radius:8px;background:#fff;color:inherit;cursor:pointer}
+button{background:#11665f;color:white;min-width:82px}button:hover{background:#0b4943}nav{margin-bottom:4px}.badge{background:#e2f3ed;color:#11665f;border-radius:6px;font-weight:600;padding:5px 11px}
+.video-label{display:grid;grid-template-columns:repeat(3,1fr);font-size:13px;color:#55686c;text-align:center;margin:10px 0 6px}
+video{width:100%;border-radius:8px;display:block;background:#e4ebe7;aspect-ratio:4.8}input{min-width:90px;flex:1;accent-color:#137268;cursor:pointer}
+.bar{display:flex;align-items:center;gap:14px;margin:12px 0 4px;font-variant-numeric:tabular-nums}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.num{font-family:ui-monospace,monospace;font-size:17px;font-weight:600}.stats{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #dde4df;margin-top:16px;padding-top:12px;gap:10px}
+small,article p{color:#68777a;font-size:13px}article p{margin:4px 0 0}
+#loss svg{max-height:200px}svg{width:100%;display:block;font:12px system-ui,sans-serif}
+table{border-collapse:collapse;width:100%;text-align:right;font-variant-numeric:tabular-nums}td,th{padding:8px;border-bottom:1px solid #e6ebe7}th{font-size:12px;color:#627579}td:first-child,th:first-child{text-align:left}b{color:#146d68}
+@media(max-width:760px){main{padding:16px 10px}.grid{display:block}.stats{grid-template-columns:1fr 1fr}h1{font-size:22px}article{padding:12px}.bar{gap:8px}.num{font-size:14px}}
+</style>
+<main>
+<header><span>CGXi &nbsp; / &nbsp; DUAL G6</span><span>ISAAC SIM &nbsp; · &nbsp; 20 Hz</span></header>
+<h1>双臂交接毛绒玩偶</h1>
+<p id="instruction"></p>
+<article>
+<nav><div class="row"><select id="ep" aria-label="选择示范"></select><span id="phase" class="badge"></span></div><small>专家示范录像 &nbsp; · &nbsp; 夹持设定 20%</small></nav>
+<div class="video-label"><span>顶部横杆</span><span>左腕</span><span>右腕</span></div>
+<video id="movie" muted playsinline preload="auto"></video>
+<div class="bar"><button id="toggle">播放</button><input type="range" min="0" max="539" value="0" id="time" aria-label="采样帧"><span id="stamp" class="num"></span>
+<select id="rate" aria-label="速度"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select></div>
+<div class="stats" id="stats"></div>
+</article>
+<div class="grid"><article><h2>玩偶运动轨迹</h2><div id="paths"></div><p>水平轴为台面 X，纵轴为抬升高度。灰线为其余 19 条示范。</p></article>
+<article><h2>夹爪开度 &nbsp; <span style="color:#08776d">● 左臂</span> &nbsp; <span style="color:#cb6825">● 右臂</span></h2><div id="grips"></div><p>按仿真时间同步显示实际开度，纵轴单位为毫米。</p></article></div>
+<article id="runs" hidden>
+<div class="row"><h2>独立仿真测试</h2><small id="counts"></small></div>
+<table><thead><tr><th>留出起点</th><th>TinyVLA</th><th>终点误差 mm</th><th>初始画面拟合</th><th>终点误差 mm</th></tr></thead><tbody id="exec"></tbody></table>
+<p>两种方法均使用同一批 16 条训练示范。TinyVLA 每秒看一次三路相机，初始画面拟合只看起步前的顶视图。成功要求提起、双臂交接、右臂单独搬运、松爪且直立落在目标 5 mm 以内。提前停止的误差按停止位置计算。</p>
+</article>
+<article><div class="row"><h2>模型离线验证</h2><small>16 条训练 · 4 条留出 · 关节和夹爪分开统计</small></div>
+<table><thead><tr><th>预测时距</th><th>关节误差 °</th><th>保持姿态 °</th><th>开度误差 mm</th><th>保持开度 mm</th></tr></thead><tbody id="scores"></tbody></table>
+<p>数值为预测目标与专家指令的平均绝对误差。上方视频由规划器执行，不能用它估计模型的自主抓取成功率。</p></article>
+<article><h2>训练损失</h2><div id="loss"></div><p id="lossnote"></p></article>
+</main>
+<script>
+const data=/*DATA*/null;
+const $=id=>document.getElementById(id), v=$('movie'), list=data.episodes;
+const cn={Approach:'接近',Lower:'下降','Left grip':'左臂夹紧',Lift:'提起',Meet:'会合','Right grip':'右臂夹紧',Transfer:'交接',Carry:'搬运',Place:'放下',Release:'松开',Retreat:'退回',Done:'完成'};
+const pad=i=>String(i).padStart(2,'0');
+let item;
+$('instruction').textContent=data.instruction;
+for(const e of list) $('ep').add(new Option('示范 '+pad(e.id+1)+' / '+(e.split==='train'?'训练':'验证'),e.id));
+function graph(lines,ymax,id,xmin,xmax,labels){
+ let s='<svg viewBox="0 0 480 176">';
+ for(let i=0;i<=3;i++){
+  let y=144-i*42;
+  s+='<path stroke="#e6ebe7" d="M40 '+y+'H465"/><text x="33" y="'+(y+4)+'" text-anchor="end" fill="#68817b">'+Number((i*ymax/3).toFixed(2))+'</text>';
+ }
+ labels.forEach(x=>s+='<text fill="#68817b" x="'+(40+(x-xmin)*425/(xmax-xmin))+'" y="165" text-anchor="middle">'+x+'</text>');
+ for(let [xy,color,w] of lines){
+  let pts=xy.map(p=>[(40+(p[0]-xmin)*425/(xmax-xmin)).toFixed(1),(144-p[1]/ymax*126).toFixed(1)].join(',')).join(' ');
+  s+='<polyline fill="none" stroke-linejoin="round" stroke="'+color+'" stroke-width="'+w+'" points="'+pts+'"/>';
+ }
+ if(id==='paths') s+='<circle id="dot" fill="#f1b225" stroke="#433d2b" stroke-width="1.5" r="5"/>';
+ if(id==='grips') s+='<path id="cursor" stroke="#364d50" stroke-dasharray="3 2" d="M0 18V144"/>';
+ $(id).innerHTML=s+'</svg>';
+}
+function tick(){
+ let i=Math.min(539,Math.floor(v.currentTime*20+.001)),r=item.rows[i];
+ $('stamp').textContent=(i/20).toFixed(2)+' / 27 s';$('time').value=i;
+ const key=Object.keys(item.phases).filter(n=>+n<=i).pop();
+ $('phase').textContent=cn[item.phases[key]]||item.phases[key];
+ let stats=[['抬升高度',Math.max(0,r[2]).toFixed(1)+' mm'],['左 / 右开度',r[3].toFixed(1)+' / '+r[4].toFixed(1)+' mm'],['左 / 右单指均力',r[5].toFixed(1)+' / '+r[6].toFixed(1)+' N'],['最终落点误差',item.error.toFixed(2)+' mm']];
+ $('stats').innerHTML=stats.map(p=>'<div><small>'+p[0]+'</small><div class="num">'+p[1]+'</div></div>').join('');
+ $('dot').setAttribute('cx',40+(r[0]+200)*425/430);$('dot').setAttribute('cy',144-r[2]*126/150);
+ $('cursor').setAttribute('transform','translate('+(40+i*425/540)+',0)');
+}
+function select(){
+ item=list[+$('ep').value];
+ let lines=list.filter(e=>e!==item).map(e=>[e.rows.map(r=>[r[0],r[2]]),'#d8dedb',1.1]);
+ lines.push([item.rows.map(r=>[r[0],r[2]]),'#08776d',2.8]);
+ graph(lines,150,'paths',-200,230,[-180,-90,0,90,180]);
+ graph([3,4].map((j,k)=>[item.rows.map((r,i)=>[i/20,r[j]]),k?'#cb6825':'#08776d',2.5]),150,'grips',0,27,[0,5,10,15,20,25]);
+ v.pause();v.src='data/episode_'+pad(item.id)+'/views.mp4';v.playbackRate=+$('rate').value;tick();
+}
+$('ep').onchange=select;$('rate').onchange=()=>v.playbackRate=+$('rate').value;
+$('toggle').onclick=()=>v.paused?v.play():v.pause();
+$('time').oninput=e=>{v.currentTime=e.target.value/20;tick()};
+function animate(){tick();if(!v.paused)requestAnimationFrame(animate)}
+v.onplay=()=>{$('toggle').textContent='暂停';animate()};v.onpause=()=>{$('toggle').textContent='播放';tick()};v.onseeked=tick;
+const {episode:cnn,visual:base}=data.trials;
+if(cnn&&base){
+ $('runs').hidden=false;
+ const count=xs=>xs.filter(r=>r.success).length+'/'+xs.length;
+ $('counts').textContent='完成任务　TinyVLA '+count(cnn)+'　初始画面拟合 '+count(base);
+ function outcome(r){
+   if(r.success)return '<b>完成</b>';
+   if(!r.left_carry)return '未稳定提起';
+   if(!r.right_carry)return '未完成交接';
+   return '交接后未放好';
+ }
+ cnn.forEach((r,i)=>{
+    $('exec').innerHTML+='<tr><td>示范 '+pad(r.episode+1)+'</td><td>'+outcome(r)+'</td><td>'+r.final_error_mm.toFixed(2)+'</td><td>'+outcome(base[i])+'</td><td>'+base[i].final_error_mm.toFixed(2)+'</td></tr>';
+ });
+}
+for(let k of [1,10,20]){
+ let m=data.metrics.full[k],b=data.metrics.hold[k];
+ $('scores').innerHTML+='<tr><td>'+k*50+' ms</td><td><b>'+m.mae_deg.toFixed(3)+'</b></td><td>'+b.mae_deg.toFixed(3)+'</td><td><b>'+m.mae_mm.toFixed(3)+'</b></td><td>'+b.mae_mm.toFixed(3)+'</td></tr>';
+}
+const n=data.loss.length;
+graph([[data.loss.map((x,i)=>[i+1,x]),'#08776d',2]],Math.max(...data.loss)*1.05,'loss',1,n,[1,Math.ceil(n/2),n]);
+$('lossnote').textContent=n+' 轮训练，归一化 Smooth L1 损失从 '+data.loss[0].toFixed(4)+' 降到 '+data.loss[n-1].toFixed(4)+'。';
+select();
+</script>
+</html>

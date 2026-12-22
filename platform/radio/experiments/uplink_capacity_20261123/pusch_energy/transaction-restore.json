@@ -1,0 +1,16 @@
+{
+  "plan_sha256": "9f9ebd8ccfaf0f4aac4e7f2ff90ff534d05e2a8ccb370023801e279879036a64",
+  "candidate_main_sha256": "2910025cddd22730f58ff88e587890431d9bca48bd9355e0e90397b94a6c9612",
+  "rf_started_by_switch": false,
+  "started_unix": 1795426210.9328828,
+  "status": "restored_RF_OFF",
+  "finished_unix": 1795426211.1116261,
+  "verified_file_shas": {
+    "ran/build-dpdkrf/nr-softmodem": "6190e36c59956c472e56f4e9b9c7b01c0dd3bae3e7e0327cf8a4302f5c4e56d7",
+    "ran/openair1/PHY/NR_TRANSPORT/nr_ulsch_demodulation.c": "3d974a2147214cf620c9492177c802e6ab8e20f6ec79f3cc676c2de97e28485e",
+    "scripts/gnb_ul_outcome_diag.py": "5d985aface2338d6aebe035cfe091c6cf57b5cc8d0f3a4e6eaa2208117319d1a",
+    "scripts/verify_gnb_rx_burst.py": "99d0b1ff9d7c9c9eae88d91567a2d02f3cbea44cbbe6b608d565868ccd54aa1a",
+    "scripts/ul_mcs_table_guard.py": "9ab8cc8a204dc2e5d3d49676897f3ea2d30aa8f1ee2fa784232e5b9e879356ef",
+    "candidates/rlc-poll-highest-v2-ul-dci-budget01/state.json": "9b70c2105af5d7549d90fcb9f2ddc039a091abdf2694f7d11e854c7bd41d395c"
+  }
+}

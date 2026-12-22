@@ -1,0 +1,553 @@
+{
+  "scope": "Startup overflow fix; zero motor commands. Not full robot or long-term acceptance.",
+  "previous_failure_case": "demo_1119_210025_1366_s",
+  "profile": "sync4_headroom",
+  "profile_sha256": "1897951d01323e56eb62afb6a76c716809b1ff7f31ef9e9e8d6554cbf647bb0d",
+  "ue_main_sha256": "9ecef4a8b5270c5cc242cbd660aa76df5aeffb31296fcdddf6b8cadb6b4d50be",
+  "install_plan_sha256": "83a7226a42020099e9ee662793df4aad1c9a00fc2d926108b49edc21c501a2c6",
+  "sync_log_checks": {
+    "so101_headroom15": {
+      "log_sha256": "8c9af1f4576ff1149b21a7d4107378329ced6fa21e475810ac304a63e2d075ad",
+      "state_verified": true,
+      "errors": [],
+      "mode": "sync-private-copy-headroom-x4-business-rx1",
+      "operations": [
+        {
+          "requested_gain": 4,
+          "gain": 4,
+          "samples": 2457600,
+          "clipped_components": 0,
+          "components": 4915200,
+          "input_rx_shift": 1,
+          "effective_shift": 3,
+          "peak_input": 1056,
+          "peak_output": 4224,
+          "antenna": 0,
+          "gscn": 0
+        },
+        {
+          "requested_gain": 4,
+          "gain": 2,
+          "samples": 2457600,
+          "clipped_components": 0,
+          "components": 4915200,
+          "input_rx_shift": 1,
+          "effective_shift": 2,
+          "peak_input": 9106,
+          "peak_output": 18212,
+          "antenna": 0,
+          "gscn": 0
+        },
+        {
+          "requested_gain": 4,
+          "gain": 4,
+          "samples": 2457600,
+          "clipped_components": 0,
+          "components": 4915200,
+          "input_rx_shift": 1,
+          "effective_shift": 3,
+          "peak_input": 2676,
+          "peak_output": 10704,
+          "antenna": 0,
+          "gscn": 0
+        },
+        {
+          "requested_gain": 4,
+          "gain": 4,
+          "samples": 2457600,
+          "clipped_components": 0,
+          "components": 4915200,
+          "input_rx_shift": 1,
+          "effective_shift": 3,
+          "peak_input": 828,
+          "peak_output": 3312,
+          "antenna": 0,
+          "gscn": 0
+        },
+        {
+          "requested_gain": 4,
+          "gain": 4,
+          "samples": 2457600,
+          "clipped_components": 0,
+          "components": 4915200,
+          "input_rx_shift": 1,
+          "effective_shift": 3,
+          "peak_input": 8190,
+          "peak_output": 32760,
+          "antenna": 0,
+          "gscn": 0
+        },
+        {
+          "requested_gain": 4,
+          "gain": 4,
+          "samples": 2457600,
+          "clipped_components": 0,
+          "components": 4915200,
+          "input_rx_shift": 1,
+          "effective_shift": 3,
+          "peak_input": 822,
+          "peak_output": 3288,
+          "antenna": 0,
+          "gscn": 0
+        },
+        {
+          "requested_gain": 4,
+          "gain": 4,
+          "samples": 2457600,
+          "clipped_components": 0,
+          "components": 4915200,
+          "input_rx_shift": 1,
+          "effective_shift": 3,
+          "peak_input": 1112,
+          "peak_output": 4448,
+          "antenna": 0,
+          "gscn": 0
+        },
+        {
+          "requested_gain": 4,
+          "gain": 4,
+          "samples": 2457600,
+          "clipped_components": 0,
+          "components": 4915200,
+          "input_rx_shift": 1,
+          "effective_shift": 3,
+          "peak_input": 1758,
+          "peak_output": 7032,
+          "antenna": 0,
+          "gscn": 0
+        },
+        {
+          "requested_gain": 4,
+          "gain": 4,
+          "samples": 2457600,
+          "clipped_components": 0,
+          "components": 4915200,
+          "input_rx_shift": 1,
+          "effective_shift": 3,
+          "peak_input": 4144,
+          "peak_output": 16576,
+          "antenna": 0,
+          "gscn": 0
+        },
+        {
+          "requested_gain": 4,
+          "gain": 4,
+          "samples": 2457600,
+          "clipped_components": 0,
+          "components": 4915200,
+          "input_rx_shift": 1,
+          "effective_shift": 3,
+          "peak_input": 1976,
+          "peak_output": 7904,
+          "antenna": 0,
+          "gscn": 0
+        },
+        {
+          "requested_gain": 4,
+          "gain": 4,
+          "samples": 2457600,
+          "clipped_components": 0,
+          "components": 4915200,
+          "input_rx_shift": 1,
+          "effective_shift": 3,
+          "peak_input": 1398,
+          "peak_output": 5592,
+          "antenna": 0,
+          "gscn": 0
+        },
+        {
+          "requested_gain": 4,
+          "gain": 4,
+          "samples": 2457600,
+          "clipped_components": 0,
+          "components": 4915200,
+          "input_rx_shift": 1,
+          "effective_shift": 3,
+          "peak_input": 7604,
+          "peak_output": 30416,
+          "antenna": 0,
+          "gscn": 0
+        },
+        {
+          "requested_gain": 4,
+          "gain": 4,
+          "samples": 2457600,
+          "clipped_components": 0,
+          "components": 4915200,
+          "input_rx_shift": 1,
+          "effective_shift": 3,
+          "peak_input": 2044,
+          "peak_output": 8176,
+          "antenna": 0,
+          "gscn": 0
+        }
+      ],
+      "scope": "Observed integer scaling and clipping count; not RF SNR, CRC or connection proof"
+    },
+    "so101_headroom16": {
+      "log_sha256": "64542abf715c878b09a29deeebc275389d152c256ba7d80a2df318032e33bdd4",
+      "state_verified": true,
+      "errors": [],
+      "mode": "sync-private-copy-headroom-x4-business-rx1",
+      "operations": [
+        {
+          "requested_gain": 4,
+          "gain": 4,
+          "samples": 2457600,
+          "clipped_components": 0,
+          "components": 4915200,
+          "input_rx_shift": 1,
+          "effective_shift": 3,
+          "peak_input": 5226,
+          "peak_output": 20904,
+          "antenna": 0,
+          "gscn": 0
+        },
+        {
+          "requested_gain": 4,
+          "gain": 4,
+          "samples": 2457600,
+          "clipped_components": 0,
+          "components": 4915200,
+          "input_rx_shift": 1,
+          "effective_shift": 3,
+          "peak_input": 1308,
+          "peak_output": 5232,
+          "antenna": 0,
+          "gscn": 0
+        },
+        {
+          "requested_gain": 4,
+          "gain": 4,
+          "samples": 2457600,
+          "clipped_components": 0,
+          "components": 4915200,
+          "input_rx_shift": 1,
+          "effective_shift": 3,
+          "peak_input": 2490,
+          "peak_output": 9960,
+          "antenna": 0,
+          "gscn": 0
+        },
+        {
+          "requested_gain": 4,
+          "gain": 4,
+          "samples": 2457600,
+          "clipped_components": 0,
+          "components": 4915200,
+          "input_rx_shift": 1,
+          "effective_shift": 3,
+          "peak_input": 2844,
+          "peak_output": 11376,
+          "antenna": 0,
+          "gscn": 0
+        },
+        {
+          "requested_gain": 4,
+          "gain": 4,
+          "samples": 2457600,
+          "clipped_components": 0,
+          "components": 4915200,
+          "input_rx_shift": 1,
+          "effective_shift": 3,
+          "peak_input": 770,
+          "peak_output": 3080,
+          "antenna": 0,
+          "gscn": 0
+        },
+        {
+          "requested_gain": 4,
+          "gain": 2,
+          "samples": 2457600,
+          "clipped_components": 0,
+          "components": 4915200,
+          "input_rx_shift": 1,
+          "effective_shift": 2,
+          "peak_input": 9654,
+          "peak_output": 19308,
+          "antenna": 0,
+          "gscn": 0
+        },
+        {
+          "requested_gain": 4,
+          "gain": 4,
+          "samples": 2457600,
+          "clipped_components": 0,
+          "components": 4915200,
+          "input_rx_shift": 1,
+          "effective_shift": 3,
+          "peak_input": 816,
+          "peak_output": 3264,
+          "antenna": 0,
+          "gscn": 0
+        },
+        {
+          "requested_gain": 4,
+          "gain": 4,
+          "samples": 2457600,
+          "clipped_components": 0,
+          "components": 4915200,
+          "input_rx_shift": 1,
+          "effective_shift": 3,
+          "peak_input": 1766,
+          "peak_output": 7064,
+          "antenna": 0,
+          "gscn": 0
+        },
+        {
+          "requested_gain": 4,
+          "gain": 2,
+          "samples": 2457600,
+          "clipped_components": 0,
+          "components": 4915200,
+          "input_rx_shift": 1,
+          "effective_shift": 2,
+          "peak_input": 9626,
+          "peak_output": 19252,
+          "antenna": 0,
+          "gscn": 0
+        },
+        {
+          "requested_gain": 4,
+          "gain": 2,
+          "samples": 2457600,
+          "clipped_components": 0,
+          "components": 4915200,
+          "input_rx_shift": 1,
+          "effective_shift": 2,
+          "peak_input": 8528,
+          "peak_output": 17056,
+          "antenna": 0,
+          "gscn": 0
+        },
+        {
+          "requested_gain": 4,
+          "gain": 2,
+          "samples": 2457600,
+          "clipped_components": 0,
+          "components": 4915200,
+          "input_rx_shift": 1,
+          "effective_shift": 2,
+          "peak_input": 9744,
+          "peak_output": 19488,
+          "antenna": 0,
+          "gscn": 0
+        },
+        {
+          "requested_gain": 4,
+          "gain": 4,
+          "samples": 2457600,
+          "clipped_components": 0,
+          "components": 4915200,
+          "input_rx_shift": 1,
+          "effective_shift": 3,
+          "peak_input": 860,
+          "peak_output": 3440,
+          "antenna": 0,
+          "gscn": 0
+        },
+        {
+          "requested_gain": 4,
+          "gain": 4,
+          "samples": 2457600,
+          "clipped_components": 0,
+          "components": 4915200,
+          "input_rx_shift": 1,
+          "effective_shift": 3,
+          "peak_input": 732,
+          "peak_output": 2928,
+          "antenna": 0,
+          "gscn": 0
+        },
+        {
+          "requested_gain": 4,
+          "gain": 2,
+          "samples": 2457600,
+          "clipped_components": 0,
+          "components": 4915200,
+          "input_rx_shift": 1,
+          "effective_shift": 2,
+          "peak_input": 10056,
+          "peak_output": 20112,
+          "antenna": 0,
+          "gscn": 0
+        },
+        {
+          "requested_gain": 4,
+          "gain": 4,
+          "samples": 2457600,
+          "clipped_components": 0,
+          "components": 4915200,
+          "input_rx_shift": 1,
+          "effective_shift": 3,
+          "peak_input": 1042,
+          "peak_output": 4168,
+          "antenna": 0,
+          "gscn": 0
+        },
+        {
+          "requested_gain": 4,
+          "gain": 2,
+          "samples": 2457600,
+          "clipped_components": 0,
+          "components": 4915200,
+          "input_rx_shift": 1,
+          "effective_shift": 2,
+          "peak_input": 9108,
+          "peak_output": 18216,
+          "antenna": 0,
+          "gscn": 0
+        },
+        {
+          "requested_gain": 4,
+          "gain": 4,
+          "samples": 2457600,
+          "clipped_components": 0,
+          "components": 4915200,
+          "input_rx_shift": 1,
+          "effective_shift": 3,
+          "peak_input": 1036,
+          "peak_output": 4144,
+          "antenna": 0,
+          "gscn": 0
+        },
+        {
+          "requested_gain": 4,
+          "gain": 4,
+          "samples": 2457600,
+          "clipped_components": 0,
+          "components": 4915200,
+          "input_rx_shift": 1,
+          "effective_shift": 3,
+          "peak_input": 5062,
+          "peak_output": 20248,
+          "antenna": 0,
+          "gscn": 0
+        }
+      ],
+      "scope": "Observed integer scaling and clipping count; not RF SNR, CRC or connection proof"
+    }
+  },
+  "runs": {
+    "so101_headroom15": {
+      "entry_host": "UE",
+      "case": "so101_headroom15",
+      "status": "complete",
+      "selection": {
+        "checkpoint": "080000",
+        "model_id": "cdc1c9b6a6e4b68b4c48659f655f4f0a6cd3a20960ba1b6b63c3e939f75acf42",
+        "action_steps": 25
+      },
+      "controller": {
+        "status": "complete",
+        "error": "",
+        "mode": "replay",
+        "completed_steps": 31,
+        "started_monotonic_ns": 682519738393273,
+        "finished_monotonic_ns": 682522007143020,
+        "elapsed_seconds": 2.268749747,
+        "requests": 2,
+        "responses": 2,
+        "model_id": "cdc1c9b6a6e4b68b4c48659f655f4f0a6cd3a20960ba1b6b63c3e939f75acf42",
+        "motor_commands_sent": 0,
+        "note": "Replay/shadow are not grasp-success tests. Torque is NOT automatically disabled on disconnect."
+      },
+      "response_statistics": {
+        "count": 2,
+        "mean_ms": 407.6933975,
+        "p95_nearest_rank_ms": 462.423677,
+        "max_ms": 462.423677,
+        "failed_requests": 0
+      },
+      "cleanup": {
+        "ue": "stopped",
+        "gnb": "stopped"
+      },
+      "application_git": {
+        "gnb": "9e0d606d55186aa1c8ac790b66fc5f19cded7c53",
+        "ue": "9e0d606d55186aa1c8ac790b66fc5f19cded7c53"
+      },
+      "management_packets": {
+        "gnb": 0,
+        "ue": 0
+      },
+      "serial_port_opened": false,
+      "windows_pc_required_for_controller": false,
+      "completed_unix": 1795093796.8084886
+    },
+    "so101_headroom16": {
+      "entry_host": "UE",
+      "case": "so101_headroom16",
+      "status": "failed",
+      "selection": {
+        "checkpoint": "080000",
+        "model_id": "cdc1c9b6a6e4b68b4c48659f655f4f0a6cd3a20960ba1b6b63c3e939f75acf42",
+        "action_steps": 25
+      },
+      "controller": {
+        "status": "failed",
+        "error": "TimeoutError: timed out",
+        "mode": "shadow",
+        "completed_steps": 125,
+        "started_monotonic_ns": 682619415449560,
+        "finished_monotonic_ns": 682628345661353,
+        "elapsed_seconds": 8.930211793,
+        "requests": 6,
+        "responses": 5,
+        "model_id": "cdc1c9b6a6e4b68b4c48659f655f4f0a6cd3a20960ba1b6b63c3e939f75acf42",
+        "motor_commands_sent": 0,
+        "note": "Replay/shadow are not grasp-success tests. Torque is NOT automatically disabled on disconnect."
+      },
+      "execution_readiness": false,
+      "response_statistics": null,
+      "cleanup": {
+        "ue": "stopped",
+        "gnb": "stopped"
+      },
+      "application_git": null,
+      "management_packets": {
+        "gnb": 0,
+        "ue": 0
+      },
+      "windows_pc_required_for_controller": false,
+      "completed_unix": 1795093902.268962,
+      "exit_code": 1
+    }
+  },
+  "live_downshift_observed": true,
+  "no_new_physical_trial": true,
+  "response_timeout_ms": 500,
+  "real_action_gap_ms": 250,
+  "shadow_diagnostic": {
+    "completed_responses": 5,
+    "e2e_ms": [
+      497.344396,
+      473.198224,
+      486.754518,
+      492.693015,
+      463.631904
+    ],
+    "model_inferences": 6,
+    "inference_ms": [
+      53.903663,
+      53.777427,
+      52.40307,
+      53.863892,
+      54.056768,
+      53.688261
+    ],
+    "decode_ms": [
+      13.887484,
+      16.177303,
+      27.821713,
+      28.85045,
+      15.132438,
+      30.024667
+    ],
+    "radio_guard_trips": {
+      "gnb": null,
+      "ue": null
+    },
+    "scope": "Sixth request inferred by gNB but not received before UE 500ms deadline. No guard trip; exact latency cause not established."
+  }
+}

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 umask 077
-R=/home/operator/CGxi
+R=/home/ysy/CGxi
 cd "$R"
 tag=c6_nailong_20261218_4ep
 ds=$R/datasets/c6_nailong_20261218/gr00t

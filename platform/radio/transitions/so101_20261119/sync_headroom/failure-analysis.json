@@ -1,0 +1,20 @@
+{
+  "case": "demo_1119_210025_1366_s",
+  "stage": "radio_start_verification_before_application",
+  "radio_log_sha256": "fd7f141311c360f3d7bff9aed174797560362d85625c88f22205babd7aa057c5",
+  "sync_operations": [
+    "DPDKRF_UE_SYNC_IQ_GAIN gain=4 samples=2457600 clipped_components=1799 components=4915200 input_rx_shift=1 effective_shift=3 peak_input=13468 peak_output=32768 antenna=0 gscn=0",
+    "DPDKRF_UE_SYNC_IQ_GAIN gain=4 samples=2457600 clipped_components=0 components=4915200 input_rx_shift=1 effective_shift=3 peak_input=614 peak_output=2456 antenna=0 gscn=0",
+    "DPDKRF_UE_SYNC_IQ_GAIN gain=4 samples=2457600 clipped_components=0 components=4915200 input_rx_shift=1 effective_shift=3 peak_input=790 peak_output=3160 antenna=0 gscn=0",
+    "DPDKRF_UE_SYNC_IQ_GAIN gain=4 samples=2457600 clipped_components=0 components=4915200 input_rx_shift=1 effective_shift=3 peak_input=612 peak_output=2448 antenna=0 gscn=0",
+    "DPDKRF_UE_SYNC_IQ_GAIN gain=4 samples=2457600 clipped_components=0 components=4915200 input_rx_shift=1 effective_shift=3 peak_input=718 peak_output=2872 antenna=0 gscn=0",
+    "DPDKRF_UE_SYNC_IQ_GAIN gain=4 samples=2457600 clipped_components=0 components=4915200 input_rx_shift=1 effective_shift=3 peak_input=1022 peak_output=4088 antenna=0 gscn=0",
+    "DPDKRF_UE_SYNC_IQ_GAIN gain=4 samples=2457600 clipped_components=0 components=4915200 input_rx_shift=1 effective_shift=3 peak_input=722 peak_output=2888 antenna=0 gscn=0",
+    "DPDKRF_UE_SYNC_IQ_GAIN gain=4 samples=2457600 clipped_components=0 components=4915200 input_rx_shift=1 effective_shift=3 peak_input=566 peak_output=2264 antenna=0 gscn=0",
+    "DPDKRF_UE_SYNC_IQ_GAIN gain=4 samples=2457600 clipped_components=0 components=4915200 input_rx_shift=1 effective_shift=3 peak_input=604 peak_output=2416 antenna=0 gscn=0"
+  ],
+  "first_peak_input": 13468,
+  "first_clipped_components": 1799,
+  "model_or_robot_launched": false,
+  "action": "common headroom-limited gain per private sync buffer; preserve strict clipping gate"
+}

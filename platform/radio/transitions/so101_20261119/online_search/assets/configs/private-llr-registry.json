@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "mode": "private-post-crc-rv0-llr-v1",
+  "files": {
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/nr-uesoftmodem": "5199439e09ed58c4097b56d35722c3c56c80fb358e8c7100605271da0fd4391d",
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/openair1/PHY/NR_UE_TRANSPORT/nr_dlsch_decoding.c": "4da3d0604e82c53ea1e14552642f9fd810f1e66b69d69f37935eb8388bab4e50",
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/common/utils/nr/nr_private_llr_capture.h": "3f38666947b2e8bec277423ebc5c644cf94efdbbc823dc1c108d28b13c763ab3",
+    "/home/kong/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/libldpc.so": "1d44cd37714273e53a18428654c776df945536c8ccf40e6f91f1656223a53af5",
+    "/home/kong/fix_oran/hardware_migration_20261113/driver-source/dpdkrf_v4/linux_drv/OAI_IF/libdpdkrf.so": "60ecf2e1cefe87bc0af03d35c4c4ea386c5c6688798742f0dcabc895a11f2d60"
+  }
+}

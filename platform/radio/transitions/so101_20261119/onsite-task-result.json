@@ -1,0 +1,16 @@
+{
+  "case": "so101_execute07",
+  "status": "partial_actions_full_task_unsuccessful",
+  "recorded_at": "2026-11-19T20:11:10.760307+08:00",
+  "source": "Operator report in this conversation after the single authorized30-second test",
+  "operator_statement": "只完成了部分动作，抓到了黄色的胶带，但是没有成功放到上面，我已经复位了",
+  "yellow_tape_grasped": true,
+  "stacked_on_blue_tape": false,
+  "full_task_success": false,
+  "final_gripper_closure": "not_reported",
+  "scene_reset": "operator_reports_already_reset",
+  "automatic_standby_executed": false,
+  "additional_robot_motion_authorized": false,
+  "failure_cause": "undetermined; do not infer from motor commands or from a different shadow run",
+  "scope": "One operator-observed partial trial; not a success-rate estimate. Reset is separate human assistance, not autonomous policy performance."
+}

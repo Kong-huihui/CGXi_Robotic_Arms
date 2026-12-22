@@ -1,0 +1,561 @@
+{
+  "schema": 1,
+  "operation": "/home/yuzhuo/fix_oran/hardware_migration_20261113/private/ulcap_pusch_energy_20261123",
+  "status": "isolated_built_not_installed",
+  "active_main_sha256": "6190e36c59956c472e56f4e9b9c7b01c0dd3bae3e7e0327cf8a4302f5c4e56d7",
+  "source_before_sha256": "3d974a2147214cf620c9492177c802e6ab8e20f6ec79f3cc676c2de97e28485e",
+  "patch_sha256": "20c6e67634e487ead7ac77bd2f39190ba303e02d8f18f783c833b7a07b7ad7d1",
+  "l2_archive_sha256": "ef0e65b77399a2936ad8090cbcfae462b28ea3a5706a7c3de96f1e38327c6de4",
+  "rf_started": false,
+  "production_files_replaced": false,
+  "started_unix": 1795416120.2222989,
+  "commands": [
+    {
+      "label": "ninja-commands",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "label": "baseline-link",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "label": "apply-reviewed-patch",
+      "exit": 0,
+      "stdout": "patching file /home/yuzhuo/fix_oran/hardware_migration_20261113/private/ulcap_pusch_energy_20261123/stage/nr_ulsch_demodulation.c (read from /home/yuzhuo/fix_oran/hardware_migration_20261113/ran/openair1/PHY/NR_TRANSPORT/nr_ulsch_demodulation.c)\n",
+      "stderr": ""
+    },
+    {
+      "label": "candidate-compile",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "label": "archive-member-order-before",
+      "exit": 0,
+      "stdout": "byte_array.c.o\nbyte_array_producer.c.o\nseq_arr.c.o\nhashtable.c.o\nobj_hashtable.c.o\nspsc_q.c.o\nnr_init.c.o\nnr_parms.c.o\nnr_modulation.c.o\nnr_prs.c.o\nnr_pss.c.o\nnr_sss.c.o\nnr_pbch.c.o\nnr_dci.c.o\nnr_dci_tools.c.o\nnr_dlsch.c.o\nnr_dlsch_coding.c.o\nnr_ulsch_decoding.c.o\nnr_ulsch.c.o\nnr_sch_dmrs.c.o\nnr_prach.c.o\nnr_ulsch_demodulation.c.o\nul_ref_seq_nr.c.o\nnr_dmrs_rx.c.o\nnr_gen_mod_table.c.o\ndmrs_nr.c.o\nptrs_nr.c.o\nnr_ul_channel_estimation.c.o\nnr_freq_equalization.c.o\nnr_measurements_gNB.c.o\nfile_output.c.o\nlog2_approx.c.o\ncdot_prod.c.o\nsignal_energy.c.o\ndB_routines.c.o\nsqrt.c.o\noai_arith_operations.c.o\nnrLDPC_coding_interface_load.c.o\npucch_rx.c.o\nsrs_rx.c.o\nnr_uci_tools_common.c.o\n",
+      "stderr": ""
+    },
+    {
+      "label": "archive-replace-one-object",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "label": "archive-index",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "label": "archive-member-order-after",
+      "exit": 0,
+      "stdout": "byte_array.c.o\nbyte_array_producer.c.o\nseq_arr.c.o\nhashtable.c.o\nobj_hashtable.c.o\nspsc_q.c.o\nnr_init.c.o\nnr_parms.c.o\nnr_modulation.c.o\nnr_prs.c.o\nnr_pss.c.o\nnr_sss.c.o\nnr_pbch.c.o\nnr_dci.c.o\nnr_dci_tools.c.o\nnr_dlsch.c.o\nnr_dlsch_coding.c.o\nnr_ulsch_decoding.c.o\nnr_ulsch.c.o\nnr_sch_dmrs.c.o\nnr_prach.c.o\nnr_ulsch_demodulation.c.o\nul_ref_seq_nr.c.o\nnr_dmrs_rx.c.o\nnr_gen_mod_table.c.o\ndmrs_nr.c.o\nptrs_nr.c.o\nnr_ul_channel_estimation.c.o\nnr_freq_equalization.c.o\nnr_measurements_gNB.c.o\nfile_output.c.o\nlog2_approx.c.o\ncdot_prod.c.o\nsignal_energy.c.o\ndB_routines.c.o\nsqrt.c.o\noai_arith_operations.c.o\nnrLDPC_coding_interface_load.c.o\npucch_rx.c.o\nsrs_rx.c.o\nnr_uci_tools_common.c.o\n",
+      "stderr": ""
+    },
+    {
+      "label": "candidate-link",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "label": "candidate-dependencies",
+      "exit": 0,
+      "stdout": "\tlinux-vdso.so.1 (0x00007ffc8251a000)\n\tlibsctp.so.1 => /usr/lib/x86_64-linux-gnu/libsctp.so.1 (0x00007065e01f4000)\n\tlibz.so.1 => /usr/lib/x86_64-linux-gnu/libz.so.1 (0x00007065e01d8000)\n\tlibcrypto.so.3 => /usr/lib/x86_64-linux-gnu/libcrypto.so.3 (0x00007065dd000000)\n\tlibstdc++.so.6 => /usr/lib/x86_64-linux-gnu/libstdc++.so.6 (0x00007065dcc00000)\n\tlibm.so.6 => /usr/lib/x86_64-linux-gnu/libm.so.6 (0x00007065dd519000)\n\tlibgcc_s.so.1 => /usr/lib/x86_64-linux-gnu/libgcc_s.so.1 (0x00007065e01b6000)\n\tlibc.so.6 => /usr/lib/x86_64-linux-gnu/libc.so.6 (0x00007065dc800000)\n\t/lib64/ld-linux-x86-64.so.2 (0x00007065e0226000)\n",
+      "stderr": ""
+    }
+  ],
+  "baseline_link_sha256": "6190e36c59956c472e56f4e9b9c7b01c0dd3bae3e7e0327cf8a4302f5c4e56d7",
+  "source_candidate_sha256": "672858b633050ba5ee59d2ca212ed46d662ee98553fa33a84ffa216cbba368a0",
+  "candidate_main_sha256": "2910025cddd22730f58ff88e587890431d9bca48bd9355e0e90397b94a6c9612",
+  "candidate_object_sha256": "df615d095cf49fa7f0d2ef1985b3906bad45c2558b6bf8b041447784d5bd4c23",
+  "candidate_archive_sha256": "736d46e5e8ea27d475dc178a55303ea68f2f696c2d41329637401c95e30cc603",
+  "changed_archive_members": [
+    "nr_ulsch_demodulation.c.o"
+  ],
+  "candidate_path": "/home/yuzhuo/fix_oran/hardware_migration_20261113/private/ulcap_pusch_energy_20261123/stage/nr-softmodem",
+  "protected_inputs": {
+    "/home/yuzhuo/fix_oran/hardware_migration_20261113/private/gnb-dci-budget-20261119/stage/libL2_NR.a": {
+      "sha256": "ef0e65b77399a2936ad8090cbcfae462b28ea3a5706a7c3de96f1e38327c6de4",
+      "mtime_ns": 1795069187698630295,
+      "bytes": 4315796,
+      "mode": 384
+    },
+    "/home/yuzhuo/fix_oran/hardware_migration_20261113/private/ulcap_pusch_energy_20261123/same-symbol-fft-energy.patch": {
+      "sha256": "20c6e67634e487ead7ac77bd2f39190ba303e02d8f18f783c833b7a07b7ad7d1",
+      "mtime_ns": 1795416119621016350,
+      "bytes": 3018,
+      "mode": 420
+    },
+    "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/CMakeCache.txt": {
+      "sha256": "fbbdd684b861911265fcbace11779f6c6ef4e01c71510ab7bc66b183367a32f9",
+      "mtime_ns": 1794513572227473163,
+      "bytes": 51115,
+      "mode": 420
+    },
+    "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/CMakeFiles/PHY_NR.dir/openair1/PHY/NR_TRANSPORT/nr_ulsch_demodulation.c.o": {
+      "sha256": "0b38644e582e9e655ccdea491864fa046bae9301a26bcc452268c9604bd2c6df",
+      "mtime_ns": 1794513665234788945,
+      "bytes": 51080,
+      "mode": 420
+    },
+    "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/CMakeFiles/nr-softmodem.dir/common/utils/lte/prach_utils.c.o": {
+      "sha256": "689e29cc68a40e0540dd5a984fe53649d066ca3d0b2e0b23806d06f6785a8551",
+      "mtime_ns": 1794514077571112294,
+      "bytes": 19432,
+      "mode": 420
+    },
+    "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/CMakeFiles/nr-softmodem.dir/common/utils/lte/ue_power.c.o": {
+      "sha256": "428926624d9952d4f8f486c3e201f9a14f41c540c2d54850feb24ad2afc257f6",
+      "mtime_ns": 1794514075223034150,
+      "bytes": 4952,
+      "mode": 420
+    },
+    "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/CMakeFiles/nr-softmodem.dir/executables/nr-gnb.c.o": {
+      "sha256": "a73f0b611e06b85d9ae81c0e68d25f8ec80a59d8c215391e6123e28fabad0e85",
+      "mtime_ns": 1794514076530077640,
+      "bytes": 58672,
+      "mode": 420
+    },
+    "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/CMakeFiles/nr-softmodem.dir/executables/nr-ru.c.o": {
+      "sha256": "5de9ae20cf0a8dd57cd2fe6189f79ee3e5e9c6a732672bb14afed0dfe311702d",
+      "mtime_ns": 1794515717370132847,
+      "bytes": 157408,
+      "mode": 420
+    },
+    "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/CMakeFiles/nr-softmodem.dir/executables/nr-softmodem.c.o": {
+      "sha256": "654d63e75ee1556a0027f831b7672f7aa45b4363d8e531ea50eecbd8495f82d6",
+      "mtime_ns": 1794586581944908400,
+      "bytes": 48704,
+      "mode": 420
+    },
+    "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/CMakeFiles/nr-softmodem.dir/openair1/PHY/TOOLS/phy_scope_interface.c.o": {
+      "sha256": "d9cdef3d4dcc72bb1cad142bf44fb77a0103bb94af5b7690b159516319e51a9c",
+      "mtime_ns": 1794514079057161784,
+      "bytes": 5480,
+      "mode": 420
+    },
+    "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/CMakeFiles/nr-softmodem.dir/openair2/PHY_INTERFACE/queue_t.c.o": {
+      "sha256": "ebe7097c860db4702dd1bba0611d4efa261d497745f15df7bacfb56c9277cbd9",
+      "mtime_ns": 1794514077979125878,
+      "bytes": 15352,
+      "mode": 420
+    },
+    "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/build.ninja": {
+      "sha256": "46d5d7e64090f416580c0bfd69a5a00f491294ba6000bebec84c79804a95e3f7",
+      "mtime_ns": 1794562232449657939,
+      "bytes": 79688754,
+      "mode": 420
+    },
+    "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/common/utils/LOG/libLOG.a": {
+      "sha256": "bb17e8747505ff85c23b4aa1c059faac26752bce2cc99e07be14ff9702a9071b",
+      "mtime_ns": 1794513585975045193,
+      "bytes": 54660,
+      "mode": 420
+    },
+    "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/common/utils/T/libT.a": {
+      "sha256": "af7b1195ebbe4926be71d41e2bdb4ea95d68dcfd4ec950848bcbf42f1a8fe47f",
+      "mtime_ns": 1794513585997046108,
+      "bytes": 169674,
+      "mode": 420
+    },
+    "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/common/utils/actor/libactor.a": {
+      "sha256": "e9bb83bed58a48db9166d6acc07f4ac0bfe0191cc3a40952e203c22dd0c1dd1e",
+      "mtime_ns": 1794513585896041906,
+      "bytes": 18458,
+      "mode": 420
+    },
+    "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/common/utils/barrier/libbarrier.a": {
+      "sha256": "8e690a2e107bdb951c66180fd55729754b9ac104c764b69545ee919db8ee8600",
+      "mtime_ns": 1794513585775036871,
+      "bytes": 7916,
+      "mode": 420
+    },
+    "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/common/utils/libutils.a": {
+      "sha256": "a23c59c882fced6f38337ea17594ff86f496ea4c5d15639a4b4895a76cbdf409",
+      "mtime_ns": 1794513586029047440,
+      "bytes": 123982,
+      "mode": 420
+    },
+    "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/common/utils/nr/libnr_common.a": {
+      "sha256": "342d014e8a4259015802bf493f54173da97314f56a878a8798141a74df58d0a6",
+      "mtime_ns": 1794513586307059008,
+      "bytes": 82040,
+      "mode": 420
+    },
+    "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/common/utils/threadPool/libthread-pool.a": {
+      "sha256": "3d6610f46cc1d8aae3c6fc6c362a320fa50cedebfd0008b686b97b4a52e6ce13",
+      "mtime_ns": 1794513585950044153,
+      "bytes": 52504,
+      "mode": 420
+    },
+    "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/common/utils/time_manager/libtime_management.a": {
+      "sha256": "8a64554682a550a7cb35ede325b3d3d81dc9f3623125c3d06905ca332cc58f20",
+      "mtime_ns": 1794513586063048855,
+      "bytes": 84076,
+      "mode": 420
+    },
+    "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/executables/libsoftmodem_common.a": {
+      "sha256": "3a8d6c47714cc4302f95cda5a21d72af297d784568580d173acc228724964424",
+      "mtime_ns": 1794586581016876376,
+      "bytes": 45904,
+      "mode": 420
+    },
+    "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/libCONFIG_LIB.a": {
+      "sha256": "4acebefd45deb2988293d1ac7e76cbe29d6da16ffddcec86798bf8acd469174d",
+      "mtime_ns": 1794513586135051851,
+      "bytes": 94516,
+      "mode": 420
+    },
+    "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/libITTI.a": {
+      "sha256": "0bde9e927236735a13565352666734b454aff5c086e30a4af3d8c2128ff482b5",
+      "mtime_ns": 1794513628718823560,
+      "bytes": 158138,
+      "mode": 420
+    },
+    "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/libL2_LTE_NR.a": {
+      "sha256": "2b49feb1e401ec2788c405a765148988a18f6a6d6876ff20e9a1f34367bfaa12",
+      "mtime_ns": 1794514137170117806,
+      "bytes": 2302,
+      "mode": 420
+    },
+    "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/libL2_NR.a": {
+      "sha256": "6b7d026a15cc6f7579900ef0406adcb7229d0ed19354039697628cfc7ac59b63",
+      "mtime_ns": 1794599837063314960,
+      "bytes": 4309140,
+      "mode": 384
+    },
+    "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/libLIB_NAS_UE.a": {
+      "sha256": "b964e071e332439d6d638f40cab7117aa6f421a4a7c29c140afda59e351a2c24",
+      "mtime_ns": 1794513683237251265,
+      "bytes": 2515186,
+      "mode": 420
+    },
+    "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/libMAC_NR_COMMON.a": {
+      "sha256": "aa496c48ffeb5a7345c537a7cf0a31aab125e4226bab80810f2c9b39e365a1e6",
+      "mtime_ns": 1794513671505948990,
+      "bytes": 296198,
+      "mode": 420
+    },
+    "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/libNR_PHY_RU.a": {
+      "sha256": "f90b46a013ed658415c45b6356302e7b1a4ff66a9531ce4a3ad3d7015c338629",
+      "mtime_ns": 1794513582449898516,
+      "bytes": 67914,
+      "mode": 420
+    },
+    "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/libPHY.a": {
+      "sha256": "114e4f2d6f5141a52155d3b8187782292040ec944e3e4bcf7be18fcf560e94c1",
+      "mtime_ns": 1794513663999757552,
+      "bytes": 667008,
+      "mode": 420
+    },
+    "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/libPHY_COMMON.a": {
+      "sha256": "11901a4a3336aabd8ec37b872f4f93f93ac85d1cf324dd34aeb7f3eeeaebf805",
+      "mtime_ns": 1794586577673761012,
+      "bytes": 587936,
+      "mode": 420
+    },
+    "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/libPHY_NR.a": {
+      "sha256": "ea0386bbdbe2ab599226b2c8b2839e663fc39a1a9a37d2855bf457a0267b70e9",
+      "mtime_ns": 1794599837044314304,
+      "bytes": 744214,
+      "mode": 384
+    },
+    "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/libPHY_NR_COMMON.a": {
+      "sha256": "cd44f096ab2d107b07871c4bb5197e628daac75311beff019ac2c4204a3ddd00",
+      "mtime_ns": 1794513586203054680,
+      "bytes": 78912,
+      "mode": 420
+    },
+    "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/libSCHED_LIB.a": {
+      "sha256": "06e4f05d065d5c5961d0f4eaccca75aead0d70b38485fd671790a64b228fa89d",
+      "mtime_ns": 1794513685834318684,
+      "bytes": 266414,
+      "mode": 420
+    },
+    "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/libSCHED_NR_LIB.a": {
+      "sha256": "245507a1b4a500f756387a38b9df0904c58ea79065f8ce388e12d95b5819df5d",
+      "mtime_ns": 1794515671684198339,
+      "bytes": 145846,
+      "mode": 420
+    },
+    "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/libSCTP_CLIENT.a": {
+      "sha256": "dee3fd30e9d82b70ef3eadd18005bb2210736caae40395bd0dd0d31bc81d1b65",
+      "mtime_ns": 1794513672272968638,
+      "bytes": 129214,
+      "mode": 420
+    },
+    "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/libSECURITY.a": {
+      "sha256": "e60ca01d1a614e0e442a90f86fb3b4b55afafec245cfb0141994ba138ed8e367",
+      "mtime_ns": 1794513580192804600,
+      "bytes": 189096,
+      "mode": 420
+    },
+    "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/libSIMU.a": {
+      "sha256": "67ac6b200db0c78799765e02351942d6dba68eabad2e00dac3a81bc86c106108",
+      "mtime_ns": 1794513584072966050,
+      "bytes": 227510,
+      "mode": 420
+    },
+    "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/libUTIL.a": {
+      "sha256": "9bb75d4d82394a35af01ca2fdb6ab14282cd1c3302f5d2e6c6a03a8177feddfb",
+      "mtime_ns": 1794513586085049770,
+      "bytes": 71036,
+      "mode": 420
+    },
+    "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/libe1_if.a": {
+      "sha256": "56aed94cc8eb9f12b31f5dd8d2a0cacc5ff4311eb6db98a41a2628e04ed4f9ed",
+      "mtime_ns": 1794513978810888685,
+      "bytes": 13618,
+      "mode": 420
+    },
+    "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/libf1ap.a": {
+      "sha256": "f088460ee780c59b4af84521d016a80cb9205ddc517e60e808fb7b6849cf4ecf",
+      "mtime_ns": 1794514137136116650,
+      "bytes": 1080730,
+      "mode": 420
+    },
+    "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/liblte_rrc.a": {
+      "sha256": "61795e94d24773068a5452dcae5994a16742fe7abe424a6d471f98352fa83fda",
+      "mtime_ns": 1794513949702965369,
+      "bytes": 303392,
+      "mode": 420
+    },
+    "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/libm2ap.a": {
+      "sha256": "644669fef6f56aacfaf6972a0385d9e4dc698aa1d92db3fed70fa0deea4f69e5",
+      "mtime_ns": 1794513949790968140,
+      "bytes": 444680,
+      "mode": 420
+    },
+    "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/libm3ap.a": {
+      "sha256": "7aad6f612c53f9d7135d6261200f860f49e402a05e36ea05563c02233f1716d1",
+      "mtime_ns": 1794513986110122246,
+      "bytes": 299144,
+      "mode": 420
+    },
+    "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/libngap.a": {
+      "sha256": "c8d3073f2f21c7a8252962dd00fe976695d3d5fb40621ad49d7aa28ecaa4dcb1",
+      "mtime_ns": 1794514137115115936,
+      "bytes": 735626,
+      "mode": 420
+    },
+    "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/libnr_rrc.a": {
+      "sha256": "b208f929d010c740f491a175e7b42c4cb4a6e3ebd48e891107e9d01ba9f9255e",
+      "mtime_ns": 1794513949609962440,
+      "bytes": 141612,
+      "mode": 420
+    },
+    "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/libs1ap.a": {
+      "sha256": "7796de7fd15120efc234a9ef1f1951ab58f690d575eff54e179eac012fc86130",
+      "mtime_ns": 1794514110600218603,
+      "bytes": 550832,
+      "mode": 420
+    },
+    "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/libx2ap.a": {
+      "sha256": "dc2f738bc3302a81fb268bd662319f524c49472c1e5aec29794657e4f2536232",
+      "mtime_ns": 1794513747790978408,
+      "bytes": 515018,
+      "mode": 420
+    },
+    "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/nfapi/oai_integration/libnfapi_user_lib.a": {
+      "sha256": "e0ceee365cd9853109a9fa9f5fd30863cc73a97caa43a0b5ff40277310d30b6a",
+      "mtime_ns": 1794513685688314890,
+      "bytes": 222408,
+      "mode": 420
+    },
+    "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/nfapi/oai_integration/socket/libnfapi_socket_lib.a": {
+      "sha256": "fd9239721b40f9aa87519429dfdda41da8ab0d82798d6bb0201fcfe32e665494",
+      "mtime_ns": 1794513684437282397,
+      "bytes": 76416,
+      "mode": 420
+    },
+    "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/nfapi/open-nFAPI/common/libnfapi_common.a": {
+      "sha256": "ad721176da7bb9db22aa7b061c133f0a9f82208c152d2f54a6b6acc53bd54d8a",
+      "mtime_ns": 1794513586434064292,
+      "bytes": 55740,
+      "mode": 420
+    },
+    "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/nfapi/open-nFAPI/fapi/libnr_fapi_common.a": {
+      "sha256": "e9a1f37f0f476f576c81a6d69933ea8db66df973d13104ba2a0387a73f36d22a",
+      "mtime_ns": 1794513586479066164,
+      "bytes": 4852,
+      "mode": 420
+    },
+    "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/nfapi/open-nFAPI/fapi/libnr_fapi_p5.a": {
+      "sha256": "339a7beac70290b8cb3090e72a2faf68da9b78a34ee4d38c7e3e2ae585c4f3be",
+      "mtime_ns": 1794513586860082018,
+      "bytes": 111962,
+      "mode": 420
+    },
+    "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/nfapi/open-nFAPI/fapi/libnr_fapi_p7.a": {
+      "sha256": "e9691872832960e64ffd0594d3c73ce320e30c47ab2865a69b0cc223386891ae",
+      "mtime_ns": 1794513587546110563,
+      "bytes": 191972,
+      "mode": 420
+    },
+    "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/nfapi/open-nFAPI/nfapi/libnfapi_lte_lib.a": {
+      "sha256": "4b7eb7f6267e694360ea6b814cd26f4da121bf8fd96e4499307beb57cccb4003",
+      "mtime_ns": 1794513587911125750,
+      "bytes": 252110,
+      "mode": 420
+    },
+    "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/nfapi/open-nFAPI/nfapi/libnfapi_nr_lib.a": {
+      "sha256": "2174eb1a5df9c4abb9f2f85085a4f8456ff80603173f9465784feeab8233eff0",
+      "mtime_ns": 1794513588091133240,
+      "bytes": 35130,
+      "mode": 420
+    },
+    "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/nfapi/open-nFAPI/pnf/libnfapi_pnf_lib.a": {
+      "sha256": "4d3ce48e7a0e567d9a1d2a2e6d8d998ddd0ecfb8e873c525bd62ce3e44309e3f",
+      "mtime_ns": 1794513685763316839,
+      "bytes": 170404,
+      "mode": 420
+    },
+    "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/nfapi/open-nFAPI/vnf/libnfapi_vnf_lib.a": {
+      "sha256": "b93af7e9052ccb845d11dba8450363f1d11ad80536a4819f8243e3c4f4fa3b83",
+      "mtime_ns": 1794513685718315670,
+      "bytes": 158812,
+      "mode": 420
+    },
+    "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/nr-softmodem": {
+      "sha256": "6190e36c59956c472e56f4e9b9c7b01c0dd3bae3e7e0327cf8a4302f5c4e56d7",
+      "mtime_ns": 1795069302208581795,
+      "bytes": 31081144,
+      "mode": 493
+    },
+    "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/openair1/PHY/CODING/nrPolar_tools/libpolar.a": {
+      "sha256": "844549c72a50958d5b8c8192fcdf5a392666107b94d9993dcf7d4a429de6580e",
+      "mtime_ns": 1794513596628488458,
+      "bytes": 1757358,
+      "mode": 420
+    },
+    "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/openair1/PHY/CODING/nrSmallBlock/libsmallblock.a": {
+      "sha256": "a829f64e43ed9eedf0b3ad764b12b24f8572911fb44f1952574f31e2f601d38c",
+      "mtime_ns": 1794513596491482757,
+      "bytes": 11698,
+      "mode": 420
+    },
+    "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/openair1/PHY/nr_phy_common/libnr_phy_common.a": {
+      "sha256": "247f414016931b985d34cd2286d10bb5ebcd154a893db322b269a05416f72f6d",
+      "mtime_ns": 1794513685650313903,
+      "bytes": 74178,
+      "mode": 420
+    },
+    "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/openair2/E1AP/MESSAGES/libasn1_e1ap.a": {
+      "sha256": "680059f4e83961f281aaa57e68763060c0958281c0bd57da0322bf2b61df6880",
+      "mtime_ns": 1794513616832329046,
+      "bytes": 3278754,
+      "mode": 420
+    },
+    "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/openair2/E1AP/libe1ap.a": {
+      "sha256": "fd164bfbdfc67376cb08a33705a9154473a85468b9506f9e95d4eddd718f9efb",
+      "mtime_ns": 1794513978732886193,
+      "bytes": 426896,
+      "mode": 420
+    },
+    "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/openair2/F1AP/MESSAGES/libasn1_f1ap.a": {
+      "sha256": "0b5808e4a4ac56ffecfe50bcf29208321fbd505721ff567cf94e3619c960c5b0",
+      "mtime_ns": 1794513714416072350,
+      "bytes": 7238552,
+      "mode": 420
+    },
+    "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/openair2/LAYER2/nr_rlc/libnr_rlc.a": {
+      "sha256": "022b6b77c58de64ef60b0232f9e7395f640c5cea0b9a44f7ebff63f63e24c5b5",
+      "mtime_ns": 1794608378750070799,
+      "bytes": 267890,
+      "mode": 420
+    },
+    "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/openair2/M2AP/MESSAGES/libasn1_m2ap.a": {
+      "sha256": "742124a35f10f599f9c8fcf3fc9685498d946a31f4e62cd0b569c58f511d9d8b",
+      "mtime_ns": 1794513624399643871,
+      "bytes": 1312622,
+      "mode": 420
+    },
+    "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/openair2/RRC/LTE/MESSAGES/libasn1_lte_rrc.a": {
+      "sha256": "ef1a06a053296298964d69fc7f99e5d9aad018181fa74b743aeee6f594a716ae",
+      "mtime_ns": 1794513849816904522,
+      "bytes": 14650664,
+      "mode": 420
+    },
+    "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/openair2/RRC/NR/MESSAGES/libasn1_nr_rrc.a": {
+      "sha256": "38fd6b9e142f234f9ff71761209e8c5fb30fd18895c0b3f1d6ac20404e0e3207",
+      "mtime_ns": 1794513940632680378,
+      "bytes": 14759468,
+      "mode": 420
+    },
+    "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/openair2/RRC/NR/librrc_cell_management.a": {
+      "sha256": "ea287393186fd22325294b7eb0f79fa79aba2c73d4eaebc36a8135ed1fa1a842",
+      "mtime_ns": 1794513949541960299,
+      "bytes": 55518,
+      "mode": 420
+    },
+    "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/openair2/X2AP/MESSAGES/libasn1_x2ap.a": {
+      "sha256": "5dd32b70bad6d5acd8268b018efca3a359753656d50cf6ce34523a93d3744b4e",
+      "mtime_ns": 1794513747704976040,
+      "bytes": 5288910,
+      "mode": 420
+    },
+    "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/openair3/LPP/MESSAGES/libasn1_lpp.a": {
+      "sha256": "a591333450d9f6abca25af07ed3b2afba52f6e9287586dd127ca8abd10fbc83d",
+      "mtime_ns": 1794513979010895073,
+      "bytes": 3872982,
+      "mode": 420
+    },
+    "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/openair3/M3AP/MESSAGES/libasn1_m3ap.a": {
+      "sha256": "b85bbfdb7535696078448d3aaf6305f6aaee1162e838e2f0e3424de78f440b08",
+      "mtime_ns": 1794513986026119553,
+      "bytes": 931978,
+      "mode": 420
+    },
+    "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/openair3/NGAP/MESSAGES/libasn1_ngap.a": {
+      "sha256": "b20bb81f2f06b170cd45a609e385a9d83bc685555a3b6534af76bbf63cf9991a",
+      "mtime_ns": 1794514137093115188,
+      "bytes": 4250496,
+      "mode": 420
+    },
+    "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/openair3/S1AP/MESSAGES/libasn1_s1ap.a": {
+      "sha256": "28aa7f46c67e1a61afbc082bebb2a8b29007a891a8ec0151429a6845c72265e9",
+      "mtime_ns": 1794514110497215133,
+      "bytes": 4383728,
+      "mode": 420
+    },
+    "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/openair3/ocp-gtpu/libGTPV1U.a": {
+      "sha256": "8a7cbb46a55c4bbac8dce7e4e9e35c4010cbfc939f7d0fb5596a352a98ed973f",
+      "mtime_ns": 1794513978660883894,
+      "bytes": 296080,
+      "mode": 420
+    },
+    "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/build-dpdkrf/radio/COMMON/libradio_common.a": {
+      "sha256": "9e62567e0653788acc50aa60f366a3157669a2445b506e54d3f0bd44f31ae51f",
+      "mtime_ns": 1794586581059877860,
+      "bytes": 59530,
+      "mode": 420
+    },
+    "/home/yuzhuo/fix_oran/hardware_migration_20261113/ran/openair1/PHY/NR_TRANSPORT/nr_ulsch_demodulation.c": {
+      "sha256": "3d974a2147214cf620c9492177c802e6ab8e20f6ec79f3cc676c2de97e28485e",
+      "mtime_ns": 1794512894591217326,
+      "bytes": 35479,
+      "mode": 420
+    },
+    "/usr/bin/c++": {
+      "sha256": "2360901d864cf10bfd6296e261cb2c14053552a80377761ab07146ec9ec9a2c0",
+      "mtime_ns": 1766043084000000000,
+      "bytes": 932680,
+      "mode": 493
+    },
+    "/usr/lib/x86_64-linux-gnu/libsctp.so": {
+      "sha256": "a80051f32aafd1ca337d9675cbfabf0db36204982cd171ef6256e9a059a5701a",
+      "mtime_ns": 1648138562000000000,
+      "bytes": 18616,
+      "mode": 420
+    }
+  },
+  "protected_unchanged": true,
+  "finished_unix": 1795416123.4688907
+}

@@ -1,0 +1,22 @@
+--- a/radio_session.py
++++ b/radio_session.py
+@@ -113,6 +113,7 @@
+ p.add_argument('--force-ul-64qam',action='store_true',help='Bounded native UL table0 diagnostic; requires received PUSCH RRC and actual UL table proof')
+ p.add_argument('--ue-freeze-frequency-loop',action='store_true',help='Diagnostic native freq-sync-P/I=0; preserves initial FO and power')
+ p.add_argument('--gnb-rx-control-value',type=int,choices=[0,6,12],help='Explicit native receive-only hardware gain/control diagnostic; actual readback required')
++p.add_argument('--gnb-rx-digital-shift',type=int,choices=range(5),help='Bounded receive-only numeric scaling candidate; explicit0..4, registered adapter required')
+ p.add_argument('--pdcp-reordering-ms',type=int,choices=[100,200],help='Explicit DRB timer; UE logs received ASN.1 for the case verification gate')
+ p.add_argument('--min-rxtxtime',type=int,choices=[6,8],default=6)
+ p.add_argument('--ue-reference',action='store_true')
+@@ -319,6 +320,11 @@
+ if a.gnb_rlc_poll_highest: env['OAI_RLC_POLL_HIGHEST_SN']='1'
+ if a.gnb_ul_outcome_diag: env['OAI_UL_OUTCOME_DIAG']='1'
+ if a.role=='ue': env['DPDKRF_RX_SHIFT']=str(a.rx_shift)
++env.pop('DPDKRF_GNB_RX_SHIFT',None)
++if a.gnb_rx_digital_shift is not None:
++ assert a.role=='gnb' and a.gnb_ul_outcome_diag and a.verify_gnb_rx_burst and a.driver=='rebuilt' and a.dpdk_haswell
++ assert not a.gnb_reference and not a.reference_current_io and a.gnb_rx_control_value is None
++ env['DPDKRF_GNB_RX_SHIFT']=str(a.gnb_rx_digital_shift)
+ if a.ue_ldpc_input_shift is not None: env['DPDKRF_LDPC_INPUT_SHIFT']=str(a.ue_ldpc_input_shift)
+ if a.role=='ue' and a.rx_after_sync_shift is not None:
+  assert not a.rx_headroom and not a.cont_fo_comp

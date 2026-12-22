@@ -1,4 +1,4 @@
-"""Fast-RUA interactive local inference console."""
+"""Fast-RUA C6 real robot task console."""
 import html
 import json
 import os
@@ -11,14 +11,14 @@ import time
 from PyQt5.QtCore import QByteArray, QProcess, QProcessEnvironment, QTimer, Qt, QUrl
 from PyQt5.QtGui import QPixmap
 from PyQt5.QtNetwork import QNetworkAccessManager, QNetworkProxy, QNetworkReply, QNetworkRequest
-from PyQt5.QtWidgets import (QApplication, QCheckBox, QComboBox, QFrame, QHBoxLayout, QLabel,
+from PyQt5.QtWidgets import (QApplication, QComboBox, QFrame, QHBoxLayout, QLabel,
                              QPlainTextEdit, QPushButton, QSizePolicy, QTextBrowser, QVBoxLayout, QWidget)
 
 from inference_hosts import H100, RTX
 
 ROOT = Path(__file__).resolve().parents[1]
 CAMERA_WORK = ROOT / ".isaacsim-local/camera-check"
-PYTHON = "/home/workcell/miniconda3/envs/myenv/bin/python"
+PYTHON = "/home/kong/miniconda3/envs/myenv/bin/python"
 PORT = 18727
 RL27 = ("fast-rua-qwen27b-dflash", "serve_vllm_27b.sh", "rua/model/model-00001-of-00002.safetensors")
 MODELS = {
@@ -27,7 +27,6 @@ MODELS = {
     "H100 · 9B-SFT · DFlash": ("fast-rua-qwen9b", "serve_vllm_9b_dflash.sh", "rua/model9b/model.safetensors", H100),
     "H100 · 9B-SFT · 普通": ("fast-rua-qwen9b", "serve_vllm_9b.sh", "rua/model9b/model.safetensors", H100),
 }
-MODEL = RL27[0]
 
 # The SSH input channel owns the remote subprocess. Closing it releases
 # only the process group created by this console.
@@ -115,26 +114,17 @@ while kill -0 "$child" 2>/dev/null; do
 done
 '''
 
-TOOLS = [{"type": "function", "function": {
-    "name": "propose_actions",
-    "description": "Provide an ordered robot action plan for display and discussion. The tool does not execute motions.",
-    "parameters": {"type": "object", "properties": {
-        "goal": {"type": "string"},
-        "steps": {"type": "array", "items": {"type": "string"}},
-        "uncertainty": {"type": "string"},
-    }, "required": ["goal", "steps"]}}}]
-
 TEST_PROMPTS = [
-    ("观察当前场景", "只观察，不移动机械臂。识别桌面上的黄色方块、蓝色方块和灰盒，测量它们的位置与尺寸，告诉我识别结果。"),
-    ("黄块入盒", "把桌面上的黄色方块放到灰盒里面的中央，完成后张开夹爪并退开。"),
-    ("蓝块入盒", "把桌面上的蓝色方块放到灰盒里面的中央，完成后张开夹爪并退开。"),
-    ("盒内黄下蓝上", "将黄色方块放入灰盒，再将蓝色方块叠在黄色方块正上方，尽量使两个方块中心对齐。"),
-    ("盒内蓝下黄上", "将蓝色方块放入灰盒，再将黄色方块叠在蓝色方块正上方，尽量使两个方块中心对齐。"),
-    ("桌面并排", "把黄色方块移动到蓝色方块旁边，使两个方块在桌面并排，边缘相隔约5厘米。"),
-    ("桌面堆叠", "保持黄色方块当前位置，将蓝色方块叠到黄色方块上，尽量对齐。"),
-    ("交换两块位置", "交换黄色方块和蓝色方块在桌面上的位置，最终各自放在对方起初的位置，可利用空桌面暂存。"),
-    ("取出上层方块", "如果灰盒内已有堆叠，取出最上面的方块，放置在灰盒旁边的空桌面上；保持下层方块原位。"),
-    ("重新对齐堆叠", "如果两个方块已经堆叠，观察当前错位情况，调整最上面的方块，使它与下方方块尽可能对齐。"),
+    ("观察当前场景", "只观察，不移动机械臂。报告方块和灰盒的位置。"),
+    ("黄块入盒", "把黄块放到灰盒中央。"),
+    ("蓝块入盒", "把蓝块放到灰盒中央。"),
+    ("盒内黄下蓝上", "在灰盒中央堆叠，黄下蓝上。"),
+    ("盒内蓝下黄上", "在灰盒中央堆叠，蓝下黄上。"),
+    ("桌面并排", "把黄块放到蓝块旁边，间隔 5 厘米。"),
+    ("桌面堆叠", "把蓝块叠在黄块正上方。"),
+    ("交换两块位置", "交换黄块和蓝块的位置。"),
+    ("取出上层方块", "把上层方块放到灰盒旁的桌面上。"),
+    ("重新对齐堆叠", "保持底块不动，把上层方块摆正居中。"),
 ]
 
 
@@ -151,7 +141,6 @@ QPushButton:hover {background:#344a61;}
 QPushButton#primary {background:#65dfc0;color:#102e27;font-weight:700;}
 QPushButton:disabled,QPushButton#primary:disabled {background:#1d2631;color:#617589;}
 QTextBrowser,QPlainTextEdit {background:#0c131c;border:1px solid #2b3a4c;border-radius:7px;padding:9px;selection-background-color:#416b80;}
-QCheckBox {spacing:6px;}
 """
 
 
@@ -176,25 +165,6 @@ def ssh_command(selection, port=PORT):
             server.host, remote_command(selection)]
 
 
-def compose_request(history, prompt, frames, planning, model=MODEL):
-    content = [{"type": "text", "text": prompt}]
-    for name, data in frames.items():
-        content.append({"type": "text", "text": "横梁相机" if name == "beam" else "腕部相机"})
-        content.append({"type": "image_url", "image_url": {"url": "data:image/jpeg;base64," + data}})
-    system = ("你是 Fast-RUA，负责视觉理解、机器人任务讨论和动作规划。"
-              "使用用户当前输入和实际提供的图像，回答可以是任意语言。"
-              "如图像无法确定实际位置或状态，请说明不确定性。"
-              "界面只展示模型回复及规划建议，工具不会驱动机械臂。")
-    messages = [{"role": "system", "content": system}, *history,
-                {"role": "user", "content": content}]
-    body = {"model": model, "messages": messages, "max_tokens": 1024,
-            "temperature": 0.0, "top_p": 1.0, "stream": False,
-            "chat_template_kwargs": {"enable_thinking": False}}
-    if planning:
-        body.update(tools=TOOLS, tool_choice="auto")
-    return body
-
-
 class Console(QWidget):
     def __init__(self):
         super().__init__()
@@ -202,7 +172,6 @@ class Console(QWidget):
         self.resize(1160, 760)
         self.setMinimumSize(850, 610)
         self.setStyleSheet(STYLE)
-        self.history = []
         self.frames = {}
         self.camera_buffer = bytearray()
         self.task_buffer = bytearray()
@@ -212,12 +181,9 @@ class Console(QWidget):
         self.service_buffer = ""
         self.gpu_memory = None
         self.key = None
-        self.reply = None
         self.health_reply = None
         self.ready = False
         self.stopping_service = False
-        self.pending_prompt = ""
-        self.started_at = 0
         self.http = QNetworkAccessManager(self)
         self.http.setProxy(QNetworkProxy(QNetworkProxy.NoProxy))
         self.service = QProcess(self)
@@ -257,7 +223,6 @@ class Console(QWidget):
         header.addLayout(heading, 1)
         self.model_choice = QComboBox()
         self.model_choice.addItems(list(MODELS))
-        self.model_choice.currentIndexChanged.connect(lambda _: self.history.clear())
         header.addWidget(self.model_choice)
         self.status = label("推理服务未启动", "status")
         header.addWidget(self.status)
@@ -301,28 +266,17 @@ class Console(QWidget):
         conversation.setObjectName("panel")
         right = QVBoxLayout(conversation)
         bar = QHBoxLayout()
-        bar.addWidget(label("模型对话"))
+        bar.addWidget(label("真机执行"))
         bar.addStretch()
         self.latency = label("—", "muted")
         bar.addWidget(self.latency)
-        reset = QPushButton("新对话")
+        reset = QPushButton("清空显示")
         reset.clicked.connect(self.clear_history)
         bar.addWidget(reset)
         right.addLayout(bar)
         self.chat = QTextBrowser()
         self.chat.setOpenExternalLinks(False)
         right.addWidget(self.chat, 1)
-        options = QHBoxLayout()
-        self.attach = QCheckBox("发送当前双相机 RGB")
-        self.attach.setChecked(True)
-        options.addWidget(self.attach)
-        options.addStretch()
-        self.mode = QComboBox()
-        self.mode.addItems(["自由对话", "动作规划预览", "真机执行"])
-        self.mode.setCurrentIndex(2)
-        self.mode.currentIndexChanged.connect(self.mode_changed)
-        options.addWidget(self.mode)
-        right.addLayout(options)
         presets = QHBoxLayout()
         presets.addWidget(label("测试提示词", "muted"))
         self.prompt_choice = QComboBox()
@@ -331,16 +285,23 @@ class Console(QWidget):
             self.prompt_choice.addItem(name, prompt)
         self.prompt_choice.activated.connect(self.fill_prompt)
         presets.addWidget(self.prompt_choice, 1)
+        self.voice = QProcess(self)
+        self.voice.readyReadStandardOutput.connect(self.voice_output)
+        self.voice.finished.connect(self.voice_finished)
+        self.voice.errorOccurred.connect(self.voice_error)
+        self.dictate = QPushButton("语音输入")
+        self.dictate.setToolTip("普通话离线识别，点击结束录音，最长 30 秒。文字追加到输入框。")
+        self.dictate.clicked.connect(self.toggle_voice)
+        presets.addWidget(self.dictate)
         right.addLayout(presets)
         self.input = QPlainTextEdit()
-        self.input.setPlaceholderText("输入任意文字，例如：灰盒里现在有什么？")
+        self.input.setPlaceholderText("输入任务或选择上方提示词")
         self.input.setMaximumHeight(105)
         right.addWidget(self.input)
         controls = QHBoxLayout()
-        self.action_hint = label("SAM3 · 通用真机工具", "muted")
-        controls.addWidget(self.action_hint)
+        controls.addWidget(label("双相机 · 竖直夹取 · 测力放置", "muted"))
         controls.addStretch()
-        self.cancel = QPushButton("取消请求")
+        self.cancel = QPushButton("停止任务")
         self.cancel.setEnabled(False)
         self.cancel.clicked.connect(self.cancel_request)
         controls.addWidget(self.cancel)
@@ -352,7 +313,6 @@ class Console(QWidget):
         right.addLayout(controls)
         body.addWidget(conversation, 6)
         outer.addLayout(body, 1)
-        self.mode_changed(self.mode.currentIndex())
 
     def append(self, speaker, text, detail=""):
         safe = html.escape(text).replace("\n", "<br>")
@@ -500,8 +460,6 @@ class Console(QWidget):
             self.status.setText("控制台连接超时，推理服务已释放")
         else:
             self.status.setText("推理服务已关闭")
-        if self.reply:
-            self.reply.abort()
 
     def stop_service(self):
         if self.task.state() != QProcess.NotRunning:
@@ -512,8 +470,6 @@ class Console(QWidget):
         self.send.setEnabled(False)
         self.stopping_service = True
         self.status.setText("正在释放 GPU…")
-        if self.reply:
-            self.reply.abort()
         if self.service.state() != QProcess.NotRunning:
             self.service.write(b"stop\n")
             self.service.closeWriteChannel()
@@ -539,7 +495,7 @@ class Console(QWidget):
         if self.service.state() == QProcess.Running and not self.stopping_service and r.error() == QNetworkReply.NoError:
             self.ready = True
             self.status.setText(self.model_choice.currentText()+" 在线")
-            self.send.setEnabled(self.reply is None and self.task.state() == QProcess.NotRunning)
+            self.send.setEnabled(self.can_send())
         elif self.ready:
             self.ready = False
             self.send.setEnabled(False)
@@ -547,101 +503,72 @@ class Console(QWidget):
         r.deleteLater()
 
     def clear_history(self):
-        if self.reply or self.task.state() != QProcess.NotRunning:
+        if self.task.state() != QProcess.NotRunning:
             return
-        self.history.clear()
         self.chat.clear()
         self.latency.setText("—")
 
+    def can_send(self):
+        return (self.ready and self.task.state() == QProcess.NotRunning
+                and self.voice.state() == QProcess.NotRunning)
+
+    def toggle_voice(self):
+        self.dictate.setEnabled(False)
+        if self.voice.state() != QProcess.NotRunning:
+            self.dictate.setText("识别中…")
+            self.voice.closeWriteChannel()
+            return
+        self.send.setEnabled(False)
+        self.dictate.setText("启动中…")
+        self.voice.start(sys.executable, ["-E", "-s", "-B", str(ROOT / "fast_rua_c6/voice.py")])
+
+    def voice_output(self):
+        while self.voice.canReadLine():
+            line = bytes(self.voice.readLine()).decode("utf-8").strip()
+            if line == "recording":
+                self.dictate.setText("结束录音")
+                self.dictate.setEnabled(True)
+            elif line == "processing":
+                self.dictate.setText("识别中…")
+                self.dictate.setEnabled(False)
+            elif line:
+                cursor = self.input.textCursor()
+                cursor.movePosition(cursor.End)
+                cursor.insertText(line)
+                self.input.setTextCursor(cursor)
+                self.input.setFocus()
+            else:
+                self.append("语音输入", "未识别到语音，请检查麦克风或重试")
+
+    def voice_error(self, error):
+        if error == QProcess.FailedToStart:
+            self.voice_finished(1)
+
+    def voice_finished(self, code):
+        self.voice_output()
+        error = bytes(self.voice.readAllStandardError()).decode("utf-8", "replace").strip()
+        if code:
+            self.append("语音输入", error[-300:] or self.voice.errorString())
+        self.dictate.setText("语音输入")
+        self.dictate.setEnabled(self.task.state() == QProcess.NotRunning)
+        self.send.setEnabled(self.can_send())
+
     def send_prompt(self):
         prompt = self.input.toPlainText().strip()
-        if not prompt or not self.ready or self.reply or self.task.state() != QProcess.NotRunning:
-            return
-        if self.mode.currentIndex() == 2:
+        if prompt and self.can_send():
             self.start_task(prompt)
-            return
-        frames = {}
-        if self.attach.isChecked():
-            for name in ("beam", "wrist"):
-                item = self.frames.get(name)
-                if not item or time.monotonic() - item["time"] > 2:
-                    self.append("相机", "当前双相机画面不齐。可以重连相机，或取消附带图像后发送文本。")
-                    return
-                frames[name] = item["jpeg"]
-        body = compose_request(self.history, prompt, frames, self.mode.currentIndex() == 1, MODELS[self.model_choice.currentText()][0])
-        req = QNetworkRequest(QUrl(f"http://127.0.0.1:{PORT}/v1/chat/completions"))
-        req.setHeader(QNetworkRequest.ContentTypeHeader, "application/json")
-        req.setRawHeader(b"Authorization", ("Bearer " + self.key).encode("ascii"))
-        self.pending_prompt = prompt
-        self.started_at = time.monotonic()
-        self.append("你", prompt, "双视角" if frames else "文本")
-        self.input.clear()
-        self.send.setEnabled(False)
-        self.cancel.setEnabled(True)
-        self.latency.setText("推理中…")
-        self.reply = self.http.post(req, json.dumps(body, ensure_ascii=False).encode("utf-8"))
-        self.reply.finished.connect(self.response_done)
-        timer = QTimer(self.reply)
-        timer.setSingleShot(True)
-        timer.timeout.connect(self.reply.abort)
-        timer.start(120000)
 
     def cancel_request(self):
         if self.task.state() != QProcess.NotRunning:
             self.task.closeWriteChannel()
             self.cancel.setEnabled(False)
             self.latency.setText("正在停止动作…")
-            return
-        if self.reply:
-            self.reply.abort()
-
-    def response_done(self):
-        reply = self.reply
-        self.reply = None
-        duration = time.monotonic() - self.started_at
-        self.send.setEnabled(self.ready)
-        self.cancel.setEnabled(False)
-        raw = bytes(reply.readAll())
-        try:
-            if reply.error() != QNetworkReply.NoError:
-                if reply.error() == QNetworkReply.OperationCanceledError:
-                    raise ValueError("请求已取消或超时")
-                raise ValueError(reply.errorString())
-            payload = json.loads(raw)
-            message = payload["choices"][0]["message"]
-            answer = message.get("content") or ""
-            for call in message.get("tool_calls") or []:
-                function = call["function"]
-                try:
-                    args = json.loads(function["arguments"])
-                    value = json.dumps(args, ensure_ascii=False, indent=2)
-                except (ValueError, TypeError):
-                    value = str(function.get("arguments", ""))
-                answer += "\n" + function["name"] + "\n" + value
-            answer = answer.strip() or "模型未返回文本或工具调用。"
-            usage = payload.get("usage") or {}
-            detail = f"{duration:.2f} 秒 · {usage.get('completion_tokens', 0)} tokens"
-            self.latency.setText(detail)
-            self.append("Fast-RUA "+self.model_choice.currentText(), answer, detail)
-            self.history.extend([{"role": "user", "content": self.pending_prompt},
-                                 {"role": "assistant", "content": answer}])
-        except (ValueError, KeyError, IndexError, TypeError) as error:
-            self.latency.setText("请求未完成")
-            self.append("推理服务", str(error))
-        finally:
-            reply.deleteLater()
 
     def fill_prompt(self, index):
         prompt = self.prompt_choice.itemData(index)
         if prompt and self.task.state() == QProcess.NotRunning:
             self.input.setPlainText(prompt)
             self.input.setFocus()
-
-    def mode_changed(self, index):
-        real = index == 2
-        self.send.setText("执行任务" if real else "发送")
-        self.action_hint.setText("SAM3 · 通用真机工具" if real else "动作规划仅预览")
-        self.attach.setEnabled(not real)
 
     def start_task(self, prompt):
         # The task worker owns both cameras while executing. Transfer
@@ -652,15 +579,13 @@ class Console(QWidget):
                 self.camera.kill()
                 self.camera.waitForFinished(1000)
         self.frames.clear()
+        self.append("你", prompt, "真机执行")
+        self.dictate.setEnabled(False)
+        self.input.clear()
         self.task_buffer.clear()
         self.task_stderr = ""
-        self.pending_prompt = prompt
-        self.append("你", prompt, "真机执行")
-        self.input.clear()
         self.send.setEnabled(False)
         self.cancel.setEnabled(True)
-        self.cancel.setText("停止任务")
-        self.mode.setEnabled(False)
         self.latency.setText("正在观察场景…")
         env = QProcessEnvironment.systemEnvironment()
         work = ROOT / ".isaacsim-local/fast-rua"
@@ -675,11 +600,11 @@ class Console(QWidget):
         env.insert("VLLM_API_KEY", self.key)
         env.insert("RUA_ENDPOINT", f"http://127.0.0.1:{PORT}")
         self.task.setProcessEnvironment(env)
-        self.task.start(PYTHON, ["-Bu", str(ROOT / "fast_rua_c6/general_task.py")])
-        if self.task.waitForStarted(2000):
-            self.task.write((prompt.replace("\r", "").replace("\n", " ") + "\n").encode("utf-8"))
-        else:
+        self.task.start(PYTHON, ["-Bu", str(ROOT / "fast_rua_c6" / "general_task.py")])
+        if not self.task.waitForStarted(2000):
             self.task_error()
+        else:
+            self.task.write((prompt.replace("\r", "").replace("\n", " ") + "\n").encode("utf-8"))
 
     def task_output(self):
         self.task_buffer.extend(bytes(self.task.readAllStandardOutput()))
@@ -723,11 +648,9 @@ class Console(QWidget):
         self.task_error_output()
         if status and status[0] and self.task_stderr:
             self.append("执行进程", self.task_stderr[-1200:])
-        self.cancel.setText("取消请求")
-        self.mode_changed(self.mode.currentIndex())
         self.cancel.setEnabled(False)
-        self.mode.setEnabled(True)
-        self.send.setEnabled(self.ready)
+        self.dictate.setEnabled(True)
+        self.send.setEnabled(self.can_send())
         if self.release_after_task:
             self.release_after_task = False
             self.stop_service()
@@ -742,6 +665,12 @@ class Console(QWidget):
             self.cancel_request()
             event.ignore()
             return
+        if self.voice.state() != QProcess.NotRunning:
+            self.voice.blockSignals(True)
+            self.voice.closeWriteChannel()
+            if not self.voice.waitForFinished(3500):
+                self.voice.kill()
+                self.voice.waitForFinished(1000)
         self.heartbeat_timer.stop()
         self.health_timer.stop()
         self.frame_timer.stop()

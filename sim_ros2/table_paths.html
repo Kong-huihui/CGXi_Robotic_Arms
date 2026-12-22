@@ -1,0 +1,75 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>C6 夹取轨迹复查</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5f1;color:#1b3035;font:15px/1.6 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1024px;margin:28px auto;padding:0 22px}h1{font-size:26px;margin:4px 0}small{font-size:13px;letter-spacing:.04em;color:#56747a}
+header,nav,.between{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+section{padding:16px 22px;background:white;border:1px solid #dfe6df;border-radius:14px;margin:14px 0}
+select,button{font:inherit;padding:7px 12px;background:white;border-radius:7px;border:1px solid #b8c9c7;color:#163f44;cursor:pointer}
+button:hover{background:#daeae5}input{width:100%;accent-color:#166e74;margin:12px 0;cursor:pointer}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0}strong{display:block;font-size:21px}
+svg{width:100%;display:block;overflow:visible}svg text{font:14px system-ui;fill:#49636a}
+#state{color:#167360;font-weight:600}a{color:#085e64}.teal{color:#087c79}.gold{color:#ab6410}
+@media(max-width:650px){.metrics{grid-template-columns:1fr 1fr}main{padding:0 10px}section{padding:12px}svg text{font-size:18px}}
+</style>
+<main><header><div><small>ISAAC SIM　 /　 C6 右臂　 /　 100 个场景</small><h1>奶龙夹取轨迹</h1></div>
+<nav><button id="prev" aria-label="上一场">←</button><select id="pick" aria-label="场景编号"></select><button id="next" aria-label="下一场">→</button></nav></header>
+<section><div class="between"><b id="pose"></b><span id="state"></span></div>
+<div class="metrics" id="metrics"></div>
+<div class="between"><b>桌面俯视图</b><small>朝内为 +Y　 /　 世界坐标 mm</small></div>
+<svg id="xy" viewBox="0 0 880 336" role="img" aria-label="起始位置、抓点与终点"></svg>
+<div class="between"><small>虚线为接近段，实线为搬运段，圆点为指尖中点</small><a id="raw">查看完整轨迹 JSON</a></div></section>
+<section><div class="between"><b id="phase"></b><span><b class="teal">指尖距桌面</b>　<b class="gold">夹爪开度</b>　<small>mm</small></span></div>
+<svg id="chart" viewBox="0 0 880 190" role="img" aria-label="高度与开度时序"></svg>
+<input id="scrub" type="range" min="0" aria-label="查看时间点">
+<div class="between"><span id="tip"></span><span id="joints"></span></div></section>
+<small>曲线取自规划点，每 0.25 秒抽样并保留阶段末点。上方数值来自 PhysX 回放。左臂固定为背景，图中不显示。<a href="index.csv">全部场景</a> · <a href="checks.json">逐项检查</a></small></main>
+<script>
+const cases=/*TRAJECTORIES*/[];
+const $=id=>document.getElementById(id), pick=$('pick'), scrub=$('scrub');
+const phases={settle:'就位',approach:'对准',descend:'下探',close:'闭爪',grip:'保持',lift:'试提与抬升',carry:'搬运',lower:'下放',open:'张爪',retreat:'撤离',recover:'等待回弹',rest:'静置检查'};
+const face=r=>r.face==='up'?'仰躺':'俯趴', head=r=>r.head==='left'?'头朝左':'头朝右';
+const pts=(a,x,y)=>a.map(p=>x(p)+','+y(p)).join(' ');
+const line=(ax,ay,bx,by,c='#dfe7e7')=>'<line x1="'+ax+'" y1="'+ay+'" x2="'+bx+'" y2="'+by+'" stroke="'+c+'"/>';
+const label=(x,y,t,anchor='middle')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+anchor+'">'+t+'</text>';
+const X=x=>197+x*1.27, Y=y=>25+(-140-y)*1.27;
+let T,row,tx;
+function draw(){
+ [row,T]=cases[pick.selectedIndex];const r=row;
+ $('raw').href=r.plan;
+ $('pose').textContent=face(r)+'　'+head(r)+'　与桌前沿夹角 '+r.edge_deg+'°　腕部俯角 '+r.pitch_deg+'°';
+ $('state').textContent=r.passed?'PhysX 检查通过':'待复查 · '+r.failed;
+ $('state').style.color=r.passed?'#167360':'#b94e20';
+ $('metrics').innerHTML=[['试提高度',r.probe_mm],['搬运最低抬升',r.carry_min_mm],['最终位置误差',r.final_error_mm],['静置残余形变',r.rest_residual_mm]].map(([k,v])=>'<div><small>'+k+'</small><strong>'+v.toFixed(3)+' mm</strong></div>').join('');
+ let s='';
+ for(let x=-100;x<=500;x+=100)s+=line(X(x),10,X(x),304)+label(X(x),326,x);
+ for(let y=-350;y<=-150;y+=50)s+=line(45,Y(y),850,Y(y))+label(36,Y(y)+4,y,'end');
+ s+=cases.map(([p])=>'<circle r="2.5" fill="#b3c9c9" cx="'+X(p.x_mm)+'" cy="'+Y(p.y_mm)+'"/>').join('');
+ const x=X(r.x_mm), y=Y(r.y_mm), h=r.head==='left'?-1:1;
+ s+='<g transform="translate('+x+' '+y+') rotate('+(-r.edge_deg)+')"><ellipse rx="86" ry="41" fill="#fff2ce" stroke="#c29031"/><circle cx="'+44*h+'" r="32" fill="#f6cc66"/>'+label(44*h,5,'头')+'</g>';
+ s+='<rect x="'+(X(422)-82)+'" y="'+(Y(-335)-58)+'" width="164" height="116" fill="#e2f2eb" stroke="#68a896"/>';
+ s+=label(X(422),Y(-335)-32,'纸面中心')+label(X(422),Y(-335)+40,'422, −335')+line(X(422),Y(-335)-14,X(422),Y(-335)+14,'#196454');
+ s+='<polyline points="'+pts(T.filter(p=>p[1]==='approach'),p=>X(p[2]),p=>Y(p[3]))+'" stroke="#6b7c82" fill="none" stroke-width="2" stroke-dasharray="6 4"/>';
+ s+='<polyline points="'+pts(T.filter(p=>p[1]==='carry'),p=>X(p[2]),p=>Y(p[3]))+'" stroke="#087c79" fill="none" stroke-width="3"/>';
+ $('xy').innerHTML=s+'<circle id="dot" r="7" stroke="white" stroke-width="2" fill="#0b555e"/>';
+ const ty=v=>157-v*.62;tx=k=>46+800*k/(20*r.seconds);s='';
+ for(let v=0;v<=200;v+=50)s+=line(46,ty(v),846,ty(v))+label(36,ty(v)+5,v,'end');
+ for(let t=0;t<=r.seconds;t+=10)s+=label(tx(t*20),181,t+' s');
+ for(let k of [4,5])s+='<polyline points="'+pts(T,p=>tx(p[0]),p=>ty(p[k]-(k===4?800:0)))+'" fill="none" stroke="'+(k===4?'#087c79':'#ce821e')+'" stroke-width="3"/>';
+ $('chart').innerHTML=s+'<line id="cursor" y1="8" y2="159" stroke="#25373c" stroke-dasharray="4 3" stroke-width="2"/>';
+ scrub.max=T.length-1;scrub.value=T.findIndex(p=>p[1]==='grip');move();
+}
+function move(){
+ const [k,stage,x,y,z,w,...q]=T[+scrub.value];
+ $('dot').setAttribute('cx',X(x));$('dot').setAttribute('cy',Y(y));
+ for(const a of ['x1','x2'])$('cursor').setAttribute(a,tx(k));
+ $('phase').textContent=phases[stage]+'　'+(k/20).toFixed(2)+' / '+row.seconds+' s';
+ $('tip').textContent='XYZ  ('+[x,y,z].join(', ')+') mm　开度 '+w+' mm';
+ $('joints').textContent='J1–J6　'+q.map(v=>v.toFixed(1)+'°').join('  ');
+}
+cases.forEach(([r])=>pick.add(new Option((r.passed?'':'! ')+String(r.id).padStart(2,'0')+' · '+face(r)+' · '+head(r))));
+pick.selectedIndex=2;pick.onchange=draw;scrub.oninput=move;
+for(const [id,d] of [['prev',-1],['next',1]])$(id).onclick=()=>{pick.selectedIndex=(pick.selectedIndex+d+cases.length)%cases.length;draw()};
+draw();
+</script></html>

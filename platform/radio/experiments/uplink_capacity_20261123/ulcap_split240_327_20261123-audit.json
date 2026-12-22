@@ -1,0 +1,226 @@
+{
+  "case": "ulcap_split240_327_20261123",
+  "profile": "ul5-al8x3-prb240-bler11-ra70",
+  "direction": "ul",
+  "congestion": "bbr",
+  "requested_seconds": 120,
+  "manifest_verified": true,
+  "full_window": true,
+  "receiver": {
+    "start": 0,
+    "end": 120.060229,
+    "seconds": 120.060229,
+    "bytes": 1143603200,
+    "bits_per_second": 76201966.9311142,
+    "sender": false
+  },
+  "receiver_mbps": 76.2019669311142,
+  "error": null,
+  "sender_retransmissions": 0,
+  "cleanup": "owned_supervisors_exited",
+  "tdd_received": {
+    "verified": true,
+    "records": 1,
+    "profile": {
+      "name": "dl4ul5",
+      "period_ms": 5,
+      "scs_khz": 30,
+      "downlink_slots": 4,
+      "uplink_slots": 5,
+      "special_downlink_symbols": 6,
+      "special_flexible_symbols": 4,
+      "special_uplink_symbols": 4,
+      "uplink_symbol_fraction": 0.5285714285714286,
+      "downlink_symbol_fraction": 0.44285714285714284,
+      "helper_sha256": "efd5f957c629ecd8b9e251982492d6a796a1ed6cc1158a6e62b497d99aafeadb"
+    },
+    "scope": "Actual UE received common TDD pattern; scheduled utilization checked separately"
+  },
+  "pusch_tda_received": [
+    [
+      4,
+      "typeB",
+      38
+    ],
+    [
+      4,
+      "typeB",
+      41
+    ],
+    [
+      4,
+      "typeB",
+      55
+    ],
+    [
+      5,
+      "typeB",
+      41
+    ],
+    [
+      5,
+      "typeB",
+      55
+    ]
+  ],
+  "ue_specific_searchspaces": [
+    [
+      0,
+      0,
+      0,
+      3,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      3,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      3,
+      0
+    ]
+  ],
+  "pdcch_budget": {
+    "candidate_upper_bound": 27,
+    "nonoverlapping_cce_upper_bound": 32,
+    "scope": "Single-slot bound, conservative two formats per configured candidate plus up to seven Type0 candidates; common spaces share 8-CCE CORESET0. Assumes received CORESET0 index12."
+  },
+  "rrc_security": {
+    "gnb_selection": [
+      [
+        2,
+        2
+      ]
+    ],
+    "ue_ciphering": [
+      "nea2"
+    ],
+    "ue_integrity": [
+      "nia2"
+    ]
+  },
+  "energy_candidate": true,
+  "prach_diagnostic": false,
+  "fine_tx": null,
+  "gnb_rx_shift": 3,
+  "split_gnb_workers": true,
+  "ue_sync_gain": 4,
+  "gnb_worker_affinities": {
+    "Tpool0_14": {
+      "tid": 979311,
+      "start_ticks": 9762141,
+      "affinity": [
+        14
+      ]
+    },
+    "Tpool1_3": {
+      "tid": 979312,
+      "start_ticks": 9762141,
+      "affinity": [
+        3
+      ]
+    }
+  },
+  "ue_dci_build_sha256": null,
+  "controlled_recovery": null,
+  "gnb_resource_and_timing_profile": {
+    "profile": "ul5-al8x3-prb240-bler11-ra70",
+    "min_rxtxtime": 4,
+    "tdd": "dl4ul5",
+    "ul_mcs": [
+      0,
+      28
+    ],
+    "ul_bler_target_lower": 0.11,
+    "al8_candidates": 3,
+    "max_low_prbs": 240,
+    "PUSCH_test_region_start": 0,
+    "prach_dtx_threshold_x10": 70,
+    "parent_sha256": "7482ebc486959f0b9857c65d0a0ed3b2eaf1406fbd4008102a8e953c1d4238bb",
+    "config_sha256": "111441a6e49a74ddea9e7d46b23a57a29fbf1fd06a36b9745a61d8139f370ebf"
+  },
+  "UE_whole_process_events": {
+    "initial_sync": 1,
+    "T310_expired": 0,
+    "RF_write_failures": 0,
+    "TX_timestamp_rejections": 0,
+    "PBCH_decode_failures": 2,
+    "rrc_idle": 1,
+    "targeted_resync": 0,
+    "rx_realignment": 1,
+    "rrc_setup_fallback": 0,
+    "fatal_assertions": 0
+  },
+  "scope": "Independent full-window single-flow actual receiver accounting over NR user plane.",
+  "worst60": {
+    "start": 0,
+    "end": 60.017927,
+    "seconds": 60.017927,
+    "bytes": 562167808,
+    "receiver_mbps": 74.9333189065327
+  },
+  "zero_receiver_intervals": 0,
+  "all_receiver_bytes_in_intervals": true,
+  "independent_tcp_verification": {
+    "case": "ulcap_split240_327_20261123",
+    "direction": "ul",
+    "requested_seconds": 120,
+    "actual_seconds": 120.060229,
+    "receiver_bytes": 1143603200,
+    "receiver_mbps": 76.20196693111421,
+    "receiver_intervals": 121,
+    "longest_receiver_interval_seconds": 1.0394829511642456,
+    "zero_byte_intervals": [],
+    "sender_retransmissions": 0,
+    "worst_exact60_lower_bound": {
+      "start_seconds": 0,
+      "end_seconds": 60,
+      "complete_interval_bytes": 552468480,
+      "lower_bound_mbps": 73.662464
+    },
+    "sha256": {
+      "client": "fcb220a29950923ef7849f850ce1cfcf70eadd8f18d955d6d254c580794be38c",
+      "server": "ce0438ba501e639f567126a63ccdc1a745cd345f31962b01725a522c32e20f76",
+      "result": "06c0dae17a081fd46cd3c6a6d65b097138c10f57513cea195036ee6188758423"
+    },
+    "scope": "Exact 60-second windows start every second, plus an end-aligned window. The bound counts only complete receiver intervals inside each window. Startup and zero intervals remain included."
+  },
+  "UE_traffic_interior_events": {
+    "verified": true,
+    "samples": 10749,
+    "observed_seconds": 118.53811001777649,
+    "interior_bound_margin_seconds": [
+      0.25737953186035156,
+      0.25240421295166016
+    ],
+    "counts": {
+      "initial_sync": 0,
+      "T310_expired": 0,
+      "RF_write_failures": 0,
+      "TX_timestamp_rejections": 0,
+      "PBCH_decode_failures": 2,
+      "rrc_idle": 0,
+      "targeted_resync": 0,
+      "rx_realignment": 0,
+      "rrc_setup_fallback": 0,
+      "fatal_assertions": 0
+    },
+    "scope": "Between timestamped UE HARQ rows within the conservative receiver interval; startup and operator teardown can appear in whole-process counts."
+  },
+  "continuity": {
+    "required": false,
+    "passed": null,
+    "roles": {},
+    "errors": [],
+    "sample_period_seconds": 5,
+    "endpoint_tolerance_seconds": 5,
+    "maximum_allowed_sample_gap_seconds": 10,
+    "scope": "Sampled process identity and TCP-window coverage; not proof of uninterrupted packet service or absence of sub-five-second outages."
+  }
+}

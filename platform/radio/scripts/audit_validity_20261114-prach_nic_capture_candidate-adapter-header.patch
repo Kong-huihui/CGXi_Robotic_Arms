@@ -1,0 +1,49 @@
+--- v1/vendor_rf_ue_tx_capture.h
++++ v2/vendor_rf_ue_tx_capture.h
+@@ -9,6 +9,8 @@
+  * A copied write does not prove NIC submission, airtime, or gNB reception.
+  */
+ #include <stdatomic.h>
++#include <dlfcn.h>
++static int (*utxc_nic_watch)(uint64_t,unsigned);
+ #include <sys/syscall.h>
+ #include <sys/resource.h>
+ #include <errno.h>
+@@ -16,7 +18,7 @@
+ struct utxc_record {
+   uint64_t oai_timestamp, hardware_timestamp;
+   unsigned nsamps;
+-  int cc, flags, lower_return;
++  int cc, flags, lower_return, nic_target_id;
+   _Atomic unsigned ready;
+   int16_t input[UTXC_MAX_SAMPLES*2], scaled[UTXC_MAX_SAMPLES*2];
+ };
+@@ -48,7 +50,7 @@
+     utxc_save(name,r->input,4*(size_t)r->nsamps);
+     snprintf(name,sizeof(name),"write-%02u-scaled.iq16",next);
+     utxc_save(name,r->scaled,4*(size_t)r->nsamps);
+-    int n=snprintf(json,sizeof(json),"{\"schema\":1,\"kind\":\"ue_adapter_write\",\"id\":%u,\"oai_timestamp\":%llu,\"hardware_timestamp\":%llu,\"complex_samples\":%u,\"cc\":%d,\"antenna\":0,\"flags\":%d,\"lower_return\":%d,\"copied_after_lower_return\":true,\"nic_or_airtime_proven\":false}\n",next,(unsigned long long)r->oai_timestamp,(unsigned long long)r->hardware_timestamp,r->nsamps,r->cc,r->flags,r->lower_return);
++    int n=snprintf(json,sizeof(json),"{\"schema\":1,\"kind\":\"ue_adapter_write\",\"id\":%u,\"oai_timestamp\":%llu,\"hardware_timestamp\":%llu,\"complex_samples\":%u,\"cc\":%d,\"antenna\":0,\"flags\":%d,\"lower_return\":%d,\"nic_target_id\":%d,\"copied_after_lower_return\":true,\"nic_or_airtime_proven\":false}\n",next,(unsigned long long)r->oai_timestamp,(unsigned long long)r->hardware_timestamp,r->nsamps,r->cc,r->flags,r->lower_return,r->nic_target_id);
+     snprintf(name,sizeof(name),"write-%02u.json",next);utxc_save(name,json,(size_t)n);next++;
+   }
+   char json[256];int n=snprintf(json,sizeof(json),"{\"schema\":1,\"records_exported\":%u,\"max_records\":16,\"complete\":%s,\"export_at_normal_exit\":true}\n",next,next==UTXC_MAX_RECORDS?"true":"false");
+@@ -60,6 +62,11 @@
+   if(!path || !*path)return;
+   const char *prefix="/home/kong/fix_oran/hardware_migration_20261113/private/";
+   AssertFatal(!strncmp(path,prefix,strlen(prefix)) && !strstr(path,"/../") && !strstr(path,"/./"),"UE TX capture path is outside private root\n");
++  const char *nic_path=getenv("DPDKRF_UE_NIC_CAPTURE_DIR");
++  if(nic_path && *nic_path) {
++    utxc_nic_watch=(int (*)(uint64_t,unsigned))dlsym(RTLD_DEFAULT,"dpdkrf_nic_tx_watch");
++    AssertFatal(utxc_nic_watch,"Requested NIC capture lower API missing\n");
++  }
+   utxc_dirfd=open(path,O_RDONLY|O_DIRECTORY|O_NOFOLLOW);
+   struct stat st;
+   AssertFatal(utxc_dirfd>=0 && !fstat(utxc_dirfd,&st) && !(st.st_mode&077) && st.st_uid==geteuid(),"UE TX capture needs an existing private0700 directory\n");
+@@ -78,6 +85,7 @@
+                       uint64_t oai_ts,uint64_t hardware_ts,int cc,int flags,int result) {
+   if(utxc_produced>=UTXC_MAX_RECORDS)return;
+   struct utxc_record *r=&utxc_records[utxc_produced];
++  r->nic_target_id=utxc_nic_watch?utxc_nic_watch(hardware_ts,nsamps):-1;
+   r->oai_timestamp=oai_ts;r->hardware_timestamp=hardware_ts;r->nsamps=nsamps;
+   r->cc=cc;r->flags=flags;r->lower_return=result;
+   memcpy(r->input,input,4*(size_t)nsamps);memcpy(r->scaled,scaled,4*(size_t)nsamps);

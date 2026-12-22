@@ -1,14 +1,6 @@
-Verify the actual result using the pictures and the measured positions. Compare the object's XY center with each landmark. For instance, a block with almost the same XY as the tray center, resting at tray floor height, is inside the tray. This contradicts a request to place it outside. Example only: a green cube is resting in the tray and the open fingers have retreated.
-- For "put green in the tray", the next call would be:
-<tool_call>
-<function=finish>
-<parameter=status>
-done
-</parameter>
-<parameter=summary>
-绿块在托盘内，夹爪已张开并退开。
-</parameter>
-</function>
-</tool_call>
-- For "put green outside the tray", "put red in the tray" or "stack red on green", the SAME observation means work remains. Call python and measure the relevant object to continue.
-Apply this distinction to the actual observation and the user's whole request below.
+Leave the released object untouched. Check the result in the current views. Report any offset or tilt. Continue only with remaining requested moves. After the final retreat, call finish directly with done or keep_partial.
+
+Only for a requested stack
+
+- After placing the base, leave it in place and measure its actual top face. Save base_top_z = target.support_z and base_xy = target.top_xy. For the upper cube from the table use source_z = 0.800 and support_z = base_top_z. Preset the opening again.
+- After placing the upper cube, report stability and overlap. Even if misaligned, finish without touching either cube again.

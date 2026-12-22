@@ -1,0 +1,94 @@
+"""Local filesystem model of exact install/rollback; no SSH, RF or shell calls."""
+import hashlib,importlib.util,json,os,tempfile,unittest
+from pathlib import Path
+from unittest.mock import patch
+
+FILE=Path(__file__).with_name('install_candidate.py')
+
+class Guards(unittest.TestCase):
+    def setUp(self):
+        self.temp=tempfile.TemporaryDirectory();root=Path(self.temp.name).resolve()
+        spec=importlib.util.spec_from_file_location('sync_install_fixture',FILE)
+        self.m=importlib.util.module_from_spec(spec);spec.loader.exec_module(self.m);m=self.m
+        m.R=root;m.B=root/'ran/build-dpdkrf';m.B.mkdir(parents=True)
+        m.OP=root/'private/ue-sync-private-iq-20261114T093012';(m.OP/'stage').mkdir(parents=True)
+        m.SOURCE=root/'ran/openair1/PHY/NR_UE_TRANSPORT/nr_initial_sync.c';m.SOURCE.parent.mkdir(parents=True)
+        m.HEADER=m.SOURCE.with_name('oai_sync_private_iq.h');m.EXE=m.B/'nr-uesoftmodem'
+        m.LOWER=root/'lower.so';m.LOWER.write_bytes(b'unchanged lower')
+        m.LOWER_SHA=m.sha(m.LOWER)
+        before={m.SOURCE:b'old sync source',m.EXE:b'active main with resync'}
+        new={'nr_initial_sync.c':b'new sync source default off','nr-uesoftmodem':b'new main preserving resync','oai_sync_private_iq.h':b'sat16 header'}
+        for p,v in before.items():p.write_bytes(v)
+        for n,v in new.items():(m.OP/'stage'/n).write_bytes(v)
+        m.BEFORE_SOURCE=m.sha(m.SOURCE);m.BEFORE_MAIN=m.sha(m.EXE)
+        m.NEW_SOURCE=m.sha(m.OP/'stage/nr_initial_sync.c');m.NEW_MAIN=m.sha(m.OP/'stage/nr-uesoftmodem');m.NEW_HEADER=m.sha(m.OP/'stage/oai_sync_private_iq.h')
+        self.protected=m.B/'original-cache.o';self.protected.write_bytes(b'old cache unchanged')
+        (m.OP/'stage/libPHY_NR_UE.a').write_bytes(b'isolated archive')
+        (m.OP/'stage/nr-ue.c.o').write_bytes(b'verified resync object')
+        state={'status':'isolated_built_not_installed','operation':str(m.OP),'protected_unchanged':True,
+               'active_resync_logic_preserved':True,'baseline_link_sha256':m.BEFORE_MAIN,
+               'candidate_archive_sha256':m.sha(m.OP/'stage/libPHY_NR_UE.a'),
+               'resync_object_sha256':m.sha(m.OP/'stage/nr-ue.c.o'),'resync_source_sha256':'unchanged-resync',
+               'protected':{str(p):m.meta(p) for p in (m.SOURCE,m.EXE,self.protected)}}
+        (m.OP/'manifest.json').write_text(json.dumps(state))
+        m.BUILD_MANIFEST_SHA=m.sha(m.OP/'manifest.json')
+        m.idle=lambda:None
+        self.chown=patch.object(m.os,'chown',lambda *a:None,create=True);self.chown.start()
+
+    def tearDown(self):
+        self.chown.stop();self.temp.cleanup()
+
+    def test_inspect_no_mutation(self):
+        m=self.m;before={str(p):m.sha(p) for p in m.R.rglob('*') if p.is_file()}
+        self.assertEqual(m.inspect()['status'],'RF_off_install_plan_verified')
+        self.assertEqual(before,{str(p):m.sha(p) for p in m.R.rglob('*') if p.is_file()})
+
+    def test_install_and_exact_restore(self):
+        m=self.m;original={p:m.meta(p) for p in (m.SOURCE,m.EXE,self.protected)}
+        self.assertEqual(m.install()['status'],'installed_default_off_RF_off')
+        self.assertEqual(m.sha(m.EXE),m.NEW_MAIN);self.assertEqual(m.sha(m.HEADER),m.NEW_HEADER)
+        self.assertEqual(m.rollback()['status'],'rolled_back_exact')
+        self.assertFalse(m.HEADER.exists())
+        for p,old in original.items():
+            for k in ('sha256','mode','uid','gid','mtime_ns','size'):self.assertEqual(m.meta(p)[k],old[k])
+
+    def test_protected_drift_refuses_install(self):
+        m=self.m;self.protected.write_bytes(b'foreign change')
+        with self.assertRaises(AssertionError):m.install()
+        self.assertEqual(m.sha(m.EXE),m.BEFORE_MAIN)
+
+    def test_partial_failure_auto_rollback(self):
+        m=self.m;actual=m.atomic
+        def fail_header(src,dst,metadata,restore_time):
+            if dst==m.HEADER:raise RuntimeError('injected header write failure')
+            return actual(src,dst,metadata,restore_time)
+        m.atomic=fail_header
+        with self.assertRaises(RuntimeError):m.install()
+        self.assertEqual(m.sha(m.SOURCE),m.BEFORE_SOURCE);self.assertEqual(m.sha(m.EXE),m.BEFORE_MAIN)
+        self.assertFalse(m.HEADER.exists())
+        self.assertEqual(json.loads((m.OP/'install-manifest.json').read_text())['status'],'rolled_back_exact')
+
+    def test_foreign_main_refuses_rollback(self):
+        m=self.m;m.install();m.EXE.write_bytes(b'foreign main')
+        with self.assertRaises(AssertionError):m.rollback()
+        self.assertEqual(m.EXE.read_bytes(),b'foreign main')
+
+    def test_foreign_header_refuses_rollback(self):
+        m=self.m;m.install();m.HEADER.write_bytes(b'foreign header')
+        with self.assertRaises(AssertionError):m.rollback()
+        self.assertEqual(m.HEADER.read_bytes(),b'foreign header')
+
+    def test_archive_tamper_refuses_install(self):
+        m=self.m;(m.OP/'stage/libPHY_NR_UE.a').write_bytes(b'foreign archive')
+        with self.assertRaises(AssertionError):m.install()
+
+    def test_existing_header_refuses_overwrite(self):
+        m=self.m;m.HEADER.write_bytes(b'existing header')
+        with self.assertRaises(AssertionError):m.install()
+        self.assertEqual(m.HEADER.read_bytes(),b'existing header')
+
+    def test_second_install_refused(self):
+        m=self.m;m.install()
+        with self.assertRaises(AssertionError):m.install()
+
+if __name__=='__main__':unittest.main(verbosity=2)

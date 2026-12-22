@@ -1,0 +1,253 @@
+{
+  "scope": "Blind single-antenna offline receiver. Independent 10 ms frames, three PSS sequences, three timing candidates per sequence, all corresponding PCIs and eight PBCH DMRS indices per SSS winner. Best four DMRS candidates passed to PBCH CRC check. No preset PCI/time or combining. This exploratory design used historical and recent traces for development; not yet a live receiver or independent holdout.",
+  "known_site_mode": true,
+  "cases": {
+    "lat38_onlinebuf": {
+      "blind_frames": [
+        {
+          "detected": true,
+          "pci": 0,
+          "sample": 1027207,
+          "sfn": 632,
+          "dmrs_rank": 1,
+          "dmrs_score": 0.49630579080118065,
+          "sss_score": 0.08737990984181351
+        },
+        {
+          "detected": false,
+          "reason": "no CRC pass in four ranked candidates"
+        }
+      ],
+      "known_site_20ms": [
+        {
+          "detected": true,
+          "pci": 0,
+          "sample": 1027208,
+          "sfn": 632
+        }
+      ]
+    },
+    "so101_iq04": {
+      "blind_frames": [
+        {
+          "detected": false,
+          "reason": "no CRC pass in four ranked candidates"
+        },
+        {
+          "detected": true,
+          "pci": 0,
+          "sample": 1132955,
+          "sfn": 42,
+          "dmrs_rank": 1,
+          "dmrs_score": 0.7175483054123957,
+          "sss_score": 0.47659591897622455
+        },
+        {
+          "detected": false,
+          "reason": "no CRC pass in four ranked candidates"
+        },
+        {
+          "detected": true,
+          "pci": 0,
+          "sample": 1132953,
+          "sfn": 44,
+          "dmrs_rank": 1,
+          "dmrs_score": 0.6763567207244828,
+          "sss_score": 0.49660314654021404
+        }
+      ],
+      "known_site_20ms": [
+        {
+          "detected": true,
+          "pci": 0,
+          "sample": 2361754,
+          "sfn": 42
+        },
+        {
+          "detected": true,
+          "pci": 0,
+          "sample": 2361754,
+          "sfn": 44
+        }
+      ]
+    },
+    "lat25_sync_iq": {
+      "blind_frames": [
+        {
+          "detected": false,
+          "reason": "no CRC pass in four ranked candidates"
+        },
+        {
+          "detected": true,
+          "pci": 0,
+          "sample": 1154787,
+          "sfn": 102,
+          "dmrs_rank": 1,
+          "dmrs_score": 0.4023872871213975,
+          "sss_score": 0.04545042689330983
+        },
+        {
+          "detected": false,
+          "reason": "no CRC pass in four ranked candidates"
+        },
+        {
+          "detected": true,
+          "pci": 0,
+          "sample": 1154793,
+          "sfn": 104,
+          "dmrs_rank": 1,
+          "dmrs_score": 0.4795054873360971,
+          "sss_score": 0.07090223528255402
+        }
+      ],
+      "known_site_20ms": [
+        {
+          "detected": true,
+          "pci": 0,
+          "sample": 2383588,
+          "sfn": 102
+        },
+        {
+          "detected": true,
+          "pci": 0,
+          "sample": 2383591,
+          "sfn": 104
+        }
+      ]
+    },
+    "lat31_broadcast": {
+      "blind_frames": [
+        {
+          "detected": false,
+          "reason": "no CRC pass in four ranked candidates"
+        },
+        {
+          "detected": true,
+          "pci": 0,
+          "sample": 972159,
+          "sfn": 10,
+          "dmrs_rank": 1,
+          "dmrs_score": 0.36808381819489133,
+          "sss_score": 0.10398384069615065
+        },
+        {
+          "detected": false,
+          "reason": "no CRC pass in four ranked candidates"
+        },
+        {
+          "detected": true,
+          "pci": 0,
+          "sample": 972161,
+          "sfn": 12,
+          "dmrs_rank": 1,
+          "dmrs_score": 0.44771677133598187,
+          "sss_score": 0.07496019291059836
+        }
+      ],
+      "known_site_20ms": [
+        {
+          "detected": true,
+          "pci": 0,
+          "sample": 2200959,
+          "sfn": 10
+        },
+        {
+          "detected": true,
+          "pci": 0,
+          "sample": 2200961,
+          "sfn": 12
+        }
+      ]
+    },
+    "lat30_background": {
+      "blind_frames": [
+        {
+          "detected": false,
+          "reason": "constant"
+        },
+        {
+          "detected": false,
+          "reason": "constant"
+        },
+        {
+          "detected": false,
+          "reason": "constant"
+        },
+        {
+          "detected": false,
+          "reason": "constant"
+        }
+      ],
+      "known_site_20ms": [
+        {
+          "detected": false,
+          "reason": "constant"
+        },
+        {
+          "detected": false,
+          "reason": "constant"
+        }
+      ]
+    },
+    "lat32_post_background": {
+      "blind_frames": [
+        {
+          "detected": false,
+          "reason": "no CRC pass in four ranked candidates"
+        },
+        {
+          "detected": false,
+          "reason": "no CRC pass in four ranked candidates"
+        },
+        {
+          "detected": false,
+          "reason": "no CRC pass in four ranked candidates"
+        },
+        {
+          "detected": false,
+          "reason": "no CRC pass in four ranked candidates"
+        }
+      ],
+      "known_site_20ms": [
+        {
+          "detected": false,
+          "reason": "no CRC pass in four known-site candidates"
+        },
+        {
+          "detected": false,
+          "reason": "no CRC pass in four known-site candidates"
+        }
+      ]
+    },
+    "lat33_vendor_backoff": {
+      "blind_frames": [
+        {
+          "detected": false,
+          "reason": "no CRC pass in four ranked candidates"
+        },
+        {
+          "detected": false,
+          "reason": "no CRC pass in four ranked candidates"
+        },
+        {
+          "detected": false,
+          "reason": "no CRC pass in four ranked candidates"
+        },
+        {
+          "detected": false,
+          "reason": "no CRC pass in four ranked candidates"
+        }
+      ],
+      "known_site_20ms": [
+        {
+          "detected": false,
+          "reason": "no CRC pass in four known-site candidates"
+        },
+        {
+          "detected": false,
+          "reason": "no CRC pass in four known-site candidates"
+        }
+      ]
+    }
+  }
+}

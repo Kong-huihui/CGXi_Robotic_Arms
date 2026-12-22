@@ -1,0 +1,16 @@
+{
+  "plan_sha256": "6f41eab89524b3297abc26de4fda4c185a909743e26bdbbe5104b99a9b6e5240",
+  "candidate_main_sha256": "4147d614ae164066cdfa40659f869165f929ad84f96f9958eb12f7e01e24484e",
+  "rf_started_by_switch": false,
+  "started_unix": 1795416898.4285688,
+  "status": "installed_RF_OFF",
+  "finished_unix": 1795416898.6944964,
+  "verified_file_shas": {
+    "ran/build-dpdkrf/nr-softmodem": "4147d614ae164066cdfa40659f869165f929ad84f96f9958eb12f7e01e24484e",
+    "ran/openair1/SCHED_NR/nr_prach_procedures.c": "50e831626f74b1745c792c13c482f61e7a03ae21a6a75ac0288d54da7bdd3428",
+    "scripts/gnb_ul_outcome_diag.py": "bc56e6cc62f3849280eaf8b964e5afaedd4094ccc21e2a8d59a231d5d8cb7ed2",
+    "scripts/verify_gnb_rx_burst.py": "18b1d7f8e2125017bf46550a5136a61c75e80ffbf0fc4df07c766d1dd8dcf321",
+    "scripts/ul_mcs_table_guard.py": "186c634ae30ec0c84d18f29888b9a483636a72aa62228fe74a2545afe3401b9f",
+    "candidates/rlc-poll-highest-v2-ul-dci-budget01/state.json": "87bd7ee42a51156f26b5b02658f83b630ffc7a2d9259302bcf54a8e8459f0402"
+  }
+}

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=C6 遥操作台
+Comment=PICO 右手柄控制右侧 C6 与 AG-105
+Exec=/home/kong/Desktop/CGxi/C6遥操作台
+Path=/home/kong/Desktop/CGxi
+Icon=/home/kong/Desktop/CGxi/calibration/c6_ros2/pico_panel.svg
+Terminal=false
+Categories=Utility;

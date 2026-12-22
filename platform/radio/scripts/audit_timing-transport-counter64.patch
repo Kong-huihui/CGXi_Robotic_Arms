@@ -1,0 +1,15 @@
+--- a/dpdkrf_lib.c
++++ b/dpdkrf_lib.c
+@@ -33,9 +33,9 @@
+ };
+ 
+ struct ST_DEV_CFG gDevCfg[2];
+-int64_t lastFrameIdxRx[2] = {-2, -2};   /* 最近收到的超包号(rxSeqN>>3), 供上层取样本位置 */
+-int64_t lastFrameIdxTx[2] = {-2, -2};
+-int64_t lastSeqRx[2] = {-2, -2};        /* 最近收到的原始SN(每包+1), 用于连续性/丢包校验 */
++int64_t lastFrameIdxRx[2] __attribute__((aligned(64))) = {-2, -2};   /* 最近收到的超包号(rxSeqN>>3), 供上层取样本位置 */
++int64_t lastFrameIdxTx[2] __attribute__((aligned(64))) = {-2, -2};
++int64_t lastSeqRx[2] __attribute__((aligned(64))) = {-2, -2};        /* 最近收到的原始SN(每包+1), 用于连续性/丢包校验 */
+ static uint64_t packageHead[8] = {0x1100ffeeddccbbaa,
+ 								  0x2000450008554422,
+ 								  0x971140004000001c,

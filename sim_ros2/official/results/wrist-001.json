@@ -1,0 +1,78 @@
+{
+  "source": ".isaacsim-local/pico-c6/listen.BohLK6tZ/reset-001",
+  "targets": 466,
+  "initial": [
+    81.96999270737457,
+    -20.776719044225846,
+    106.33524092852346,
+    280.37600879482716,
+    12.501025065947168,
+    270.94411617917484,
+    0.14499883449693463
+  ],
+  "feedback": "ideal previous command",
+  "solvers": {
+    "current": {
+      "points": 29,
+      "rms_mm": 2.177833350849616,
+      "lag_ms": 56.573933082711946,
+      "aligned_rms_mm": 0.5038000548490574,
+      "rms_deg": 3.998459573251875,
+      "end_mm": 6.129243521460586,
+      "peak_speed_deg_s": 177.80937935312167,
+      "peak_accel_deg_s2": 2084.1756606048193,
+      "solver_p95_ms": 1.2456182623282075,
+      "blocked": {
+        "index": 29,
+        "reason": "PICO singular arm pose"
+      }
+    },
+    "placo": {
+      "points": 35,
+      "rms_mm": 41.35891604736916,
+      "lag_ms": 0.0,
+      "aligned_rms_mm": 41.35891604736917,
+      "rms_deg": 4.618398869299701,
+      "end_mm": 151.45445928265295,
+      "peak_speed_deg_s": 180.0,
+      "peak_accel_deg_s2": 2469.6700014666444,
+      "solver_p95_ms": 0.5311340675689279,
+      "blocked": {
+        "index": 35,
+        "reason": "offline sweep: Right self clearance G6_link2 vs AG105_LeftSwing 17.48 mm <= 20 mm"
+      }
+    },
+    "servo": {
+      "points": 29,
+      "rms_mm": 3.882279981823976,
+      "scene_p95_ms": 0.5622791824862361,
+      "twist_to_command_p95_ms": 0.4977376433089375,
+      "lag_ms": 107.15911236852392,
+      "aligned_rms_mm": 0.9284230244686714,
+      "rms_deg": 6.0974125857819494,
+      "end_mm": 9.137290092477322,
+      "peak_speed_deg_s": 180.0,
+      "peak_accel_deg_s2": 1957.3023039953025,
+      "solver_p95_ms": 1.3980858260765672,
+      "blocked": {
+        "index": 29,
+        "reason": "MoveIt Servo halt 2 (singularity)"
+      }
+    },
+    "rmpflow": {
+      "points": 31,
+      "rms_mm": 4.487626732706813,
+      "lag_ms": 119.37826384290072,
+      "aligned_rms_mm": 0.7208520224583185,
+      "rms_deg": 13.234711759320902,
+      "end_mm": 6.254327693939474,
+      "peak_speed_deg_s": 178.42059168075764,
+      "peak_accel_deg_s2": 428.3062831441754,
+      "solver_p95_ms": 1.3471529819071293,
+      "blocked": {
+        "index": 31,
+        "reason": "Solver outside joint rate budget"
+      }
+    }
+  }
+}

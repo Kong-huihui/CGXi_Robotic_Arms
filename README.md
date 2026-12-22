@@ -1,5 +1,7 @@
 # CGXi 机械臂项目结论与交接
 
+**2026-12-22 · 实验 5G 与 Fast-RUA 27B**　[工位和基站使用说明](fast_rua_c6/rua5g/README.md) · [蓝块入盒实测](fast_rua_c6/rua5g/results-20261222.json) · [接入前两端源码说明](platform/README.md)
+
 更新于 2026-12-17　·　[真机记录](calibration/c6_ros2/validation/nailong_20261217/README.md)　·　[100 条轨迹查看器](sim_ros2/preview/pick_100/paths.html)　·　[横梁相机预览](sim_ros2/preview/beam_camera_100/README.md)　·　[分区补测](sim_ros2/preview/grip_sites/README.md)
 
 **右侧 C6 配合 AG-105 已完成一次奶龙从桌面到白纸的真机抓放。** 另有 100 个摆位各自通过一次 Isaac Sim 抓放回放。尚未做这 100 个摆位的真机批量验证，也未将它们采成 VLA 训练集。

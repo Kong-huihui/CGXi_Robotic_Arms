@@ -1,0 +1,190 @@
+{
+  "date": "2026-12-22",
+  "model": "fast-rua-qwen27b-dflash",
+  "setup": "UE3 / ECM / n78 SA / OAI / Open5GS ogstun / RTX PRO 6000",
+  "protocol": "TLS1.3 mTLS TCP 22727",
+  "radio_config_sha256": "70b17009cc10bdbf1e8e6a230f00e8a3db1f0db0faa5596664a0a0aab7bbcba0",
+  "scope": "Single physical trial. No automatic repeat. First-to-last event interval excludes hardware and model startup. Edge timing starts after headers, before reading the request body, and includes upload tail plus local vLLM processing. The relay duration difference is neither network latency nor RTT. No cross-host timestamp subtraction.",
+  "proof": "UE ECM and UPF ogstun saw matching TCP payload byte deltas in both directions. Includes TLS and model discovery. All chat IDs and body lengths matched at both applications. Capture kernel drops 0 on both ends.",
+  "phases": {
+    "archive": 3,
+    "isaac": 6,
+    "observation": 4,
+    "physical": 7,
+    "total_chat": 20,
+    "all_matched": true
+  },
+  "earlier_issues": [
+    "First simulator launch blocked by user namespace permissions before inference.",
+    "First camera and controller probe had busy cameras and an unreachable cabinet.",
+    "The isolated simulation launcher needed corrected argument matching.",
+    "After restoring access, both read-only observations completed. The second used private shared memory."
+  ],
+  "sim": {
+    "ok": true,
+    "checks": {
+      "grasp": true,
+      "released": true,
+      "stable": true,
+      "aligned": true,
+      "height": true,
+      "supported": true,
+      "target": true
+    },
+    "offset_mm": 4.164,
+    "drift_mm": 0.0009
+  },
+  "physical": {
+    "task": "将蓝色的物块放进盒子里",
+    "event_span_s": 51.123,
+    "observed_successes": 1,
+    "attempts": 1,
+    "echo": "RUA_CLOSED",
+    "placement": "placed",
+    "force": "persistent_change",
+    "released": true,
+    "retreated": true,
+    "holding_final": false,
+    "grasp_gap_mm": 78.0,
+    "final_gap_mm": 101.44,
+    "move_calls": 13,
+    "tcp_payload_delta_B": {
+      "uplink": 1824392,
+      "downlink": 31405
+    },
+    "body_up_B": {
+      "sum": 1809056,
+      "min": 249850,
+      "mean": 258436.57,
+      "median": 259782,
+      "max": 265766
+    },
+    "body_down_B": {
+      "sum": 7867,
+      "min": 1026,
+      "mean": 1123.86,
+      "median": 1104,
+      "max": 1325
+    },
+    "worker_ms": {
+      "sum": 17123.09,
+      "min": 2031.7,
+      "mean": 2446.16,
+      "median": 2406.59,
+      "max": 3006.2
+    },
+    "edge_ms": {
+      "sum": 16496.76,
+      "min": 1942.69,
+      "mean": 2356.68,
+      "median": 2318.59,
+      "max": 2917.41
+    },
+    "relay_difference_ms": {
+      "sum": 626.33,
+      "min": 84.58,
+      "mean": 89.48,
+      "median": 88.79,
+      "max": 98.95
+    },
+    "rounds": [
+      {
+        "turn": 1,
+        "tool": "python",
+        "images": 2,
+        "up_B": 249850,
+        "down_B": 1106,
+        "worker_ms": 2081.1,
+        "edge_ms": 1982.15,
+        "relay_difference_ms": 98.95,
+        "attempts": 1
+      },
+      {
+        "turn": 2,
+        "tool": "python",
+        "images": 2,
+        "up_B": 254534,
+        "down_B": 1325,
+        "worker_ms": 3006.2,
+        "edge_ms": 2917.41,
+        "relay_difference_ms": 88.79,
+        "attempts": 1
+      },
+      {
+        "turn": 3,
+        "tool": "python",
+        "images": 2,
+        "up_B": 253419,
+        "down_B": 1074,
+        "worker_ms": 2106.68,
+        "edge_ms": 2022.1,
+        "relay_difference_ms": 84.58,
+        "attempts": 1
+      },
+      {
+        "turn": 4,
+        "tool": "python",
+        "images": 2,
+        "up_B": 259782,
+        "down_B": 1198,
+        "worker_ms": 2614.27,
+        "edge_ms": 2522.32,
+        "relay_difference_ms": 91.95,
+        "attempts": 1
+      },
+      {
+        "turn": 5,
+        "tool": "python",
+        "images": 2,
+        "up_B": 263307,
+        "down_B": 1034,
+        "worker_ms": 2406.59,
+        "edge_ms": 2318.59,
+        "relay_difference_ms": 88.0,
+        "attempts": 1
+      },
+      {
+        "turn": 6,
+        "tool": "python",
+        "images": 2,
+        "up_B": 262398,
+        "down_B": 1026,
+        "worker_ms": 2031.7,
+        "edge_ms": 1942.69,
+        "relay_difference_ms": 89.01,
+        "attempts": 1
+      },
+      {
+        "turn": 7,
+        "tool": "finish",
+        "images": 2,
+        "up_B": 265766,
+        "down_B": 1104,
+        "worker_ms": 2876.55,
+        "edge_ms": 2791.5,
+        "relay_difference_ms": 85.05,
+        "attempts": 1
+      }
+    ]
+  },
+  "release_check": {
+    "scope": "Separate replay after instrumenting request body read time. No robot execution. Outside initial packet capture window. Both application relay records matched.",
+    "turns": 3,
+    "worker_ms": [
+      3134.73,
+      4909.4,
+      3208.48
+    ],
+    "edge_body_read_ms": [
+      909.78,
+      905.35,
+      939.86
+    ],
+    "status_codes": [
+      200,
+      200,
+      200
+    ],
+    "retries": 0
+  }
+}

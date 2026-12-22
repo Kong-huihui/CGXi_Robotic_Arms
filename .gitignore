@@ -30,6 +30,7 @@ __pycache__/
 /ACT右臂控制台
 /C6遥操作台
 /RUA27B推理控制台
+/RUA27B-5G控制台
 
 # Captures, experiments, model weights and rendered reports
 /calibration/inspection/

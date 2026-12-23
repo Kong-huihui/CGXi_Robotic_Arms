@@ -1,0 +1,46 @@
+# deps
+accelerate==1.16.0
+annotated-doc==0.0.7
+annotated-types==0.8.0
+anyio==4.16.0
+certifi==2026.11.20
+click==8.5.1
+filelock==4.7.0
+fsspec==2026.9.0
+h11==0.16.0
+hf-xet==1.8.2
+httpcore==1.0.9
+httpx==0.28.1
+huggingface_hub==1.33.0
+idna==3.22
+markdown-it-py==4.4.0
+mdurl==0.1.2
+numpy==2.1.2
+opencv-python-headless==4.11.0.86
+packaging==26.4
+pillow==13.0.0
+psutil==7.2.2
+pydantic==2.14.4
+pydantic_core==2.50.5
+Pygments==2.21.0
+PyYAML==6.0.5
+regex==2026.12.19
+rich==15.0.0
+safetensors==0.8.0
+shellingham==1.5.4
+tokenizers==0.23.3
+tqdm==4.70.2
+transformers==5.17.0
+typer==0.29.5
+typing-inspection==0.4.5
+typing_extensions==4.16.0
+# sdk
+pyrealsense2==2.59.2.11152
+# site-packages
+matplotlib==3.10.6
+numpy==2.1.2
+pillow==11.0.0
+PyYAML==6.0.3
+scipy==1.16.2
+torch==2.8.0+cu129
+torchvision==0.23.0+cu129

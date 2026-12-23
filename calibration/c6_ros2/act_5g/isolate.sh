@@ -8,7 +8,7 @@ fi
 # same isolated tree. Drop all privileges before loading the project.
 uid=$(/usr/bin/id -u)
 gid=$(/usr/bin/id -g)
-[[ "$uid" != 0 && "$PWD" == /home/workcell/Desktop/CGxi && "$job" == "$PWD"/.isaacsim-local/check/* ]]
+[[ "$uid" != 0 && "$PWD" == /home/kong/Desktop/CGxi && "$job" == "$PWD"/.isaacsim-local/check/* ]]
 [[ "$(stat -c %u "$job")" == "$uid" && ! -L "$OUT" && ! -L "$job/ipc" ]]
 env_args=()
 for name in HOME PATH PYTHONPATH LD_LIBRARY_PATH TMPDIR OUT ROS_HOME ROS_LOG_DIR ROS_DISTRO ROS_LOCALHOST_ONLY RMW_IMPLEMENTATION ROS_DOMAIN_ID PYTHONDONTWRITEBYTECODE PYTHONNOUSERSITE OPENBLAS_NUM_THREADS OMP_NUM_THREADS MKL_NUM_THREADS; do

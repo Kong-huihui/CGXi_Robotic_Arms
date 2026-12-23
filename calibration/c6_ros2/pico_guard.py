@@ -131,6 +131,9 @@ class Controls:
 
 
 class Guard:
+    TCP_ANGLE_DEG = .10
+    MOVING_TCP_ANGLE_DEG = TCP_ANGLE_DEG
+
     def __init__(self, stage, record, status, *, grasp=False, manual_recovery=False):
         self.manual_recovery = grasp and manual_recovery
         issues = pose_issues(record, live=True, allow_held=grasp, allow_drop=self.manual_recovery)
@@ -245,8 +248,12 @@ class Guard:
         tcp = vector(row["tcp_mm_deg"])
         delta = (Rotation.from_rotvec(expected[3:], degrees=True) *
                  Rotation.from_rotvec(tcp[3:], degrees=True).inv())
-        require(np.linalg.norm(tcp[:3]-expected[:3]) <= .5 and
-                np.degrees(delta.magnitude()) <= .10, "TCP disagrees with calibrated DH")
+        position_mm = np.linalg.norm(tcp[:3]-expected[:3])
+        angle_deg = np.degrees(delta.magnitude())
+        angle_limit = self.MOVING_TCP_ANGLE_DEG if running and row["moving"] else self.TCP_ANGLE_DEG
+        if not (position_mm <= .5 and angle_deg <= angle_limit):
+            raise ClearanceError("TCP disagrees with calibrated DH "
+                                 f"(position={position_mm:.5f}/0.5 mm, angle={angle_deg:.5f}/{angle_limit:.2f} deg)")
         self.jaw_feedback(state, reg)
         if not running and not stopping:
             require(np.max(abs(q-self.last_goal[0, :6])) <= Q_TOL, "idle joint drift")

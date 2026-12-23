@@ -5,7 +5,7 @@ import numpy as np
 from wire import route,context,REQ,RESP,send,receive
 
 class Client:
-    def __init__(self,host='198.51.100.1',bind=None,port=22709,quality=75):
+    def __init__(self,host='10.45.0.1',bind=None,port=22709,quality=75):
         self.dev,self.bind=route(host,bind)
         self.peer=(host,port)
         self.quality=int(quality)

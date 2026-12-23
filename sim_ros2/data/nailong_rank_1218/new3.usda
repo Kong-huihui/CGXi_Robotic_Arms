@@ -1,0 +1,51 @@
+#usda 1.0
+(
+    defaultPrim = "World"
+    metersPerUnit = 1
+    subLayers = [
+        @/home/kong/Desktop/CGxi/sim_ros2/data/c6_nailong_20261217/simulation/beam_camera_100/layers/up.usdc@
+    ]
+    upAxis = "Z"
+)
+
+over "World"
+{
+    over "YellowToy"
+    {
+        quatd xformOp:orient:layout = (0.05233595624294397, 0, 0, 0.9986295347545739)
+        double3 xformOp:translate = (-0.026999999999999996, -0.23800000000000002, 0.8470000000000001)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient:layout"]
+    }
+
+    over "Stuffing"
+    {
+        over "HeadMinus"
+        {
+            quatd xformOp:orient:layout = (0.05233595624294397, 0, 0, 0.9986295347545739)
+            double3 xformOp:translate = (0.014082977122599904, -0.20109215543080403, 0.8470000000000001)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient:layout"]
+        }
+
+        over "HeadPlus"
+        {
+            quatd xformOp:orient:layout = (0.05233595624294397, 0, 0, 0.9986295347545739)
+            double3 xformOp:translate = (0.005511643134652305, -0.28264295085100244, 0.8470000000000001)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient:layout"]
+        }
+
+        over "BellyMinus"
+        {
+            quatd xformOp:orient:layout = (0.05233595624294397, 0, 0, 0.9986295347545739)
+            double3 xformOp:translate = (-0.06563556720176343, -0.19422166121244414, 0.8470000000000001)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient:layout"]
+        }
+
+        over "BellyPlus"
+        {
+            quatd xformOp:orient:layout = (0.05233595624294397, 0, 0, 0.9986295347545739)
+            double3 xformOp:translate = (-0.07389331579990806, -0.2727888909465377, 0.8470000000000001)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient:layout"]
+        }
+    }
+}
+

@@ -7,7 +7,7 @@ import pyrealsense2 as rs
 import numpy as np
 from PIL import Image
 root=Path(sys.argv[1]).resolve()
-sensors={'beam':'BEAM_CAMERA_SERIAL','right_wrist':'WRIST_CAMERA_SERIAL'}
+sensors={'beam':'262422302578','right_wrist':'262422303690'}
 def atom(p,s):
     tmp=p.with_suffix(p.suffix+'.tmp')
     tmp.write_text(s)

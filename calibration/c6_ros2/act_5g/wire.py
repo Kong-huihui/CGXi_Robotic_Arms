@@ -12,10 +12,10 @@ def route(peer,local=None,edge=False):
     dev=row['dev']
     addr=local or row.get('prefsrc','')
     if edge:
-        if dev!='ogstun' or addr!='198.51.100.1': raise RuntimeError('UPF route required')
+        if dev!='ogstun' or addr!='10.45.0.1': raise RuntimeError('UPF route required')
     else:
         driver=Path('/sys/class/net',dev,'device/driver').resolve().name
-        if driver!='cdc_ether' or peer!='198.51.100.1' or not addr.startswith('198.51.100.'):
+        if driver!='cdc_ether' or peer!='10.45.0.1' or not addr.startswith('10.45.0.'):
             raise RuntimeError(f'expected Quectel ECM to UPF, found {dev} {addr}')
         if (Path('/sys/class/net')/dev/'carrier').read_text().strip()!='1':
             raise RuntimeError('ECM carrier absent')

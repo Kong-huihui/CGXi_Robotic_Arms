@@ -16,13 +16,13 @@ case "$2" in
  plan|preview|mock|test) ;;
  check|move|status|end_session)
     [[ -f "$JOB/live-scan.json" && ! -f "$JOB/replay" ]]
-    [[ "$(ip -4 route get 192.0.2.6)" == "192.0.2.6 dev enp5s0 src 192.0.2.10 "* ]]
+    [[ "$(ip -4 route get 192.168.6.7)" == "192.168.6.7 dev enp5s0 src 192.168.6.10 "* ]]
     exec 9<>.isaacsim-local/check/c6-session.lock
     case "$2" in
         status|end_session) flock -w 2 9 ;;
         *) flock -n 9 ;;
     esac
-    [[ -z "$(ss -Hnt dst 192.0.2.6)" ]]
+    [[ -z "$(ss -Hnt dst 192.168.6.7)" ]]
     net=()
     export LD_LIBRARY_PATH="$LD_LIBRARY_PATH:$PWD/ROS2-humble-v1.3b/v1.3b/cgx_ros/src/robot_arm_control/lib"
     ;;

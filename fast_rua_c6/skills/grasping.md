@@ -1,105 +1,141 @@
 # C6 manipulation skill
 
-Use this guidance with the user's instruction, current RGB-D observations, and measured robot state. It describes practical grasping techniques for the C6/AG-105 workcell. Start by reading robot.state(). If an object is already held, plan its transport or appropriate release before starting a new pickup.
+## 1. Observe and plan the order
 
-## Camera pixels and depth
+Align **before** opening. Make one placement per requested destination. After release leave that object where it landed. “Center as closely as possible” describes the approach before release. It does not request a second attempt. Report any residual offset, rotation or missed placement.
 
-- Both `over_shoulder` and `wrist` use **848 × 480 pixels each** (width × height). In each full frame, (0, 0) is the top left. Integer x runs right from 0 to 847 and y runs down from 0 to 479.
-- For `robot.to_world("wrist", (x, y))`, use pixels from the same wrist frame, preferably inside the mask returned by `robot.find("wrist", ...)`. Map cropped, resized, normalized or side-by-side display coordinates back to that camera's original frame first. Each camera has its own origin.
-- At close range, wrist RGB can be clear while depth is missing across the object. If the wrist estimate conflicts with the visible support surface (e.g. a bottom below the tabletop at z = 0.800 m), use `over_shoulder` to cross-check height and wrist RGB to inspect alignment.
-- Prefer `t = robot.measure("blue cube")` or `robot.measure(mask)` with the default cameras for upright blocks. When both views match, `getattr(t, "wrist_depth", None)` reports coverage, the source of the dimensions, and a sample of the estimated top surface. `t.wrist_estimates_m[y, x]` gives estimated optical depth only in missing wrist pixels on that surface. Zero means no estimate. The sample is a surface point, not a proposed grasp center. The projection assumes a level top and may disagree with the wrist sensor.
-- A single camera selection such as `cams=["wrist"]` gives an independent measurement without projection. `robot.to_world("wrist", (x, y))` continues to use sensor depth. For a current, supported top pixel with an estimate, `robot.to_world("wrist", (x, y), z=t.wrist_depth["top_z"])` intersects the ray with the estimated top plane. Remeasure after motion.
+Read `s = robot.state()` and both images first. If already holding, identify the object before planning. Check `s.pick_at` and `s.pick_angles`. A new task can start with a cube still held but no post-close reference. Current height cannot reconstruct that grasp. In that case explain the missing reference and the held object if you cannot proceed. Never preset the gap while holding.
 
-## Keep rigid blocks level throughout a transfer
+- Both RGB-D views, `over_shoulder` and `wrist`, are 848 × 480. Full-frame pixels start at top left, x 0–847 and y 0–479. Use pixels from the named view at the current pose.
+- For a unique object, `t = robot.measure(label)` uses SAM3 and depth in the available views. For multiple matches, choose a mask from `robot.find("over_shoulder", label)` and measure that mask. Check `t.found`. Use `t = robot.measure(t)` to update. `robot.look(t)` shows current images with matching outlines where available. `robot.look("all")` shows both views.
+- `robot.to_world("wrist", (x, y))` uses depth. Adding `z=...` projects onto that plane. `robot.to_pixel(xyz, camera)` projects a world point. If wrist depth has holes or puts a block under the table, cross-check with `robot.measure(label, cams=["over_shoulder"])` and wrist RGB. Check `t.face_source` when a square fit relies on outlines.
 
-- Choose a pickup orientation that can also reach the desired placement pose before closing on a block. If a vertical 90° grasp becomes singular at the gray tray, choose a reachable inclined orientation (often about 60°) **at the initial pickup**, while the block rests flat, and retain that orientation while holding the object. The wrist pitch describes the tool; the block can remain level with an inclined wrist when the grasp is established on a level block.
-- Do not change wrist pitch or roll during a transfer of an upright rigid block unless intentionally rotating the object and planning its resulting pose. A block gripped with pitch 90° and carried at pitch 60° tilts by about 30°. Its low corner can hit the tray floor or side before its center reaches the estimated seating position. If the intended destination is unreachable at the grasp orientation, lift clear, select a reachable staging surface, set the block down level and regrasp at an orientation compatible with the destination.
-- Before descending into a tray, inspect the external and wrist views for the held object's orientation and the opening. If the block is visibly tilted or its corner overhangs the opening, reposition/regrasp above or away from the tray instead of lowering it. At the final contact approach, use the true lowest block corner and small downward movements with fresh force observations, so there is an opportunity to reassess before further descent.
+### Measure the destination before each pickup
 
-## Inspect and regrasp a tilted block
+Follow the requested destinations. Only stacking has a **base cube** (lower) and an **upper cube**. Set both heights afresh for each pickup, in metres. `source_z` is the surface supporting the moving cube just before pickup. `support_z` is the surface that will support it after placement.
 
-1. Immediately after a successful close, lift the block a short distance above its source support and call `robot.look("all")`. End that Python cell so the next model turn can actually inspect both views before transporting the block. The gripper can report holding even when the cube is tilted or held on one corner.
-2. Inspect the cube's visible faces and edges against the calibrated table plane, tray rim, or a level reference block. Estimate how far the cube's top/bottom face departs from horizontal in pitch and roll. The camera's perspective and the wrist angle alone are insufficient to determine the cube angle. If the view is ambiguous, use a different view or the RGB-D measurement. As a planning guideline, a visibly tilted cube of roughly 10–15° or more, a corner grip, or a smaller tilt that would compromise tray clearance warrants a regrasp. Yaw in the horizontal plane is a separate alignment issue.
-3. If tilted, do not carry the cube into the tray. Choose a clear patch of tabletop, lift away from obstacles if necessary, and move above that patch. Lower until the cube's lowest corner is just above the surface (e.g. about 1–2 cm), then open the gripper to let the cube settle. This small controlled drop is permitted for recovery on empty tabletop; the final destination still requires supported placement. Retreat without dragging the block.
-4. Observe the settled cube again with both views, remeasure its pose and select a different grasp height, center, or wrist orientation that is reachable at the final destination. Reclose, lift a little, and inspect again. If the new grasp still tilts the cube, adjust and repeat based on the new observation. Continue the requested task once the cube is level and stable.
+| Move | Set `destination` to | `source_z` | `support_z` | Center over |
+| --- | --- | --- | --- | --- |
+| Base cube from table into empty tray | Tray | 0.800 | Measured tray floor | Tray opening |
+| Upper cube from table onto base | Settled base cube | 0.800 | Measured base top | Base top face |
+| User explicitly requests repositioning an existing upper cube | Same base cube | Verified base top | Same base top | Base top face |
+| Take upper cube off a stack to the table | Clear table patch | Verified base top | 0.800 | Requested table XY |
+| Move cube from tray floor to the table | Clear table patch | Verified tray floor | 0.800 | Requested table XY |
+| Move between table positions | Clear table patch | 0.800 | 0.800 | Requested table XY |
 
-## Select a grasp
-
-- Identify the requested object using a short English phrase with SAM3, for example `robot.find("over_shoulder", "yellow cube")`. Select the intended instance and use `robot.measure(mask)` for its 3D center, top, size, and suggested grip yaw. Inspect the outline if the identity or dimensions are uncertain.
-- A square cube can be rotated in the horizontal plane even though its length and width are equal. Align the gripper closing axis with the normal to an opposing pair of flat faces, never the diagonal between corners. The C6 RGB-D measurement of a cube now estimates `grip_yaw` from the top face footprint and lists the orthogonal alternative if available. Use that yaw (or the 90° alternative if the first is unreachable) with roll 0 and a reachable pitch, and perform the yaw change above the block before descending. At yaw 0 the jaws close along world Y; for a cube rotated approximately 25° relative to the table, a matching jaw yaw is approximately 25° or -65°. If the measurement reports uncertain direction, inspect the outlines in a fresh view and estimate the edge angle from calibrated world points. Do not treat a square like a round object.
-- Choose accessible opposing surfaces across a dimension that fits between the 145 mm fingers. Use the visible geometry to choose the wrist pitch and grasp yaw. Align the actual finger closing direction with the short side of the object; use the measured center for lateral alignment. Do not rely only on the color or the object name.
-- The endpoint of `robot.goto` is the midpoint of the metal fingertips at the current opening, not the flange. As the AG-105 closes, its fingers extend downward along the approach direction. A previous 116 mm to approximately 77 mm close moved the fingertip midpoint about 10 mm along that direction. Account for this when choosing the pre-close height near the table.
-- For a rigid block, grip the sides around its middle, leaving some object below the fingertip contact and clearance above the support. For a soft object, choose a sufficiently wide, stable section where both pads can make contact. Thin, irregular, or reflective objects can require another view or a different grasp.
-
-## Execute the grasp
-
-1. For an upright cube, compare the fitted top face `t.top_xy` with the visible outline and the full depth cloud center. A base far below the 0.800 m table, an implausibly tall cube, or a large shift of a stationary object suggests poor depth. Check the unobstructed view separately with `robot.measure(label, cams=["over_shoulder"])` or the wrist view. Use a clearly visible complete top face for XY alignment.
-2. Open or pre-shape the jaws above the blocks. Consider both fingers including their thickness. At yaw 0 the open fingers extend along ±Y. When another block is near that axis, consider the other face pair or a smaller opening that still clears the target. Complete XY and orientation changes up high. If remeasurement changes the target, realign there before descending. A single goto that changes XY and Z sweeps diagonally, even if its preview says reachable.
-3. Move straight down in world Z with orientation fixed, including for an inclined wrist. Close, check holding, and lift vertically before lateral travel. If empty, rise clear before correcting XY or yaw and trying again.
-4. Travel above surrounding objects. For an object that should remain upright, maintaining the grasp pitch/yaw during transport and placement avoids unintentionally rotating the object. At transport clearance, compare the held object and destination from the images. Correct for any offset between the object center and fingertips so the object, rather than the fingertips alone, is aligned with the destination. Lower the object onto the chosen support using the placement guidance below, then release, retreat, and use a fresh view to assess the result.
-
-Example after choosing a verified center, opening, orientation and heights from the scene. The alignment and descent can run in one Python cell.
+For a tray or block destination, measure its exposed surface while empty-handed. For a bare table destination use the chosen patch directly.
 
 ```python
-# Start clear of the blocks. Use the latest verified x, y even after remeasurement.
+target = robot.measure(destination)
+print(target)
+support_z = getattr(target, "support_z", None) if target.found else None
+robot.look(target)
+```
+
+After seating the base, withdraw and switch `destination` to the base cube. Run the measurement above and save `base_top_z = support_z` and `base_xy = target.top_xy` before fetching the upper cube. Find a clear view if either is missing. A measurement while holding updates alignment and may lack height data.
+
+Only when explicitly asked to reposition an existing upper cube, use `source_z = support_z = base_top_z` for the unchanged base. Make that move once. If the base moved, refresh the destination and preserve the actual source height at pickup.
+
+## 2. Align and grasp
+
+- For an upright cube, prefer the verified top-face center `t.top_xy` over a cloud center biased toward a side. Use `t.grip_yaw` or the orthogonal candidate printed with the fit. A square turned +25° can be gripped at +25° or −65°. Unknown yaw calls for a clearer outline or calibrated edge points. Zero is appropriate only for aligned faces. For other shapes select opposing surfaces within the jaw stroke.
+- Choose a pitch reachable at both ends while the block is level. Earlier tray and stacking poses used about 60° and 55° respectively. Try candidates in one cell with `robot.goto(xyz, pitch=p, yaw=yaw, roll=0, dry_run=True)`. Check `.ok` and `.why`. Each preview starts at the real pose. If singular, try a different pitch or the other face pair before gripping.
+- Preset the gap at clearance before **each** pickup, even when the previous release left the fingers fully open. For the 80 mm cubes try `opening = 0.70` (about 102 mm). A long closing stroke shifts the fingertip midpoint. Aim around mid-height. Align high, then descend and lift vertically at fixed angles.
+
+Example with verified heights in metres, a chosen opening fraction and a clear path. For a missed grasp, clear the pickup vertically before reassessing the current object pose.
+
+```python
 robot.gripper(opening)
 above = robot.goto((x, y, transit_z), pitch=pitch, yaw=yaw, roll=0)
+print(above)
 if above.ok:
     down = robot.goto(by=(0, 0, pick_z - above.at[2]))
+    print(down)
     if down.ok:
         g = robot.gripper("close")
         print(g)
-        print(robot.goto(by=(0, 0, lift_distance)))
-        robot.look("all")
-```
-
-## Place rigid blocks onto a support
-
-1. Seat the block while still gripping it. Keep its tilt and grasp unchanged. Save the original supporting surface as `source_z` and the destination surface as `support_z` in metres. The table is 0.800. For the same gray tray the earlier floor estimate was 0.805. Check the actual interior, since the visible rim and the overall box bounds are poor floor estimates. For stacking remeasure the placed block and use its top and center.
-2. Save the latest measurement, e.g. `gray = robot.measure("gray box")`. An object inside can hide the interior. Resolve a changed center using the exposed edges and both views. Complete lateral corrections high above the opening. Account for any offset between block center and fingertip center after closing.
-3. `g = robot.gripper("close")` records the actual post-close point as `g.pick_at`, retained as `robot.state().pick_at` through the lift. With an unchanged level grasp, `seat_z = g.pick_at[2] + support_z - source_z`. For example, a post-close z of 0.8305 from the table gives a seat near 0.8355 on a 0.805 floor. Reusing the open-jaw pickup height of 0.850 would leave the block suspended.
-4. Use ordinary travel for clear free space. Approach vertically and leave a short final descent, e.g. 8 mm if the opening and clearances are well observed. Allow more distance for uncertainty, tilted corners or wall contact. Use force monitoring from the earliest plausible contact. A 100 mm move at 0.01 m/s takes about 20 s including acceleration and holds.
-5. From that aligned pose, run the following as a separate observation step. The tool uses the post-close height, keeps XY and orientation, and never opens the jaws. It samples relative to a stationary airborne baseline at 20 Hz. It ends the descent on a force change (default `force_delta=2.5` in native units) or at the estimated seat. A preview with `dry_run=True` checks reachability only.
-
-```python
-m = robot.lower_to_support(source_z, support_z)
-print(m)
+        if g.holding:
+            print(robot.goto(by=(0, 0, lift_distance)))
+        else:
+            print(robot.goto(by=(0, 0, above.at[2] - robot.state().at[2])))
 robot.look("all")
 ```
 
-6. Inspect both images and `m.contact` before choosing the next action. `target_reached` means travel ended without crossing the threshold. `contact_detected` can also mean a corner or wall. Compare the peak with `settled_force_change_norm`, `settled_raw_delta` and the spread of the baseline. The latter two readings come from stationary samples. Units and axis signs are uncalibrated. A transient peak alone cannot establish seating. `above_seat_mm` is the signed height error relative to the geometric estimate.
-7. If the load has transferred near the expected height and the block is centered, open and retreat vertically. On early or side contact, lift clear and realign. With ambiguous feedback verify actual support with fresh geometry and views. Never descend further just to trigger a larger reading. If stacking, never search past the lower block for the tray floor. If tilt or grip changed, remeasure the lowest corner and use a short `robot.goto(..., speed=0.01, force_delta=2.5)` with the revised geometry.
+## 3. Inspect the lift and transfer
 
-## Verify and correct placement
+End the pickup cell after a short lift. Check both views for slip, a corner grip or tilt relative to level references. An inclined wrist can hold a level cube. If the cube tilts enough to compromise clearance, recover on clear tabletop away from the destination. Only for a tilted regrasp, bring the lowest corner close to that patch, let the cube settle, withdraw, remeasure and change the grasp. Use supported placement for the task itself.
 
-After releasing and retreating, compare the latest views and gripper state with the user's full request. If the requested arrangement and retreat are complete, call the separate `finish` tool immediately. Replaying the placement descent and opening an already empty gripper cannot improve the block's position.
+Lift clear before lateral travel. Preserve the pickup pitch and roll. Switching from pitch 90° to 60° while holding tilts the cube by about 30°. If a different tilt is needed, place on a reachable staging surface and regrasp.
 
-**Example — completed single-block task.** The user asked “把桌面上的黄色方块放到灰盒里面的中央，完成后张开夹爪并退开。” The latest view shows the yellow cube resting in the center of the gray box. The gripper is open, `holding=False`, and the fingertips have already lifted clear. The next call is `finish` with these arguments.
-
-```json
-{"status":"done","summary":"黄块已放在灰盒中央，夹爪已张开并退开。"}
-```
-
-- If the user also requested a blue cube on top, the yellow placement completes only the first step. Once the yellow cube is level and stable in the box, proceed to the blue cube.
-- If the view is ambiguous, use a fresh observation to resolve the uncertainty. If a specific placement error needs correction, use `robot.find` and `robot.measure` at the block's current location, regrasp, reposition and verify. If correction is unreachable, report the obstacle and what was achieved.
-
-## Reachability and recovery
-
-- Before grasping, consider both the pickup and placement locations. Each `robot.goto(..., dry_run=True)` previews from the current measured pose without moving. Inspect `.ok` and `.why` for each candidate. A successful preview of the approach does not verify the whole transfer.
-- For a singular pose above a block, keep the measured face-aligned yaw and try several pitches in one Python cell. For example, with `above` and `yaw` from this scene:
+**Yaw for placement.** Preserve the current heading when it already fits. For aligned stacking or a requested direction, compare corresponding edges in world XY. The tray center alone gives no edge direction. For an unmarked square at +25° going onto a base at +10°, turn the wrist by −15°. When a turn is needed and the swept corners and fingers are clear, turn at travel height. Keep pitch and roll fixed. With measured edge headings in degrees, the shortest equivalent turn for an unmarked square is
 
 ```python
-for pitch in (60, 55, 50, 45):
-    trial = robot.goto(above, pitch=pitch, yaw=yaw, roll=0, dry_run=True)
-    print(trial)
-    if trial.ok:
-        break
+delta = (target_edge - held_edge + 45) % 90 - 45
+print(robot.goto(yaw=robot.state().angles[1] + delta))
+robot.look("all")
 ```
 
-Use a feasible candidate for the next decision. If none works, reconsider the approach height, staging pose or other pair of faces. Adding full turns to yaw repeats the same orientation.
-- The real gray tray near world X = 0.41 m has limited top-down reach. Earlier C6 trials successfully carried and placed 80 mm cubes using approximately 60° downward pitch for the tray and approximately 55° for stacking above the lower cube. These angles are examples of reachable poses from those scenes, not required grasp angles for other objects or positions.
-- A failed long Cartesian move does not mean the whole task is impossible. From a low grasp, try first lifting at the same X/Y, then moving at clearance with a reachable orientation. If the solver reports a singular pose or an out-of-range target, try a different pitch/yaw, shorter Cartesian segments, or a suitable intermediate pose. Changing only roll at a nearly vertical wrist may not resolve a reach problem.
-- If already holding an object vertically and the destination is only reachable at a tilt, consider the object's resulting orientation. Choose an attainable placement or, where there is a suitable clear staging surface, set the object down and regrasp it at a compatible tilt before transporting.
-- Use feedback from each action to decide the next action. Repeating an identical observation or unreachable request without a change in scene or intent rarely adds information. Try a different feasible plan, or finish with a clear explanation if blocked. When the requested arrangement is observed, finish and summarize the result.
+Verify the heading and refresh XY afterward because an offset grip swings the center. A marked face may require a specific heading instead of square symmetry.
 
-- When a short sequence is already clear from current measurements, combine the successive robot calls in one Python cell and use their returned values to decide whether to proceed. For example, approach and descend, then test the gripper holding result before lifting. For rigid blocks stop the cell after the short lift and camera look, so that the next decision incorporates the observed orientation. This saves model turns while preserving visual inspection. Take new pictures when they can change the next decision.
+## 4. Place with feedback
+
+### Center over the destination
+
+At travel height after transport and yaw correction, remeasure the selected destination. For the upper cube aim at the base's top face even if the base sits off-center in the tray. Keep the saved `support_z`.
+
+```python
+current_target = robot.measure(target)
+print(current_target)
+robot.look(current_target)
+```
+
+Compare the saved and current face spans and centers in both views. A partial depth patch can shift the estimated center. Prefer `saved_align_xy` for an unchanged, occluded base and `observed_align_xy` for a clearly moved target. Both are fingertip XY at the current yaw. Refresh after turning. If the target is hidden, check the saved grasp-adjusted XY hint. At clearance, use the suggested `align_xy` if the views agree with it, or select the appropriate alternative. Keep the current travel height. Verify alignment before descending.
+
+```python
+xy = getattr(current_target, "align_xy", None)
+if xy is not None:
+    aligned = robot.goto((*xy, robot.state().at[2]))
+    print(aligned.ok, aligned.target, aligned.at)
+```
+
+### Release a level block with force feedback
+
+Pass the two surface heights directly. The tool accounts for the held cube and grasp offset. Both layers use the same monitored descent and release decision. Equal seat and search-limit heights mean force is monitored only down to the estimated seat.
+
+```python
+visually_seated = False
+m = robot.lower_to_support(source_z, support_z)
+print(m)
+print(m.seat_z, m.search_limit_z)
+robot.look("all")
+```
+
+Decide in the next turn for **every** cube. Check `m.contact["placement_force"]["evidence"]`, actual height and both views. `m.ok` only describes pose.
+
+- **Unconfirmed.** With `no_crossing`, `unavailable` or `crossing_not_sustained`, keep holding. For example, a peak of 0.460 and 0.026 after halt at `target_reached` left the upper cube hanging. If useful, check once at rest.
+
+```python
+print(robot.state().force)
+robot.look("all")
+```
+
+A near-zero `raw_delta_from_before_descent` means the load hardly changed. Check the saved support and grasp. On `search_exhausted` the search is complete. Correct only a specific error at clearance. If unresolved, finish stuck while holding.
+
+- **Sustained contact.** Check for an edge or wall. If high, tilted or snagged, inspect and lift clear before correcting XY or yaw. In the next cell set `visually_seated` from the latest two views and actual height for this descent. Use True only for a level, supported block clear of edges.
+
+For either 80 mm cube, use `robot.release_block(transit_z)` once. Choose an absolute travel height in metres clear of the cube and tray. Recheck that height for the upper cube whose top is at `support_z + 0.080`. The tool eases the gap to 90 mm, opens to 102 mm, lifts vertically from the new fingertip position, then opens fully. It includes the retreat. Do not add another open or lift after a completed release.
+
+```python
+evidence = (m.contact or {}).get("placement_force", {}).get("evidence")
+if evidence == "persistent_change" and visually_seated:
+    print(robot.release_block(transit_z))
+else:
+    print("Still holding", evidence)
+robot.look("all")
+```
+
+## 5. Verify the whole task
+
+Check the current views after the release and retreat. Leave placed objects untouched, even if off-center or crooked. No nudging, rotating, regrasping or hovering for another alignment pass. Continue only with remaining requested moves, including any necessary transfer from temporary staging.
+
+For a stack, aim the upper cube at the actual settled base. If the base cannot support it, report the incomplete result. Once the final object is released and the requested retreat is complete, call `finish` directly. Use `done` for a successful placement and `keep_partial` for a missed or uncertain result. Describe any visible error. If still holding an unresolved load, report it with `stuck`.

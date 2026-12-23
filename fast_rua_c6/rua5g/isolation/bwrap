@@ -1,0 +1,60 @@
+#!/bin/bash
+# Private PATH of the 5G console only. All other bwrap invocations pass through.
+set -euo pipefail
+root=/home/kong/Desktop/CGxi
+if [[ "${9:-}" == --unshare-net && "${28:-}" == pico-check && "$PWD" == "$root" ]]; then
+    if /usr/bin/bwrap --ro-bind / / --dev /dev --proc /proc --unshare-net /usr/bin/true 2>/dev/null; then
+        exec /usr/bin/bwrap "$@"
+    fi
+    work="$root/.isaacsim-local/check/duo.fDMXwInr/slot0"
+    out="$CGXI_ROS_OUTPUT"
+    [[ "$out" == "$root"/.isaacsim-local/ros2/pico-check.* && -O "$out" && -O "$work" ]]
+    [[ "$(realpath "$out")" == "$out" && "$(realpath "$work")" == "$work" ]]
+    [[ "$VALID_SRC" == "$root"/.isaacsim-local/fast-rua/runs/isaac.*/scenes/closed_loop.py ]]
+    [[ -f "$VALID_SRC" && "$(realpath "$VALID_SRC")" == "$VALID_SRC" ]]
+    sim=/home/kong/ROS2_ORAN_Co_Design/isaac_stack/isaacsim-5.1.0
+    mounts=(--ro-bind / / --dev-bind /dev /dev --proc /proc --unshare-net
+            --bind "$work" "$work" --bind "$work/tmp" /tmp --bind "$work/shm" /dev/shm
+            --bind "$out" "$out" --chdir "$root")
+    cmd=("$sim/python.sh" -B -u "$VALID_SRC" pico-check --portable-root "$work/portable")
+    expected=("${mounts[@]}" "${cmd[@]}");args=("$@")
+    [[ $# == "${#expected[@]}" ]]
+    for i in "${!expected[@]}"; do [[ "${args[i]}" == "${expected[i]}" ]]; done
+    env_args=()
+    for name in HOME PATH PYTHONPATH LD_LIBRARY_PATH TMPDIR ROS_HOME ROS_LOG_DIR ROS_DISTRO ROS_LOCALHOST_ONLY RMW_IMPLEMENTATION ROS_DOMAIN_ID PYTHONDONTWRITEBYTECODE PYTHONNOUSERSITE OPENBLAS_NUM_THREADS OMP_NUM_THREADS MKL_NUM_THREADS PICO_IK CGXI_ROS_OUTPUT XDG_CACHE_HOME XDG_RUNTIME_DIR XDG_CONFIG_HOME XDG_DATA_HOME CUDA_CACHE_PATH OPTIX_CACHE_PATH TORCH_HOME HF_HOME HF_HUB_OFFLINE HF_HUB_DISABLE_TELEMETRY TOKENIZERS_PARALLELISM TRANSFORMERS_OFFLINE JOB slot VALID_SRC QUERY_STRIDE PRED_STEPS FAST_RUA_WORK USER LOGNAME; do
+        env_args+=("$name=${!name:-}")
+    done
+    uid=$(id -u);gid=$(id -g); [[ "$uid" != 0 ]]
+    exec /usr/bin/sudo -n /usr/bin/bwrap --die-with-parent "${mounts[@]}" -- \
+        /usr/bin/setpriv --reuid="$uid" --regid="$gid" --clear-groups --no-new-privs --bounding-set=-all -- \
+        /usr/bin/env -i "${env_args[@]}" "${cmd[@]}"
+fi
+sim=/home/kong/ROS2_ORAN_Co_Design/isaac_stack/isaacsim-5.1.0
+if [[ "$PWD" != "$root" || $# != 17 || "${16:-}" != fast_rua_c6/primitive.py ]]; then
+    exec /usr/bin/bwrap "$@"
+fi
+if /usr/bin/bwrap --ro-bind / / --dev /dev --proc /proc /usr/bin/true 2>/dev/null; then
+    exec /usr/bin/bwrap "$@"
+fi
+mode="${17}"
+[[ "$mode" == session_read || "$mode" == session ]]
+[[ "$OUT" == "$root"/.isaacsim-local/check/rua-primitive.*/"$mode" ]]
+[[ "$(realpath -- "$OUT")" == "$OUT" && ! -L "$OUT" && -d "$OUT" ]]
+uid=$(/usr/bin/id -u)
+gid=$(/usr/bin/id -g)
+[[ "$uid" != 0 && "$(stat -c %u "$OUT")" == "$uid" ]]
+[[ "$(readlink /proc/$$/fd/9)" == "$root/.isaacsim-local/check/c6-session.lock" ]]
+# The calling shell must already hold the session lock and have checked the route.
+expected=(--ro-bind / / --dev /dev --proc /proc --bind "$OUT" "$OUT" --chdir "$root" "$sim/python.sh" -B -u fast_rua_c6/primitive.py "$mode")
+args=("$@")
+for i in "${!expected[@]}"; do [[ "${args[i]}" == "${expected[i]}" ]]; done
+env_args=()
+for name in HOME PATH PYTHONPATH LD_LIBRARY_PATH TMPDIR OUT ROS_HOME ROS_LOG_DIR ROS_DISTRO ROS_LOCALHOST_ONLY RMW_IMPLEMENTATION ROS_DOMAIN_ID PYTHONDONTWRITEBYTECODE PYTHONNOUSERSITE OPENBLAS_NUM_THREADS OMP_NUM_THREADS MKL_NUM_THREADS; do
+    env_args+=("$name=${!name}")
+done
+# Retain fd 9 in this unprivileged shell while sudo closes its extra fds.
+/usr/bin/sudo -n /usr/bin/bwrap --die-with-parent --ro-bind / / --dev /dev --proc /proc \
+    --perms 1777 --tmpfs /dev/shm --bind "$OUT" "$OUT" --chdir "$root" -- \
+    /usr/bin/setpriv --reuid="$uid" --regid="$gid" --clear-groups --no-new-privs --bounding-set=-all -- \
+    /usr/bin/env -i "${env_args[@]}" "$sim/python.sh" -B -u fast_rua_c6/primitive.py "$mode"
+exit $?

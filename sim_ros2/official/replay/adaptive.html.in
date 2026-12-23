@@ -1,0 +1,43 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C6 · 自适应跟随实验</title>
+<style>
+*{box-sizing:border-box}body{background:#f3f5f8;font:16px/1.65 system-ui;color:#162e41;margin:3vh auto;padding:0 3%;max-width:1090px}small,p{color:#53697a}h1{font-size:28px;margin:4px 0 12px}section{border-radius:14px;background:white;padding:18px;margin:14px 0;overflow:auto}
+button,select{font:inherit;cursor:pointer;padding:6px 11px;border:1px solid #cfd8e0;background:white;border-radius:7px;margin:4px 4px 4px 0;color:inherit}button.on{background:#173a55;color:white}table{border-collapse:collapse;width:100%;white-space:nowrap}td,th{text-align:right;border-bottom:1px solid #e0e7ec;padding:10px 8px;font-variant-numeric:tabular-nums}td:first-child,th:first-child{text-align:left;font-weight:bold}th{font-size:13px;color:#53697a}tr:last-child td{background:#edf9f5}canvas,input{width:100%}#vals{font-variant-numeric:tabular-nums}details{margin:14px auto}summary{cursor:pointer;font-weight:bold}b{color:#007767}select{max-width:100%}
+</style>
+<small>CGXI　/　右臂 C6　·　2026-12-17　·　离线仿真</small>
+<h1>自适应跟随能省下多少关节运动？</h1>
+<nav id="tabs"></nav>
+<section><b id="title"></b><table><thead><tr><th>方案</th><th>位置均值 mm</th><th>位置 P95 mm</th><th>朝向均值 °</th><th>六轴行程 °</th><th>高频波动 °/s</th><th>最小桌距 mm</th></tr></thead><tbody id="rows"></tbody></table><small id="comment"></small></section>
+<section><select id="clip"></select><select id="variable"><option>位置误差 mm</option><option>朝向误差 °</option><option>相对高度 mm</option><option>六轴每帧行程 °</option><option>自适应混合比例 %</option></select>
+<canvas id="graph" width="1600" height="500"></canvas>
+<input id="pos" type="range" min="0" aria-label="仿真时间"><div id="vals"></div><small>拖动查看每一帧。统计表覆盖当前分组，曲线只显示所选片段。横轴为仿真秒数。</small>
+<details><summary>这个片段的统计</summary><div id="detail"></div></details></section>
+<details open><summary>怎样理解结果</summary>
+<p>手柄平移与转腕倍率均为 100%。以右臂闭爪金属指尖中点作为固定工具参考点。前三轮拟合控制柜响应并比较 20 组自适应参数，第四轮留作本次方案验证。前三轮 28 段中第 3 轮从第 62 帧开始的一段，三组均未通过自碰净距检查，未纳入均值。断帧等待不计入误差均值。各组都用相同的输入，按帧加权。</p>
+<p>原参数的位置增益为 80，固定方案为 110。自适应在两套 Lula 策略的加速度之间平滑混合，位置增益分别为 80 和 170，姿态度量权重分别为 10 和 4。混合比例取决于手柄速度、位置误差和雅可比矩阵最小奇异值，靠近奇异位姿时额外衰减最难运动的关节组合。没有额外关节预测。</p>
+<p>高频波动为 20 Hz 关节反馈差分速度经 4 Hz 三阶双向高通后的六轴合成均方根，跳过少于 32 帧的片段及首尾各 5 个样本。快速主动操作也会贡献高频成分。最小桌距取 20 Hz 反馈点。检查包含全段插值净距和 240 Hz 插值反馈。极端输入直接施加在规划目标上，每段含最后 2 秒静置。重复运动为 6 秒一个周期。</p>
+<p>使用 Isaac Sim 的 Lula、标定工位几何和延迟模型。没有模拟软物接触、无线链路波动或设备热降频。未下发真机指令。</p></details>
+<script>
+const data=INPUT_JSON;
+const $=s=>document.getElementById(s),c=$('graph').getContext('2d'),sel=$('clip'),sl=$('pos'),v=$('variable'),colors=['#52687f','#c75b23','#00816c','#7550b1'],names=['原参数','固定 110','自适应','目标'];
+let group;
+function table(a){return a.map((r,j)=>'<tr><td style="color:'+colors[j]+'">'+names[j]+'</td>'+r.slice(1).map((x,i)=>'<td>'+(x==null?'—':x.toFixed(i===4?3:2))+'</td>').join('')+'</tr>').join('')}
+function choose(i){
+ group=data[i];Array.from($('tabs').children).forEach((b,k)=>b.className=i===k?'on':'');
+ $('title').textContent=group.title+'　·　'+group.items.length+' 段　·　'+group.stats[0][0]+' 帧';
+ $('rows').innerHTML=table(group.stats);
+ $('comment').textContent=['固定 110 的平均位置误差最小。自适应的 P95 误差、行程和高频波动最小，朝向误差略高。','仅统计 27 个共同通过的片段。','建议分别查看上抬和连续转腕。综合均值会掩盖两者的差异。','比较开始与稳定后的变化，固定延迟模型无法反映设备随开机时间的变化。'][i];
+ sel.innerHTML='';group.items.forEach(a=>sel.add(new Option(a.title)));sel.selectedIndex=0;reset()
+}
+function reset(){let t=group.items[sel.selectedIndex];sl.max=t.points.length-1;sl.value=sl.max;$('detail').innerHTML='<table><thead>'+$('rows').parentNode.querySelector('thead').innerHTML+'</thead>'+table(t.stats)+'</table>';draw()}
+function draw(){
+ let points=group.items[sel.selectedIndex].points,idx=+sl.value,j=v.selectedIndex,ids=j===4?[2]:j===2?[0,1,2,3]:[0,1,2];
+ let lines=ids.map(k=>points.map(r=>j===4?100*r[1]:k===3?r[0]:r[2+4*k+j])),all=lines.flat(),lo=Math.min(0,...all),hi=Math.max(.01,...all),x=i=>115+1430*i/Math.max(points.length-1,1),y=a=>425-385*(a-lo)/(hi-lo);
+ c.clearRect(0,0,1600,500);c.font='23px sans-serif';c.fillStyle='#617487';
+ for(let i=0;i<=5;i++){let h=425-i*77;c.fillText((lo+(hi-lo)*i/5).toFixed(2),5,h+7);c.fillRect(115,h,1430,1);c.fillText(((points.length-1)*i/100).toFixed(1)+'s',90+i*286,470)}
+ lines.forEach((a,n)=>{c.strokeStyle=colors[ids[n]];c.lineWidth=3.5;c.beginPath();a.forEach((u,i)=>c.lineTo(x(i),y(u)));c.stroke()});c.fillRect(x(idx),32,2,400);
+ $('vals').innerHTML=(idx*.05).toFixed(2)+' s　'+lines.map((a,n)=>'<strong style="color:'+colors[ids[n]]+'">'+names[ids[n]]+' '+a[idx].toFixed(2)+'</strong>').join('　')
+}
+data.forEach((g,i)=>{let b=document.createElement('button');b.textContent=g.title;b.onclick=()=>choose(i);$('tabs').appendChild(b)});
+sel.onchange=reset;v.onchange=sl.oninput=draw;choose(0)
+</script></html>

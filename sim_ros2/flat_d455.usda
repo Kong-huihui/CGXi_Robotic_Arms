@@ -1,0 +1,39 @@
+#usda 1.0
+(
+    defaultPrim = "World"
+    metersPerUnit = 1
+    subLayers = [@../CGXi_YellowToy_Plush.usda@]
+    upAxis = "Z"
+)
+
+over "World"
+{
+    over "RightArm"
+    {
+        over "G6_link6"
+        {
+            over "WristCameraMount"
+            {
+                # Clock the complete R43 mount +90 degrees about link 6.
+                # Keep the housing, cable and bracket in both clearance models.
+                matrix4d xformOp:transform = ((-1,0,0,0), (0,1,0,0), (0,0,-1,0), (0,0,0.01,1))
+
+                over "Head"
+                {
+                    # Approximate optical pose fitted to two images of the jaw pivots.
+                    matrix4d xformOp:transform = ((-0.99803126,-0.06205167,-0.00912071,0), (0.06182961,-0.94903385,-0.30904993,0), (0.01052120,-0.30900542,0.95100208,0), (-0.00489540,-0.10068863,0.00593141,1))
+
+                    over "RightWristCamera"
+                    {
+                        # Pinhole view at 424 x 240. Pixel centres are integer indexed.
+                        float focalLength = 10
+                        float horizontalAperture = 19.86960566
+                        float verticalAperture = 11.26568244
+                        float horizontalApertureOffset = 0.01843786
+                        float verticalApertureOffset = 0.23108607
+                    }
+                }
+            }
+        }
+    }
+}

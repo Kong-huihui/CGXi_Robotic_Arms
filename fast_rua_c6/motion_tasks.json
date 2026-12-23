@@ -1,0 +1,7 @@
+[
+  {"name":"rectangle","title":"空中画矩形","task":"Trace a rectangle from the current position with relative movements only (by=). Travel 8 cm along +X and 5 cm along +Y, closing the rectangle at the starting point. Keep Z, orientation and gap unchanged."},
+  {"name":"arc","title":"绕轴摆动再回位","task":"Swing the hand around a vertical axis at (0.070, -0.338, 1.020) by 25 degrees, then return home."},
+  {"name":"grip","title":"闭爪上移再张开","task":"Close the empty gripper, move it straight up 6 cm from here, then open it. Remain there."},
+  {"name":"hover","title":"移到白纸上方","task":"Hover directly above the centre of the paper, at Z=1.020 m with gripper open. Stay there. Do not touch the toy."},
+  {"name":"transfer","title":"自主抓取放到白纸","task":"Pick up the orange plush by the head and set it down on the white paper. Verify the grasp visually before transferring."}
+]

@@ -1,0 +1,77 @@
+{
+  "cases": [
+    {
+      "id": 1,
+      "scene": "new1.usda",
+      "dx_mm": -30,
+      "inward_mm": 33,
+      "x_mm": -47,
+      "y_mm": -302,
+      "nearest_mm": {
+        "train": 9.486832980505138,
+        "validation": 10.04987562112089
+      },
+      "face": "up",
+      "head": "left",
+      "edge_deg": 0
+    },
+    {
+      "id": 2,
+      "scene": "new2.usda",
+      "dx_mm": 10,
+      "inward_mm": 63,
+      "x_mm": -7,
+      "y_mm": -272,
+      "nearest_mm": {
+        "train": 10.04987562112089,
+        "validation": 10.04987562112089
+      },
+      "face": "down",
+      "head": "right",
+      "edge_deg": 9
+    },
+    {
+      "id": 3,
+      "scene": "new3.usda",
+      "dx_mm": -10,
+      "inward_mm": 97,
+      "x_mm": -27,
+      "y_mm": -238,
+      "nearest_mm": {
+        "train": 10.04987562112089,
+        "validation": 11.40175425099138
+      },
+      "face": "up",
+      "head": "right",
+      "edge_deg": -6
+    },
+    {
+      "id": 4,
+      "scene": "new4.usda",
+      "dx_mm": 30,
+      "inward_mm": 129,
+      "x_mm": 13,
+      "y_mm": -206,
+      "nearest_mm": {
+        "train": 9.486832980505138,
+        "validation": 34.20526275297414
+      },
+      "face": "down",
+      "head": "left",
+      "edge_deg": -4
+    }
+  ],
+  "initial_q_deg": [
+    66.41022491455078,
+    2.9706156253814697,
+    99.4487533569336,
+    262.0179138183594,
+    24.186967849731445,
+    266.3257141113281
+  ],
+  "initial_gap_mm": 144.99883449693462,
+  "goal_mm": [
+    422,
+    -335
+  ]
+}

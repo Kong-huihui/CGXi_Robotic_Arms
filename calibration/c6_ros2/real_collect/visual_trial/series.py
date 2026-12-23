@@ -104,7 +104,7 @@ def series(panel, reference, dataset=None):
             show(job,f'第 {n}/{last} 轮 · 正在取景','右臂已停稳。请摆好奶龙，手撤出后保持摆位。')
         t=time.monotonic()
         with (job/'scan.log').open('x') as log:
-            subprocess.run(['/home/workcell/miniconda3/envs/myenv/bin/python','-Bu',Path(__file__).resolve(),
+            subprocess.run(['/home/kong/miniconda3/envs/myenv/bin/python','-Bu',Path(__file__).resolve(),
                             'capture',job,panel,reference],env=env,check=True,stdout=log,stderr=subprocess.STDOUT)
         times['scan']=round(time.monotonic()-t,3)
         show(job,f'第 {n}/{last} 轮 · '+('Isaac Sim 抓放验证' if dataset else '正在准备'),

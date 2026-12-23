@@ -1,0 +1,106 @@
+--- a/src/moveit_controller.cpp
++++ b/src/moveit_controller.cpp
+@@ -107,17 +107,50 @@
+         RCLCPP_INFO(this->get_logger(), "Number of interpolated points: %d", interpolated_point_num);
+ 
+-        CRresult res = cr_path_action(robotHandle, 1, 2);  
++        // Review-only change for the existing controller. A command ACK alone
++        // does not demonstrate physical standstill or safety-rated stopping.
++        const auto finish = [&](bool failed, const char* reason) {
++            const auto stop = cr_path_action(robotHandle, 1, 0);
++            PathRunMsg state{};
++            state.pathrunstatus = -1;
++            BOOL moving = -1;
++            const bool stopped = stop == sucess &&
++                cr_path_currentRunStatus_get(robotHandle, &state) == sucess &&
++                (state.pathrunstatus == 0 || state.pathrunstatus == 10001) &&
++                cr_get_robotMoveStatus(robotHandle, &moving) == sucess && moving == 0;
++            if (!stopped || failed) {
++                result->error_code = control_msgs::action::FollowJointTrajectory::Result::INVALID_GOAL;
++                result->error_string = stopped ? reason : "Stop unconfirmed";
++                goal_handle->abort(result);
++            } else if (goal_handle->is_canceling()) {
++                result->error_string = "Canceled";
++                goal_handle->canceled(result);
++            } else {
++                result->error_code = control_msgs::action::FollowJointTrajectory::Result::SUCCESSFUL;
++                goal_handle->succeed(result);
++            }
++        };
++        if (goal_handle->is_canceling()) {
++            goal_handle->canceled(result);
++            return;
++        }
++        CRresult res = cr_path_action(robotHandle, 1, 2);
+         if (res != sucess) {
+-            RCLCPP_ERROR(this->get_logger(), "Failed to start streaming mode. Error code: %d", res);
+-            result->error_code = control_msgs::action::FollowJointTrajectory::Result::INVALID_GOAL;
+-            goal_handle->abort(result);
+-            return;
+-        }
+-        PathData pathData;
+-        pathData.pathPoints = new PathPoint[10000];
++            // A timeout can leave acceptance unknown.
++            if (res == operate_timeout || res == result_invalid) {
++                finish(true, "Stream request outcome unknown");
++            } else {
++                result->error_code = control_msgs::action::FollowJointTrajectory::Result::INVALID_GOAL;
++                result->error_string = "Stream request failed";
++                goal_handle->abort(result);
++            }
++            return;
++        }
++        PathPoint point_storage{};
++        PathData pathData{};
++        pathData.pathPoints = &point_storage;
+         pathData.pathPointsNum = 1;
+         pathData.moveTime = 2;
+ 
+-        PathDownloadData pathDownloadData;
++        PathDownloadData pathDownloadData{};
+         pathDownloadData.pathPara.index = 1;
+         pathDownloadData.pathPara.moveType = 0;
+@@ -156,31 +189,16 @@
+ 
+ 		
+-				res = cr_path_download(robotHandle, pathDownloadData);
+-				if (res != sucess) 
+-				{
+-					RCLCPP_ERROR(this->get_logger(), "Failed to download path point. Error code: %d", res);
+-					result->error_code = control_msgs::action::FollowJointTrajectory::Result::INVALID_GOAL;
+-					goal_handle->abort(result);
+-					return;
+-				}
+-		
+-				if (goal_handle->is_canceling()) {
+-					result->error_code = control_msgs::action::FollowJointTrajectory::Result::SUCCESSFUL;
+-					goal_handle->canceled(result);
+-					RCLCPP_INFO(this->get_logger(), "Goal canceled");
+-					return;
+-				}  
+-			}				
+-        }
+-        delete[] pathData.pathPoints;  // 释放内存
+-    
+-        res = cr_path_action(robotHandle, 1, 0);  
+-        if (res != sucess) {
+-            RCLCPP_ERROR(this->get_logger(), "Failed to stop streaming mode. Error code: %d", res);
+-        }
+-    
+-        result->error_code = control_msgs::action::FollowJointTrajectory::Result::SUCCESSFUL;
+-        goal_handle->succeed(result);
+-        RCLCPP_INFO(this->get_logger(), "Goal succeeded");
++                if (goal_handle->is_canceling()) {
++                    finish(false, "Canceled");
++                    return;
++                }
++                res = cr_path_download(robotHandle, pathDownloadData);
++                if (res != sucess) {
++                    finish(true, "Path download failed");
++                    return;
++                }
++            }
++        }
++        finish(false, "");
+     }
+ 

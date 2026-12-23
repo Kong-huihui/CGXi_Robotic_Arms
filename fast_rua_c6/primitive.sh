@@ -5,7 +5,7 @@ job=$(realpath "$1")
 mode="$2"
 cd "$(dirname "$(realpath "$0")")/.."
 [[ "$job" == "$PWD/.isaacsim-local/check/"rua-primitive.* ]]
-sim="/home/workcell/ROS2_ORAN_Co_Design/isaac_stack/isaacsim-5.1.0"
+sim="/home/kong/ROS2_ORAN_Co_Design/isaac_stack/isaacsim-5.1.0"
 ros="$sim/exts/isaacsim.ros2.bridge/humble"
 usd=("$sim"/extscache/omni.usd.libs-*)
 unset CONDA_PREFIX PYTHONHOME VIRTUAL_ENV PYTHONEXE FASTRTPS_DEFAULT_PROFILES_FILE FASTDDS_DEFAULT_PROFILES_FILE ROS_NAMESPACE
@@ -19,11 +19,11 @@ startup_error() {
 case "$mode" in
  mock|session_mock) ;;
  state|preview|move|session|session_read|recover)
-    [[ "$(ip -4 route get 192.0.2.6)" == "192.0.2.6 dev enp5s0 src 192.0.2.10 "* ]] ||
-        startup_error "右臂控制柜 192.0.2.6 的直连路由未就绪（enp5s0，192.0.2.10）"
+    [[ "$(ip -4 route get 192.168.6.7)" == "192.168.6.7 dev enp5s0 src 192.168.6.10 "* ]] ||
+        startup_error "右臂控制柜 192.168.6.7 的直连路由未就绪（enp5s0，192.168.6.10）"
     exec 9<>.isaacsim-local/check/c6-session.lock
     flock -n 9 || startup_error "未取得本机 C6 会话锁，可能已有控制会话"
-    [[ -z "$(ss -Hnt dst 192.0.2.6)" ]] || startup_error "本机已有到右臂控制柜 192.0.2.6 的 TCP 连接"
+    [[ -z "$(ss -Hnt dst 192.168.6.7)" ]] || startup_error "本机已有到右臂控制柜 192.168.6.7 的 TCP 连接"
     net=()
     export LD_LIBRARY_PATH="$LD_LIBRARY_PATH:$PWD/ROS2-humble-v1.3b/v1.3b/cgx_ros/src/robot_arm_control/lib"
     ;;

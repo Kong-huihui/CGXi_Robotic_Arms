@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 umask 077
-cd /home/operator/CGxi
-[[ $(pwd -P) = /home/operator/CGxi ]]
+cd /home/ysy/CGxi
+[[ $(pwd -P) = /home/ysy/CGxi ]]
 export ACT_DIR="$PWD/act/c6_act_real30_20261218"
 export ACT_DATA="$PWD/datasets/c6_act_real30_20261218"
 export ACT_OUT="$PWD/outputs/c6_act_real30_20261218"

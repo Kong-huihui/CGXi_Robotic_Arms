@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fast-RUA 4B · 试提与重抓</title>
+<style>
+:root{color-scheme:dark;--ink:#e7f1f7;--muted:#9bb5c9;--edge:#294052;--blue:#a8d6fb;--green:#91ebcf;--amber:#ffb18e}
+*{box-sizing:border-box}
+body{margin:auto;max-width:1260px;padding:26px 4vw 50px;background:#09151f;color:var(--ink);font:16px/1.55 system-ui,"Noto Sans CJK SC",sans-serif;font-variant-numeric:tabular-nums}
+header,.line,nav,.controls{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap}
+header{color:var(--green);letter-spacing:.08em;font-size:13px;border-bottom:1px solid var(--edge);padding-bottom:13px}
+h1{font-size:clamp(24px,3vw,35px);letter-spacing:.01em;margin:16px 0 2px}h2{font-size:21px;margin:22px 0 8px}
+p{margin:6px 0 14px;color:var(--muted)}a{color:var(--blue);text-underline-offset:4px}
+#stats{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;margin:20px 0;color:var(--muted)}
+#stats div{padding:12px 18px;background:#102433}strong{font-size:25px;display:block;color:var(--ink);font-weight:620}
+#stats div:first-child{border-left:3px solid var(--green)}#stats div:first-child strong,.good{color:var(--green)}
+.bad{color:var(--amber)}nav,.controls{justify-content:flex-start}
+button{padding:8px 12px;border:1px solid #355064;background:#0d2030;color:var(--ink);border-radius:7px;font:inherit;font-size:14px;cursor:pointer}
+button[aria-pressed=true]{background:var(--green);color:#102632;border-color:var(--green)}
+button:hover,a:hover{filter:brightness(1.25)}button:focus-visible,a:focus-visible{outline:2px solid white}
+#meta{margin:12px 0 10px;color:#c3d4e4}video{display:block;width:100%;max-height:71vh;background:#0c1b27;border:1px solid var(--edge);border-radius:8px}
+.controls{margin-top:11px;font-size:14px}.controls a{margin-left:auto}
+#outcomes{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+#outcomes section{flex:1;min-width:225px;padding:12px 15px;border-left:2px solid var(--edge);background:#0e202e}
+section p{font-size:14px;margin:5px 0 0}section b{display:flex;justify-content:space-between;gap:12px}
+.scroll{overflow:auto}table{width:100%;min-width:730px;border-collapse:collapse;text-align:left}
+th,td{font-size:14px;padding:10px 12px;border-bottom:1px solid var(--edge);white-space:nowrap}th{color:#a0bdd2;font-weight:500;background:#102433}
+details{margin:22px 0;border:1px solid var(--edge);border-radius:8px;padding:14px 18px}
+summary{cursor:pointer;color:var(--blue)}details p{font-size:15px;margin:10px 0}
+footer{color:var(--muted);font-size:13px}
+@media(max-width:680px){body{padding:15px}#stats{grid-template-columns:1fr 1fr}#stats div{padding:8px 12px}button{padding:6px 8px}.controls a{margin-left:0}}
+</style>
+</head>
+<body>
+<header><span>FAST-RUA 4B　 /　 C6　 /　 AG-105</span><span>ISAAC SIM　·　仅仿真</span></header>
+<!--RELATED-->
+<h1 id="title">奶龙试提与重抓</h1>
+<p id="intro"></p>
+<div id="stats"></div>
+<nav id="switch" aria-label="切换摆位"></nav>
+<div id="meta" aria-live="polite"></div>
+<video controls playsinline muted preload="metadata" id="video" aria-label="同步双相机仿真回放"></video>
+<div class="controls">
+<button data-at="2.95">首次试提</button><button data-at="4.21">首次判断</button>
+<button data-at="8.4">回位重看</button><button data-at="11.4">再次试提</button>
+<button data-at="12.61">第二次判断</button><button data-at="18.8">最终位置</button>
+<a id="clip">单独打开视频 ↗</a></div>
+<div id="outcomes"></div>
+<h2>模型看到了什么</h2>
+<p id="comparison"></p>
+<div class="scroll">
+<table>
+<thead><tr><th>试验</th><th>输入图</th><th>上移量</th><th id="change">腕部变化</th><th>仅看图</th><th>实际决策</th><th id="offline">离线重判</th><th>物理核对</th></tr></thead>
+<tbody id="events"></tbody>
+</table>
+</div>
+<p id="timing"></p>
+<details open>
+<summary>怎么看这组结果</summary>
+<p id="pose"></p>
+<p>首次选点时的输入图　<a target="_blank" rel="noopener" id="beam">横梁网格图 ↗</a>　<a target="_blank" rel="noopener" id="wrist">腕部网格图 ↗</a></p>
+<p>仅看图的结果用于对照。实际决策由同一个模型接收双视角画面和 RGB 测量值后给出。物理核对在仿真结束后进行，接触信息和故障类型不作为模型输入。每路最多重抓一次，第二次仍选择重抓时会放回原处并结束。</p>
+<p id="method"></p>
+<p>横梁上移量取橙色区域在原图中的质心变化。腕部变化取右腕图像中心区域在提起前后的 RGB 平均绝对差，量程 0–255。完整提起时玩偶随手腕移动，因此腕部图案变化较小。点击输入图可查看决策时模型收到的四格图。</p>
+<p>连续 0.25 秒双指接触、离桌且抬升至少 15 mm 计为夹起。结束时还须松开、接触桌面且中心在 155 × 190 mm 纸面内。额外接触单独标注。视频按 60 Hz 状态记录重绘，8 倍速同步播放。各路完成后静置，等待最后一路结束。</p>
+<p>模型选择抓放技能，C6 规划器生成关节与夹爪指令。定位使用同一套仿真网格和渲染器做双视角 RGB 匹配。此处无法推断真机成功率。</p>
+</details>
+<footer class="line"><span>20 Hz 同步控制　·　240 Hz 物理步进　·　不使用深度图</span><a href="scores.json">原始决策与评分 JSON</a></footer>
+<script>
+const data = @@DATA@@
+const get=id=>document.getElementById(id)
+const t=data.totals, rows=data.rows, valid=data.validation, video=get("video"), n=t.groups.none.n
+const names={none:"正常",miss:"空抓",slip:"滑落"}, actions={regrasp:"重抓",place:"搬运",invalid:"无效调用"}
+const pad=x=>String(x).padStart(2,"0")
+const pose=(face,head)=>(face==="up"?"仰卧":"俯卧")+" · "+(head==="left"?"头左":"头右")
+const ratio=(x,y)=>x+" / "+y
+const card=(a,b)=>"<div>"+a+"<strong>"+b+"</strong></div>"
+get("title").textContent=valid?"换新摆位后，能否找回滑落的奶龙？":"奶龙试提与重抓 · 首轮对照"
+get("intro").textContent=n+" 个摆位，共 "+t.n+" 次抓放。"+(valid?
+"每个摆位同步比较正常、首次未闭合和提起时松爪。模型参考横梁与腕部两项测量，张开的夹爪从高处退回。":
+"同一摆位的左右两路共用首次抓取计划。左侧正常，右侧只改变首次的夹爪开度。模型参考横梁上移量。")
+get("stats").innerHTML=card("完成放置",ratio(t.placed,t.n))+["none","miss","slip"].map((f,i)=>card(["正常放置","空抓后放置","滑落后放置"][i],ratio(t.groups[f].placed,t.groups[f].n))).join("")
+get("comparison").textContent="全部 "+t.queries+" 次判断中，仅看图答对 "+t.unaided+" 次，实际决策答对 "+t.correct+" 次。"+
+(t.offline_correct==null?"":"事后用"+(valid?"旧版单项测量和提示":"双相机测量和新提示")+"复查，同一批图答对 "+t.offline_correct+" 次。离线重判没有参与执行。")
+get("timing").textContent="首次判断正确 "+ratio(t.first_correct,t.first_queries)+"，再次判断正确 "+ratio(t.second_correct,t.second_queries)+"。实际决策平均每次模型推理 "+t.mean_review_seconds+" 秒。仿真等待模型作答，推理耗时不计入视频。"
+get("method").textContent=valid?"空抓通过保持张开模拟，滑落通过提起时逐步松开模拟。没有改写玩偶位置。若张开的夹爪要退回，将在上方调整姿态，再沿接近路径反向回到观察位。":"空抓时保持张开，滑落时提起后逐步松开。原路径反向退回时可能再次碰到掉落的玩偶。离线重判列使用新提示和额外的腕部变化量。"
+get("offline").hidden=t.offline_correct==null
+get("offline").textContent=valid?"旧版离线":"新版离线"
+const tabs=[]
+function pick(id){
+  const lanes=rows.filter(r=>r.id===id), r=lanes[0]
+  const clip="case_"+pad(id)+".mp4", playing=!video.paused, time=video.currentTime||0
+  tabs.forEach((b,i)=>b.setAttribute("aria-pressed",String(i+1===id)))
+  get("meta").textContent="摆位 "+pad(id)+"　"+pose(r.face,r.head)+"　"+(r.edge_deg>0?"+":"")+r.edge_deg+"°　 ·　横向 "+r.dx_mm+" mm　向里 "+r.inward_mm+" mm"
+  get("pose").textContent="初次定位时，模型"+(r.raw_call.end?"判断为"+pose(r.raw_call.face,r.raw_call.end==="top"?"left":"right")+"，偏航 "+r.raw_call.yaw+"°。":"未给出有效抓取调用。")+(r.fitted_face?"双相机模板拟合为"+pose(r.fitted_face,r.fitted_head)+"，偏航 "+r.fitted_pose[2].toFixed(1)+"°。":"未得到拟合结果。")
+  get("clip").href=clip
+  for(const camera of ["beam","wrist"])get(camera).href=camera+"_rgb_"+id+".png"
+  video.onloadedmetadata=()=>{video.currentTime=Math.min(time,video.duration);if(playing)video.play().catch(()=>{})}
+  video.src=clip
+  let details="",history=""
+  for(const x of lanes){
+    const e=x.checks[0],col=x.placed?"good":"bad"
+    let status=x.placed?"落纸":x.error==="retry budget exhausted"?"重抓次数用尽":"未完成"
+    details+="<section><b>"+names[x.fault]+"<span class='"+col+"'>"+status+"</span></b>"
+    if(e)details+="<p>首次最高抬升 "+e.peak_mm.toFixed(1)+" mm · 平移 "+e.offset_mm.toFixed(1)+" mm</p>"
+    if(x.retry_id!=null)details+="<p>回位期间又移动 "+x.retreat_drift_mm+" mm<br><a target='_blank' rel='noopener' href='retry_rgb_"+x.retry_id+".png'>重看画面 ↗</a>　"+(x.retry_xy_error_mm!=null?"定位误差 "+x.retry_xy_error_mm+" mm":"定位失败")+"</p>"
+    details+="<p>最终距纸心 "+x.final_mm.toFixed(1)+" mm"+(x.unexpected?"　<span class='bad'>有额外接触</span>":"")+"</p></section>"
+    for(const [i,c] of x.checks.entries()){
+      const cls=c.correct?"good":"bad", extra=c.offline, motion=c.applied.wrist_change??extra?.wrist_change
+      history+="<tr><td>"+names[x.fault]+"</td><td><a target='_blank' rel='noopener' href='"+encodeURIComponent(c.image)+"'>第 "+(i+1)+" 次 ↗</a></td><td>"+(c.applied.beam_up_px??"—")+" px</td><td>"+(motion??"—")+"</td><td>"+actions[c.unaided.decision]+"</td><td class='"+cls+"'>"+actions[c.applied.decision]+"</td>"+(t.offline_correct==null?"":"<td>"+(extra?actions[extra.decision]:"—")+"</td>")+"<td>"+(c.held?"夹起":"未持有")+" · "+c.height_mm.toFixed(1)+" mm</td></tr>"
+    }
+  }
+  get("outcomes").innerHTML=details
+  get("events").innerHTML=history
+}
+for(let i=1;i<=n;i++){
+  const b=document.createElement("button"), lanes=rows.filter(x=>x.id===i)
+  b.textContent=pad(i)+"　"+(valid?pose(lanes[0].face,lanes[0].head):names[lanes[1].fault])+"　"+ratio(lanes.filter(x=>x.placed).length,lanes.length)
+  b.onclick=()=>pick(i)
+  get("switch").append(b)
+  tabs.push(b)
+}
+document.querySelectorAll("[data-at]").forEach(b=>b.onclick=()=>{
+  const seek=()=>{video.currentTime=Number(b.dataset.at);video.play().catch(()=>{})}
+  if(video.readyState)seek()
+  else video.onloadedmetadata=seek
+})
+pick(1)
+</script>
+</body></html>

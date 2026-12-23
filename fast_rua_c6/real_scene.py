@@ -2,6 +2,9 @@
 import numpy as np
 from scipy.ndimage import label
 
+# Workcell Z in metres. PLANE_MM below is the distance in the beam camera frame.
+TABLE_Z = .800
+
 # Beam-camera table fit and table axes established with the real workbench.
 NORMAL = np.array([.00842, .76904, .63915])
 NORMAL /= np.linalg.norm(NORMAL)

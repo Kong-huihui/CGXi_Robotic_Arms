@@ -186,6 +186,8 @@ class Cabinet(ReadOnly):
         # Run on exit only. This independent readback cannot prove an external stop.
         previous = None
         stable = 0
+        samples = 0
+        last_reset = "no feedback samples"
         deadline = time.monotonic()+1.5
         while time.monotonic() < deadline:
             if sample_period is not None:
@@ -206,23 +208,33 @@ class Cabinet(ReadOnly):
             # position. Only the post-fault stop audit may accept this state.
             dropped_at_target = (after_drop and self.guard.grasp and g["0x0201"] == 3
                                  and g["0x0202"] == row["jaw_command"])
-            if (row["path_status"] in STOPPED and not row["moving"]
-                    and row["mode"] == 103 and previous is not None
-                    and max(abs(q-previous)) <= .002 and row["bus"] == self.status["bus"]
-                    and g["0x0200"] == 1 and (at_target or holding or dropped_at_target)
-                    and 0 <= g["0x0202"] <= 1000 and 0 <= row["jaw_command"] <= 1000
-                    and row["jaw_command"] == self.guard.command_reg):
+            # Keep the last reset reason even if subsequent samples were stable.
+            samples += 1
+            dq = None if previous is None else max(abs(q-previous))
+            checks = dict(path=row["path_status"] in STOPPED, motion=not row["moving"],
+                          mode=row["mode"] == 103, joints=dq is not None and dq <= .002,
+                          bus=row["bus"] == self.status["bus"], ready=g["0x0200"] == 1,
+                          grip=at_target or holding or dropped_at_target,
+                          range=0 <= g["0x0202"] <= 1000 and 0 <= row["jaw_command"] <= 1000,
+                          command=row["jaw_command"] == self.guard.command_reg)
+            if all(checks.values()):
                 stable += 1
                 if stable >= 5:
                     self.idle(q)
                     return
             else:
                 stable = 0
+                failed = ",".join(key for key, ok in checks.items() if not ok)
+                step = "first" if dq is None else f"{dq:.6f}"
+                last_reset = (f"#{samples} {failed}, mode={row['mode']}, moving={row['moving']}, "
+                              f"path={row['path_status']}, dq_deg={step}, grip_state={g['0x0201']}, "
+                              f"jaw={g['0x0202']}/{row['jaw_command']}/{self.guard.command_reg}")
             previous = q
             # A completed RUA primitive samples start-to-start, including SDK
             # time. Fault paths and other callers retain the full post-read wait.
             time.sleep(.05 if sample_period is None else max(0., due - time.monotonic()))
-        raise TimeoutError("arm or gripper feedback did not settle")
+        raise TimeoutError("arm or gripper feedback did not settle "
+                           f"(samples={samples}, stable={stable}/5, last reset={last_reset})")
 
 
 class Mock:

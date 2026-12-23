@@ -8,8 +8,8 @@ class Server(NamedTuple):
     gpu: int
 
 
-H100 = Server("operator@h100.example.invalid", "/home/operator/CGxi", 1)
-RTX = Server("operator@rtx.example.invalid", "/srv/robot/CGxi", 0)
+H100 = Server("219.223.251.229", "/home/ysy/CGxi", 1)
+RTX = Server("yuzhuo@10.249.26.199", "/home/data/yuzhuo/CGxi", 0)
 
 
 def simulation_server(host):

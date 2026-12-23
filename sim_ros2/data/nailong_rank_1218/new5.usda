@@ -1,0 +1,51 @@
+#usda 1.0
+(
+    defaultPrim = "World"
+    metersPerUnit = 1
+    subLayers = [
+        @/home/kong/Desktop/CGxi/sim_ros2/data/c6_nailong_20261217/simulation/beam_camera_100/layers/down.usdc@
+    ]
+    upAxis = "Z"
+)
+
+over "World"
+{
+    over "YellowToy"
+    {
+        quatd xformOp:orient:layout = (7.992424175358924e-18, 0.1305261922200517, 0.9914448613738104, 6.070848880062641e-17)
+        double3 xformOp:translate = (-0.047, -0.33399999999999996, 0.8470000000000001)
+        uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient:layout"]
+    }
+
+    over "Stuffing"
+    {
+        over "HeadMinus"
+        {
+            quatd xformOp:orient:layout = (7.992424175358924e-18, 0.1305261922200517, 0.9914448613738104, 6.070848880062641e-17)
+            double3 xformOp:translate = (-0.021872325276507835, -0.383179263546645, 0.8470000000000001)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient:layout"]
+        }
+
+        over "HeadPlus"
+        {
+            quatd xformOp:orient:layout = (7.992424175358924e-18, 0.1305261922200517, 0.9914448613738104, 6.070848880062641e-17)
+            double3 xformOp:translate = (-0.0006491635781011237, -0.3039733457909415, 0.8470000000000001)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient:layout"]
+        }
+
+        over "BellyMinus"
+        {
+            quatd xformOp:orient:layout = (7.992424175358924e-18, 0.1305261922200517, 0.9914448613738104, 6.070848880062641e-17)
+            double3 xformOp:translate = (-0.0987581628119795, -0.36102485119900973, 0.8470000000000001)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient:layout"]
+        }
+
+        over "BellyPlus"
+        {
+            quatd xformOp:orient:layout = (7.992424175358924e-18, 0.1305261922200517, 0.9914448613738104, 6.070848880062641e-17)
+            double3 xformOp:translate = (-0.07831145824888035, -0.2847167109221734, 0.8470000000000001)
+            uniform token[] xformOpOrder = ["xformOp:translate", "xformOp:orient:layout"]
+        }
+    }
+}
+

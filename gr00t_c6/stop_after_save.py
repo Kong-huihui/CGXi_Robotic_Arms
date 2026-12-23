@@ -34,7 +34,7 @@ def check_checkpoint(folder, step):
 
 
 def watch(pid):
-    if Path.cwd() != Path("/home/operator/CGxi"):
+    if Path.cwd() != Path("/home/ysy/CGxi"):
         raise ValueError("Unexpected project root")
     lock = (LOGS / f"{TAG}.stop.lock").open("a")
     fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)

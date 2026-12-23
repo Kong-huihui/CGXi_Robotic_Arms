@@ -1,0 +1,118 @@
+<!doctype html><html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fast-RUA · C6 自主动作</title>
+<style>
+:root{color-scheme:dark;--line:#314555;--muted:#a0b7c9;--good:#8be6cb;--warn:#ffbd88}
+*{box-sizing:border-box}
+body{max-width:1180px;margin:auto;padding:24px 4vw 50px;color:#e9f3fa;background:#091620;font:16px/1.56 system-ui,"Noto Sans CJK SC",sans-serif}
+header,nav,.bar,footer{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+header,footer{font-size:13px;color:var(--muted);letter-spacing:.04em;border-bottom:1px solid var(--line);padding:6px 0 14px}
+h1{font-size:clamp(24px,3vw,34px);margin:15px 0 3px}
+h2{font-size:20px;margin:14px 0 6px}
+p{margin:4px 0 14px;color:var(--muted)}
+a{color:#aae0ff;text-underline-offset:3px}
+nav{justify-content:start;margin:18px 0 14px}
+button{font:inherit;font-size:14px;border:1px solid var(--line);color:#d4e9f8;background:#0d2132;border-radius:7px;cursor:pointer;padding:8px 12px}
+button[aria-pressed=true]{background:var(--good);color:#08232d}button:focus-visible{outline:2px solid white}button:hover{border-color:var(--good)}
+video{display:block;width:100%;border-radius:9px;border:1px solid var(--line);background:#0a1825;max-height:69vh}
+.bar{margin:12px 0}#task{color:#c7dbea}#status{border-left:3px solid currentColor;padding-left:12px}
+.ok{color:var(--good)}.bad{color:var(--warn)}.neutral{color:var(--muted)}
+summary{cursor:pointer}details{border-top:1px solid var(--line);padding:12px 1px}
+code,pre{font:14px/1.7 ui-monospace,monospace;color:#cee9f8;white-space:pre-wrap;overflow-wrap:anywhere}
+pre{margin:7px 0;padding:9px 14px;background:#102434;border-radius:7px}summary a{margin-left:14px;font-size:14px}
+.row{display:grid;grid-template-columns:94px 1fr;gap:10px;align-items:start;margin:8px 0}
+.row p{font-size:14px;margin:4px 0}.row button{font-variant-numeric:tabular-nums;padding:4px}
+footer{border:0;border-top:1px solid var(--line);padding:15px 0}
+</style>
+<header><span>FAST-RUA　 /　 C6　 /　 ISAAC SIM</span><span>仅仿真　 ·　 20 Hz 控制　 ·　 240 Hz 物理步进</span></header>
+<h1>同一起点，不同指令</h1>
+<p id="sub"></p>
+<nav id="nav" aria-label="指令选择"></nav>
+<p id="task"></p>
+<video id="v" controls playsinline muted preload="auto" aria-label="横梁与腕部相机同步回放"></video>
+<div class="bar"><span id="status" aria-live="polite"></span><a id="film">单独打开视频 ↗</a></div>
+<p id="info"></p>
+<h2>模型调用与执行反馈</h2>
+<p>点击时间跳转。轨迹图中白圈为起点，亮线为已走过的路径，暗线为之后的实测路径。等待模型回答时，仿真时间暂停。</p>
+<section id="trace"></section>
+<details><summary>试验方法与局限</summary>
+<p>模型看到横梁和腕部 RGB、机械臂当前位姿和夹爪开度，以及通过双路 RGB 和玩偶网格匹配得到的初始位置。每轮请求由模型书写基础动作。程序只解析受支持的调用，逐条求解运动学、检查路径并执行。要求重看时才会发回新的相机画面，模型还可以根据规划错误重新选姿态。</p>
+<p>图和数值来自 Isaac Sim 的仿真状态。模型无法读取用来评分的玩偶真实位姿与接触日志。测试指令的达标结果在仿真结束后单独计算。自定义指令只报告执行记录。回放省略了末尾多余的静置时间。</p>
+</details>
+<footer><a id="full" href="overview.mp4">全部回放 ↗</a><a href="episode.json">全部输入和输出</a><a href="scores.json">实测结果</a></footer>
+<script>
+const {episode,scores,clips}=@@DATA@@
+const $=id=>document.getElementById(id)
+const video=$('v'),lanes=episode.lanes,tabs=[]
+const label=x=>x.ok===true?'达标':x.ok===false?'未达标':'已记录'
+function el(root,tag,text,cls){
+ const n=document.createElement(tag)
+ if(text!=null)n.textContent=text
+ if(cls)n.className=cls
+ root.append(n)
+ return n
+}
+function seek(time) {
+ const go=()=>{video.currentTime=Math.max(0,time);video.play().catch(()=>{})}
+ if(video.readyState)go()
+ else video.onloadedmetadata=go
+}
+function select(i){
+ const lane=lanes[i],s=scores[i]
+ tabs.forEach((t,k)=>t.setAttribute('aria-pressed',String(k===i)))
+ $('task').textContent=lane.task
+ video.pause()
+ video.onloadedmetadata=null
+ video.src=clips[i]
+ $('film').href=clips[i]
+ $('status').className=s.ok===null?'neutral':s.ok?'ok':'bad'
+ $('status').textContent=label(s)+'　'+s.note
+ $('info').textContent='模型推理 '+s.model_queries+' 次　·　已执行 '+s.executed+' 个动作　·　规划拒绝 '+s.rejected+' 次　·　'+s.speed+' 倍速'+(s.status==='turn_limit'?'　·　已到推理轮次上限':'')+(s.status==='time_limit'?'　·　已到仿真时长上限':'')+(s.unexpected?'　·　记录到额外接触':'')
+ $('trace').replaceChildren()
+ lane.turns.forEach((turn,k)=>{
+   const box=el($('trace'),'details')
+   box.open=true
+   const header=el(box,'summary','第 '+(k+1)+' 轮　'+turn.seconds.toFixed(2)+' 秒')
+    const ref=el(header,'a',episode.harness?'查看当时场景 ↗':'查看输入画面 ↗')
+   ref.href=turn.image;ref.target='_blank';ref.rel='noopener'
+   if(turn.parse_error)el(box,'p',turn.parse_error,'bad')
+   const actions=lane.motions.filter(e=>e.turn===k+1)
+   for(const action of actions){
+     const row=el(box,'div',null,'row')
+     const button=el(row,'button',(action.step/20).toFixed(2)+' s')
+     button.onclick=()=>seek(action.step/20/s.speed)
+     const cell=el(row,'div')
+     el(cell,'code',action.code)
+     if(action.error)el(cell,'p','未执行　'+action.error+(action.feasible_pitch?.length?'　可达俯角 '+action.feasible_pitch.join('°、')+'°':''),'bad')
+     if(action.actual)el(cell,'p','实测末端位置 (mm)　'+action.actual.xyz.map(x=>(x*1000).toFixed(1)).join('，')+'　·　开度 '+action.actual.gap_mm.toFixed(1)+' mm')
+     if(action.preflight)el(cell,'p','只检查可达性')
+   }
+   const more=el(box,'details')
+   el(more,'summary',episode.harness?'任务和模型原始回复':'完整模型输入与原始调用')
+   el(more,'pre',turn.prompt+'\n\n'+turn.raw)
+   if(turn.feedback){
+     const feedback=el(box,'details')
+     el(feedback,'summary','模型收到的 Python 回读')
+     el(feedback,'pre',turn.feedback.join('\n'))
+   }
+ })
+}
+if(episode.harness){
+ document.querySelector('h1').textContent=episode.model+' 多轮仿真'
+ const link=document.querySelector('footer a[href="episode.json"]')
+ link.textContent='会话记录'
+ link.href='transcript.json'
+ document.querySelector('details > summary').parentElement.querySelector('p').textContent='模型通过官方会话和 Python 沙箱决定动作，可调用双相机、SAM 3 分割和深度测量。每轮场景图供复核，模型在开始时和调用 look 时收到图像。'
+}
+$('sub').textContent=lanes.length+' 条指令，'+scores.filter(x=>x.ok).length+' 条通过自动核对。模型决定动作和顺序，C6 底层负责逆解与插值。'
+if(lanes.length===1)document.querySelector('h1').textContent=lanes[0].title
+if(scores.every(s=>s.ok===null))$('sub').textContent='自定义仿真指令。查看模型生成的动作、实际位姿和夹爪反馈。'
+$('full').hidden=clips.length<2
+lanes.forEach((lane,i)=>{
+ const tab=el($('nav'),'button',String(i+1).padStart(2,'0')+'　'+lane.title+' · '+label(scores[i]))
+ tab.onclick=()=>select(i)
+ tabs.push(tab)
+})
+select(0)
+</script>
+</html>

@@ -6,11 +6,11 @@ from threading import Event, Lock, Thread
 import sys
 import time
 
-import pyrealsense2 as rs
 import numpy as np
 from PIL import Image
+from rs_stream import camera_error, open_stream
 
-CAMERAS = {"beam": "BEAM_CAMERA_SERIAL", "wrist": "WRIST_CAMERA_SERIAL"}
+CAMERAS = {"beam": "262422302578", "wrist": "262422303690"}
 stop = Event()
 output = Lock()
 
@@ -21,19 +21,19 @@ def emit(message):
 
 
 def capture(name, serial):
-    pipeline = rs.pipeline()
-    config = rs.config()
-    config.enable_device(serial)
-    config.enable_stream(rs.stream.color, 848, 480, rs.format.rgb8, 30)
-    started = False
+    def retry(attempt, error):
+        emit({"camera": name, "error": f"{camera_error(name,serial,error)}。启动重连 {attempt}/2"})
+
+    pipeline = None
     try:
-        pipeline.start(config)
-        started = True
-        count = 0
+        pipeline = open_stream(serial, False, stop, retry)
+        if pipeline is None:
+            return
+        count = 19
         while not stop.is_set():
             frame = pipeline.wait_for_frames(2200).get_color_frame()
             count += 1
-            if not frame or count < 20 or count % 5:
+            if not frame or count % 5:
                 continue
             data = np.asanyarray(frame.get_data())
             with BytesIO() as buffer:
@@ -41,10 +41,13 @@ def capture(name, serial):
                 emit({"camera": name, "jpeg": base64.b64encode(buffer.getvalue()).decode("ascii"),
                       "time": time.monotonic()})
     except Exception as error:
-        emit({"camera": name, "error": str(error)})
+        emit({"camera": name, "error": camera_error(name,serial,error)})
     finally:
-        if started:
-            pipeline.stop()
+        if pipeline is not None:
+            try:
+                pipeline.stop()
+            except RuntimeError as error:
+                emit({"camera": name, "error": camera_error(name,serial,error)})
 
 
 if __name__ == "__main__":

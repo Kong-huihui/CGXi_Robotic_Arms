@@ -1,0 +1,95 @@
+#usda 1.0
+(
+    defaultPrim = "World"
+    metersPerUnit = 1
+    upAxis = "Z"
+    subLayers = [
+        @../sim_ros2/data/c6_nailong_20261217/simulation/beam_camera_100/layers/up.usdc@
+    ]
+)
+over "World"
+{
+    over "YellowToy" (active = false) {}
+    over "Stuffing" (active = false) {}
+    over "PaperGoal" (active = false) {}
+    over "LayoutReview" (active = false) {}
+
+    def Material "BlockPhysics" (
+        prepend apiSchemas = ["PhysicsMaterialAPI"]
+    )
+    {
+        float physics:staticFriction = 0.85
+        float physics:dynamicFriction = 0.7
+        float physics:restitution = 0.02
+    }
+
+    def Cube "YellowCube" (
+        prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI", "PhysicsCollisionAPI", "PhysxRigidBodyAPI", "PhysxCollisionAPI", "PhysxContactReportAPI", "MaterialBindingAPI"]
+    )
+    {
+        double size = 0.08
+        float3[] extent = [(-0.04, -0.04, -0.04), (0.04, 0.04, 0.04)]
+        double3 xformOp:translate = (-0.125, -0.36, 0.8405)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+        color3f[] primvars:displayColor = [(1, 0.68, 0.005)]
+        rel material:binding:physics = </World/BlockPhysics>
+        rel material:binding = </World/YellowFinish>
+        bool physics:rigidBodyEnabled = true
+        bool physics:kinematicEnabled = false
+        bool physics:collisionEnabled = true
+        float physics:mass = 0.12
+        float physxCollision:contactOffset = 0.0006
+        float physxCollision:restOffset = 0
+        float physxContactReport:threshold = 0
+        float physxRigidBody:sleepThreshold = 0
+        int physxRigidBody:solverPositionIterationCount = 32
+        int physxRigidBody:solverVelocityIterationCount = 8
+    }
+
+    def Material "YellowFinish"
+    {
+        token outputs:surface.connect = </World/YellowFinish/Surface.outputs:surface>
+        def Shader "Surface"
+        {
+            uniform token info:id = "UsdPreviewSurface"
+            color3f inputs:diffuseColor = (1, 0.68, 0.005)
+            float inputs:roughness = 0.42
+            token outputs:surface
+        }
+    }
+
+    def Cube "BlueCube" (
+        prepend apiSchemas = ["PhysicsRigidBodyAPI", "PhysicsMassAPI", "PhysicsCollisionAPI", "PhysxRigidBodyAPI", "PhysxCollisionAPI", "PhysxContactReportAPI", "MaterialBindingAPI"]
+    )
+    {
+        double size = 0.08
+        float3[] extent = [(-0.04, -0.04, -0.04), (0.04, 0.04, 0.04)]
+        double3 xformOp:translate = (0.065, -0.36, 0.8405)
+        uniform token[] xformOpOrder = ["xformOp:translate"]
+        color3f[] primvars:displayColor = [(0.015, 0.175, 0.92)]
+        rel material:binding:physics = </World/BlockPhysics>
+        rel material:binding = </World/BlueFinish>
+        bool physics:rigidBodyEnabled = true
+        bool physics:kinematicEnabled = false
+        bool physics:collisionEnabled = true
+        float physics:mass = 0.12
+        float physxCollision:contactOffset = 0.0006
+        float physxCollision:restOffset = 0
+        float physxContactReport:threshold = 0
+        float physxRigidBody:sleepThreshold = 0
+        int physxRigidBody:solverPositionIterationCount = 32
+        int physxRigidBody:solverVelocityIterationCount = 8
+    }
+
+    def Material "BlueFinish"
+    {
+        token outputs:surface.connect = </World/BlueFinish/Surface.outputs:surface>
+        def Shader "Surface"
+        {
+            uniform token info:id = "UsdPreviewSurface"
+            color3f inputs:diffuseColor = (0.015, 0.175, 0.92)
+            float inputs:roughness = 0.42
+            token outputs:surface
+        }
+    }
+}

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CGXi · ACT 侧躺与直立交接</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f2;color:#162e36;font:15px/1.65 system-ui,"Noto Sans CJK SC",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1100px;margin:auto;padding:26px 24px 56px}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{font-size:13px;letter-spacing:2px;color:#116359;font-weight:650;padding:5px 0 12px;border-bottom:1px solid #c3d3ce}
+h1{font-size:31px;margin:19px 0 2px}h2{font-size:19px;margin:0}p,small{color:#50656c}
+p{margin:4px 0 12px}article{background:white;border:1px solid #d5e0dc;padding:20px;margin:16px 0;border-radius:12px}
+b,a{color:#007363}.miss{color:#b84e2b}a{text-decoration:underline;text-underline-offset:4px}
+.grid{display:grid;grid-template-columns:1.4fr 1fr;gap:20px;align-items:center}
+video{background:#e8efeb;width:100%;border-radius:7px;display:block;margin:12px 0}
+table{width:100%;border-collapse:collapse;text-align:right;margin:10px 0}
+td,th{padding:7px 6px;border-bottom:1px solid #e5eeea}td:first-child,th:first-child{text-align:left}th{font-weight:500;color:#5c7077;font-size:13px}
+select{padding:5px 10px;border:1px solid #c2d2cc;background:#f6faf7;border-radius:5px;color:#136054;font:inherit}
+svg{width:100%;font-size:13px;display:block}#score{font-size:19px}
+@media(max-width:750px){main{padding:15px 10px}.grid{display:block}article{padding:13px}h1{font-size:25px}td,th{font-size:12px;padding:6px 3px}}
+</style>
+<main>
+<header><span>CGXi　/　双臂交接</span><span>ISAAC SIM　·　LEROBOT ACT</span></header>
+<h1>从侧躺抓取到直立放置</h1>
+<p>同一个任务，左臂抓取，空中交接，右臂把玩偶直立放到桌面右侧。训练使用 16 条直立示范和 5 条左侧躺示范。</p>
+<article>
+<div class="row"><h2>模型独立控制 · 未参与训练的起点</h2><b id="score"></b></div>
+<div class="grid">
+<div><video id="run" src="test/episode_25/fixed.mp4" poster="test/episode_25/fixed.jpg" controls playsinline preload="metadata"></video>
+<small>侧躺测试　X = −148 mm　Y = −272 mm　·　固定观察机位，仅用于录像</small></div>
+<div><table><thead><tr><th>姿态与起点 (mm)</th><th>结果</th><th>误差 (mm)</th></tr></thead><tbody id="tests"></tbody></table>
+<small>每个起点测试一次。成功需依次提起、双臂共同夹持、右臂搬运、松开后直立放稳，距目标小于 5 mm。未放稳时不计落点误差。</small></div>
+</div>
+</article>
+<article>
+<div class="row"><h2>侧躺示范 · 三路同步相机</h2><select id="pick" aria-label="选择新增示范"></select></div>
+<video id="demo" controls playsinline preload="auto"></video>
+<div class="row"><small>从左到右为顶部、左腕、右腕相机。时间以仿真时钟为准。</small><b id="demoScore"></b></div>
+<div id="curves"></div>
+<div class="row"><label for="timeline">同步定位</label><input style="flex:1;accent-color:#007363" type="range" id="timeline" min="0" max="679" value="0"><b id="tick"></b></div>
+<small><b>● ACT 实测</b>　<span style="color:#b5672b">● 所选示范</span>　曲线为玩偶身体参考点距桌面的高度，单位为毫米。横轴为仿真时间，单位为秒。</small>
+</article>
+<article><div class="row"><h2>训练与离线验证</h2><a href="summary.json">查看数据</a></div>
+<p id="config"></p>
+<table><thead><tr><th>预测时距</th><th>关节平均绝对误差 (°)</th><th>开度平均绝对误差 (mm)</th></tr></thead><tbody id="metrics"></tbody></table>
+<small>离线指标只使用原有 4 条直立验证轨迹。模型输入为三路 RGB 图像及 14 维关节和夹爪状态，未输入玩偶坐标、姿态标签或任务时钟。每 50 毫秒重新预测 40 步动作，物理仿真为 240 Hz。</small>
+</article>
+<p>数据只覆盖模拟环境中的固定目标、直立与向左侧躺。尚未验证其他朝向、其他物体或真机表现。</p>
+</main>
+<script>
+const d=/*DATA*/null, $=id=>document.getElementById(id);
+const status=t=>t.success?'通过':!t.left_carry?'未抓起':!t.handoff?'未交接':!t.upright||!t.release?'未放稳':'落点超差';
+const xy=t=>t.start.map(x=>Math.round(1000*x)).join(' / ');
+$('score').textContent='侧躺 '+Number(d.side_success)+'/1　·　直立 '+d.upright_success+'/4';
+for (const t of d.tests) $('tests').innerHTML+='<tr><td>'+(t.side?'侧躺 ':'直立 ')+xy(t)+'</td><td><b class="'+(t.success?'':'miss')+'">'+status(t)+'</b></td><td>'+(t.handoff&&t.upright&&t.release?t.placement_error_mm.toFixed(2):'—')+'</td></tr>';
+for (const t of d.demonstrations) $('pick').add(new Option('示范 '+t.episode+'　'+xy(t)+' mm',t.episode));
+function selectDemo(){
+ const i=+$('pick').value,t=d.demonstrations.find(t=>t.episode===i);
+ $('demo').src='demos/episode_'+i+'.mp4';
+ $('demoScore').textContent='示范落点误差 '+t.placement_error_mm.toFixed(2)+' mm';
+ const x=v=>45+920*v/34,y=v=>157-135*v/300;
+ let s='<svg viewBox="0 0 990 192">';
+ for(const a of [0,100,200,300])s+='<path d="M45 '+y(a)+'H965" stroke="#dce4e2"/><text text-anchor="end" x="37" y="'+(y(a)+4)+'" fill="#507172">'+a+'</text>';
+ for(const a of [0,5,10,15,20,25,30,34])s+='<text text-anchor="middle" x="'+x(a)+'" y="181" fill="#507172">'+a+'</text>';
+ for(const id of [i,25]){
+  const pt=d.curves[id].map((r,n)=>x(n/20).toFixed(1)+','+y(r[0]).toFixed(1)).join(' ');
+  s+='<polyline fill="none" points="'+pt+'" stroke="'+(id===25?'#007363':'#b5672b')+'" stroke-width="2.5" '+(id===25?'':'stroke-dasharray="6 3"')+'/>';
+ }
+ $('curves').innerHTML=s+'<path id="cursor" d="M0 15V157" stroke="#43535c" stroke-dasharray="4 3"/></svg>';
+ showTime(0);
+}
+function showTime(n){
+ const v=d.curves[25][n],expert=d.curves[+$('pick').value][n];
+ $('cursor').setAttribute('transform','translate('+(45+920*n/680)+',0)');
+ $('timeline').value=n;
+ $('tick').textContent=(n/20).toFixed(2)+' s　ACT '+(v?v[0].toFixed(1)+' mm':'已结束')+'　·　示范 '+expert[0].toFixed(1)+' mm';
+}
+$('pick').onchange=selectDemo;selectDemo();
+$('timeline').oninput=()=>{
+ const n=+$('timeline').value;
+ for(const name of ['run','demo']){const media=$(name);media.pause();media.currentTime=n/20;}
+ showTime(n);
+};
+for(const name of ['run','demo'])$(name).ontimeupdate=()=>{
+ if(!$(name).paused)showTime(Math.min(679,Math.floor($(name).currentTime*20)));
+};
+$('config').textContent=d.trained.frames.toLocaleString()+' 个训练采样点，'+d.log.length+' 轮训练。归一化动作 L1 误差由 '+d.log[0].l1.toFixed(4)+' 降至 '+d.log.at(-1).l1.toFixed(4)+'。';
+for (const [k,v] of Object.entries(d.metrics.horizons))$('metrics').innerHTML+='<tr><td>'+50*k+' ms</td><td>'+v.act.joint_mae_deg.toFixed(3)+'</td><td>'+v.act.gap_mae_mm.toFixed(3)+'</td></tr>';
+</script></html>

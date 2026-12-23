@@ -1,0 +1,96 @@
+{
+  "simulation_only": true,
+  "wrist": {
+    "size_wh": [
+      424,
+      240
+    ],
+    "fps": 30,
+    "fx": 213.39125061035156,
+    "fy": 213.03636169433594,
+    "cx": 211.10655212402344,
+    "cy": 124.4229736328125,
+    "model": "inverse_brown_conrady",
+    "coefficients": [
+      -0.056089434772729874,
+      0.06430134177207947,
+      0.00039063769509084523,
+      3.850637949653901e-05,
+      -0.020957905799150467
+    ],
+    "auto_exposure": "estimated",
+    "auto_white_balance": "estimated",
+    "pose_source": "R43 open/closed pin fit, estimated",
+    "training_resize": "letterbox"
+  },
+  "camera_to_link6": [
+    [
+      0.99803126,
+      -0.06182961,
+      -0.0105212,
+      0.004895399999999981
+    ],
+    [
+      -0.06205166999999999,
+      -0.9490338499999998,
+      -0.3090054199999999,
+      -0.10068862999999996
+    ],
+    [
+      0.00912071,
+      0.30904993,
+      -0.9510020800000001,
+      0.004068589999999927
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "max_sdk_ray_error_px": 4.37e-05,
+  "offline_preflight": [
+    {
+      "offset_mm": [
+        0,
+        0
+      ],
+      "segments": 584,
+      "passed": true
+    },
+    {
+      "offset_mm": [
+        -10,
+        0
+      ],
+      "segments": 584,
+      "passed": true
+    },
+    {
+      "offset_mm": [
+        10,
+        0
+      ],
+      "segments": 584,
+      "passed": true
+    },
+    {
+      "offset_mm": [
+        0,
+        -10
+      ],
+      "segments": 584,
+      "passed": true
+    },
+    {
+      "offset_mm": [
+        0,
+        10
+      ],
+      "segments": 584,
+      "passed": true
+    }
+  ],
+  "previous_plan_max_joint_difference_deg": 4.320099833421409e-12
+}
